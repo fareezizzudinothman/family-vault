@@ -3,9 +3,9 @@
 Last updated: 2026-12-23
 
 - User verified phases: 01, 02, 03, 04, 05.
-- Built and tested, awaiting verification: **06, Document Vault**.
+- Built and tested, awaiting verification: **06, Document Vault**, and **System Settings and Dashboard**.
 - Phases advance automatically while all tests pass (owner decision, 2026-12-23).
-- Test results: 278 unit, integration and security tests and 22 browser tests pass.
+- Test results: 303 unit, integration and security tests and 24 browser tests pass.
 - Branches are local only.
 
 ## Waiting on the owner
@@ -15,10 +15,12 @@ Last updated: 2026-12-23
 
 ## Open questions
 
-- System Settings (section 8) and the Dashboard (module 1) have no phase in the roadmap.
+- None.
 
 ## Known limitations
 
+- Settings not built yet: language (only English exists), notifications (Phase 14), and requiring two-step login for everyone. Login attempt limits are fixed.
+- The start page has no anniversaries yet, because marriage dates are not recorded. Photos, insurance, vehicles and events appear with their phases.
 - The family tree does not tell half, step or adopted relatives apart.
 - Text inside documents is not searched until OCR in Phase 16. HEIC photos can be stored but not previewed.
 - Expiring documents are shown in the list; notifications come in Phase 14.

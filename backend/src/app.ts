@@ -2,9 +2,9 @@ import path from 'node:path';
 import express, { type Express } from 'express';
 import type pg from 'pg';
 import type { Logger } from 'pino';
-import type { AppConfig } from './config/app.config.js';
+import type { AppConfig, AuthConfig } from './config/app.config.js';
 import { FRONTEND_ROOT, PDFJS_ROOT } from './config/paths.js';
-import { loadSession } from './middleware/authentication.js';
+import { loadSession, requireAuth } from './middleware/authentication.js';
 import { rejectCrossSite } from './middleware/csrf.js';
 import { errorHandler, notFound } from './middleware/error-handler.js';
 import { requestLogger } from './middleware/request-logger.js';
@@ -21,20 +21,36 @@ import { DocumentsService } from './modules/documents/documents.service.js';
 import { documentsRoutes } from './modules/documents/documents.routes.js';
 import { MembersService } from './modules/members/members.service.js';
 import { membersRoutes } from './modules/members/members.routes.js';
+import { dashboardRoutes } from './modules/dashboard/dashboard.routes.js';
+import {
+  publicSettingsRoutes,
+  requireModule,
+  settingsRoutes,
+} from './modules/settings/settings.routes.js';
+import type { SettingsService } from './modules/settings/settings.service.js';
+import { StorageMover } from './modules/settings/storage-move.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import type { Mailer } from './services/mail/mailer.js';
 import type { LocalStorageService } from './services/storage/local-storage.service.js';
 
 export interface AppDependencies {
-  config: Pick<AppConfig, 'trustProxyHops' | 'apiRateLimit' | 'auth' | 'storage'>;
+  config: Pick<AppConfig, 'trustProxyHops' | 'apiRateLimit' | 'auth'>;
   logger: Logger;
   pool: pg.Pool;
   storage: LocalStorageService;
   mailer: Mailer;
+  settings: SettingsService;
 }
 
 /** Builds the app without opening a port, so tests can use it directly. */
-export function createApp({ config, logger, pool, storage, mailer }: AppDependencies): Express {
+export function createApp({
+  config,
+  logger,
+  pool,
+  storage,
+  mailer,
+  settings,
+}: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', config.trustProxyHops);
@@ -45,7 +61,26 @@ export function createApp({ config, logger, pool, storage, mailer }: AppDependen
   app.use('/api', noStore, apiRateLimiter(config.apiRateLimit), express.json({ limit: '100kb' }));
   app.use('/api/health', healthRoutes(pool, storage));
 
-  const authService = new AuthService(pool, config.auth, mailer, logger);
+  app.use('/api', async (_req, _res, next) => {
+    await settings.ensureLoaded();
+    next();
+  });
+  app.use('/api/settings', publicSettingsRoutes(settings));
+
+  // Read each time, so changed settings apply at once.
+  const auth: AuthConfig = {
+    ...config.auth,
+    get sessionIdleMs() {
+      return settings.current.security.sessionIdleMinutes * 60_000;
+    },
+    get sessionMaxMs() {
+      return settings.current.security.sessionMaxHours * 3_600_000;
+    },
+    get passwordMin() {
+      return settings.current.security.passwordMin;
+    },
+  };
+  const authService = new AuthService(pool, auth, mailer, logger);
   const sessionCookie = new SessionCookie(config.auth.secureCookies);
   app.use('/api', rejectCrossSite, loadSession(authService, sessionCookie));
   app.use('/api/auth', authRoutes(authService, sessionCookie));
@@ -53,12 +88,21 @@ export function createApp({ config, logger, pool, storage, mailer }: AppDependen
   const usersService = new UsersService(pool);
   app.use('/api/users', usersRoutes(usersService, authService));
   app.use('/api/family', familyRoutes(usersService));
-  const invitations = new InvitationsService(pool, config.auth.appUrl, mailer, logger);
+  const invitations = new InvitationsService(pool, auth, mailer, logger);
   app.use('/api/invitations', invitationsRoutes(invitations));
   app.use('/api/audit', auditRoutes(pool));
+  app.use('/api/members/tree', requireAuth, requireModule(settings, 'familyTree'));
   app.use('/api/members', membersRoutes(new MembersService(pool, storage, logger)));
-  const documents = new DocumentsService(pool, storage, config.storage.maxFileSize, logger);
-  app.use('/api/documents', documentsRoutes(documents));
+  const documents = new DocumentsService(pool, storage, settings, logger);
+  app.use(
+    '/api/documents',
+    requireAuth,
+    requireModule(settings, 'documents'),
+    documentsRoutes(documents),
+  );
+  app.use('/api/dashboard', dashboardRoutes(pool, documents, settings));
+  const mover = new StorageMover(pool, storage, settings, logger);
+  app.use('/api/settings', settingsRoutes(settings, mover, pool, storage));
   app.use('/api', notFound);
 
   // Only these folders are public. Private files are never served from here.

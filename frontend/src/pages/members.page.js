@@ -2,7 +2,8 @@ import { form, listEditor } from '../js/components/form.js';
 import * as api from '../js/services/members.service.js';
 import { listPeople } from '../js/services/people.service.js';
 import { el } from '../js/utils/dom.js';
-import { ageAt, formatDate } from '../js/utils/format.js';
+import { settings } from '../js/core/settings.js';
+import { ageAt, formatDate, ID_TYPES } from '../js/utils/format.js';
 
 const GENDERS = [
   ['', 'Not given'],
@@ -13,13 +14,6 @@ const BLOOD_GROUPS = ['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(
   group,
   group || 'Not known',
 ]);
-const ID_TYPES = [
-  ['national_id', 'National ID (MyKad)'],
-  ['passport', 'Passport'],
-  ['birth_certificate', 'Birth certificate'],
-  ['driving_licence', 'Driving licence'],
-  ['other', 'Other'],
-];
 const RELATIONS = { parent: 'Parent', child: 'Child', spouse: 'Spouse', sibling: 'Sibling' };
 
 const nameOf = (options, value) => options.find(([key]) => key === value)?.[1];
@@ -151,7 +145,7 @@ export async function renderMemberPage(container, { user, id }) {
       ...(editable
         ? [el('a', { class: 'button-link', href: `#/members/${id}/edit` }, 'Edit')]
         : []),
-      ...(can(user, 'documents.view')
+      ...(can(user, 'documents.view') && settings.modules.documents
         ? [el('a', { class: 'button-link', href: `#/documents/member/${id}` }, 'Documents')]
         : []),
       ...(manage ? [archiveButton(member, reload)] : []),

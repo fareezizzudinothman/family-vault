@@ -17,6 +17,9 @@ import {
 import { renderPeoplePage, renderPersonPage } from '../pages/people.page.js';
 import { renderStatusPage } from '../pages/status.page.js';
 import { renderTreePage } from '../pages/tree.page.js';
+import { renderDashboardPage } from '../pages/dashboard.page.js';
+import { renderSettingsPage } from '../pages/settings.page.js';
+import { loadSettings, settings } from './core/settings.js';
 import { getSessionUser, logout } from './services/auth.service.js';
 import { el } from './utils/dom.js';
 
@@ -27,16 +30,20 @@ let user = null;
 
 /** Hiding links is only convenience. The server checks every request itself. */
 const NAV = [
-  { path: '/', label: 'My account' },
+  { path: '/', label: 'Home' },
   { path: '/members', label: 'Family', permission: 'members.view' },
-  { path: '/tree', label: 'Family tree', permission: 'members.view' },
-  { path: '/documents', label: 'Documents', permission: 'documents.view' },
+  { path: '/tree', label: 'Family tree', permission: 'members.view', module: 'familyTree' },
+  { path: '/documents', label: 'Documents', permission: 'documents.view', module: 'documents' },
   { path: '/people', label: 'Accounts', permission: 'users.view' },
   { path: '/activity', label: 'Activity', permission: 'audit.view' },
+  { path: '/settings', label: 'Settings', permission: 'settings.manage' },
+  { path: '/account', label: 'My account' },
 ];
 
 /** Pages for signed-in people. */
 const PAGES = [
+  [/^\/account$/, (view) => renderAccountPage(view, { user, onUserChange: updateUser })],
+  [/^\/settings$/, (view) => renderSettingsPage(view, { onChange: () => showNav('/settings') })],
   [/^\/members$/, (view) => renderMembersPage(view, { user })],
   [/^\/members\/archived$/, (view) => renderMembersPage(view, { user, archived: true })],
   [/^\/members\/new$/, (view) => renderMemberEditPage(view, { user })],
@@ -81,7 +88,9 @@ function updateUser(next) {
 function showNav(path) {
   if (!user) return;
   const links = NAV.filter(
-    ({ permission }) => !permission || user.permissions.includes(permission),
+    ({ permission, module }) =>
+      (!permission || user.permissions.includes(permission)) &&
+      (!module || settings.modules[module]),
   );
   nav.replaceChildren(
     ...links.map((link) => {
@@ -152,7 +161,7 @@ async function route() {
     const match = pattern.exec(path);
     if (match) return render(view, ...match.slice(1));
   }
-  return renderAccountPage(view, { user, onUserChange: updateUser });
+  return renderDashboardPage(view, { user });
 }
 
 const navigate = () => route().catch(showProblem);
@@ -175,9 +184,7 @@ window.addEventListener('session-ended', () => {
 });
 window.addEventListener('hashchange', navigate);
 
-try {
-  setUser(await getSessionUser());
-} catch {
-  // Server or database problem: the login form will show the message.
-}
+const [, session] = await Promise.allSettled([loadSettings(), getSessionUser()]);
+// After a server or database problem the login form will show the message.
+if (session.status === 'fulfilled') setUser(session.value);
 navigate();

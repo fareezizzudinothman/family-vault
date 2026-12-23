@@ -1,6 +1,7 @@
 import type pg from 'pg';
 import type { Logger } from 'pino';
 import { withTransaction } from '../../../../databases/connection/database.pool.js';
+import type { AuthConfig } from '../../config/app.config.js';
 import type { Mailer } from '../../services/mail/mailer.js';
 import { AppError } from '../../utils/app-error.js';
 import { createToken, sha256 } from '../../utils/crypto.js';
@@ -17,7 +18,7 @@ const VALID_DAYS = 7;
 export class InvitationsService {
   constructor(
     private readonly pool: pg.Pool,
-    private readonly appUrl: string,
+    private readonly config: Pick<AuthConfig, 'appUrl' | 'passwordMin'>,
     private readonly mailer: Mailer,
     private readonly logger: Logger,
   ) {}
@@ -63,7 +64,7 @@ export class InvitationsService {
       });
     });
 
-    const link = `${this.appUrl}/#/invite?token=${token}`;
+    const link = `${this.config.appUrl}/#/invite?token=${token}`;
     return { link, emailed: await this.email(auth, input.email, link) };
   }
 
@@ -92,7 +93,7 @@ export class InvitationsService {
     ip: string,
   ): Promise<void> {
     const invitation = await this.findOpen(input.token);
-    assertAcceptablePassword(input.password, invitation.email, 'password');
+    assertAcceptablePassword(input.password, invitation.email, 'password', this.config.passwordMin);
     const passwordHash = await hashPassword(input.password);
     await withTransaction(this.pool, async (db) => {
       if (!(await repository.markAccepted(db, invitation.id))) throw invalidLink();

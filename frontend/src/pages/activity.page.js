@@ -32,6 +32,9 @@ const ACTIONS = {
   'documents.trashed': 'Moved a document to the trash',
   'documents.restored': 'Restored a document',
   'documents.deleted': 'Deleted a document for good',
+  'settings.updated': 'Changed the settings',
+  'settings.logo_changed': 'Changed the logo',
+  'settings.storage_moved': 'Moved the file storage',
   'users.updated': 'Changed an account',
   'users.permissions_changed': 'Changed permissions',
   'users.logged_out': 'Logged someone out',
@@ -50,6 +53,10 @@ function describeDetails({ relatedId, ...details }) {
     )
     .join(', ');
 }
+
+/** One line without the details, such as "Aminah: Logged in". */
+export const describeAction = ({ action, actorName, targetName }) =>
+  `${actorName ?? targetName ?? 'System'}: ${ACTIONS[action] ?? action}`;
 
 function entryRow({ action, actorName, targetName, details, ip, createdAt }) {
   const facts = [formatDateTime(createdAt), ip, describeDetails(details)].filter(Boolean);

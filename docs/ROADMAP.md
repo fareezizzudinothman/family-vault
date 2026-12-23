@@ -8,6 +8,7 @@ Scope of each phase is taken from section 15 of [CLAUDE.md](../CLAUDE.md).
 - Phase 04, Family Members: **USER VERIFIED**
 - Phase 05, Family Tree: **USER VERIFIED**
 - Phase 06, Document Vault: built and tested, **awaiting owner verification**
+- System Settings and Dashboard (added by the owner between Phase 06 and 07): built and tested, **awaiting owner verification**
 - Phase 07, Photo and Video Gallery: not started
 - Phase 08, Children Management: not started
 - Phase 09, Insurance Management: not started

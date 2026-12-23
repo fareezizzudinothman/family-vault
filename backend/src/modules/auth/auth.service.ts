@@ -164,7 +164,7 @@ export class AuthService {
     const user = await repository.findUserByResetToken(this.pool, tokenHash);
     if (!user) throw invalid;
     // Checked before the token is used up, so a weak password can be corrected.
-    assertAcceptablePassword(password, user.email, 'password');
+    assertAcceptablePassword(password, user.email, 'password', this.config.passwordMin);
 
     const passwordHash = await hashPassword(password);
     await withTransaction(this.pool, async (db) => {
@@ -183,7 +183,7 @@ export class AuthService {
     client: ClientInfo,
   ): Promise<void> {
     const user = await this.confirmPassword(auth, current, client, 'currentPassword');
-    assertAcceptablePassword(next, user.email, 'newPassword');
+    assertAcceptablePassword(next, user.email, 'newPassword', this.config.passwordMin);
     const passwordHash = await hashPassword(next);
     await withTransaction(this.pool, async (db) => {
       await repository.setPasswordHash(db, user.id, passwordHash);

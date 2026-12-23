@@ -3,7 +3,7 @@ import { form } from '../js/components/form.js';
 import * as api from '../js/services/documents.service.js';
 import { listMembers } from '../js/services/members.service.js';
 import { el } from '../js/utils/dom.js';
-import { formatDate, formatDateTime, formatSize } from '../js/utils/format.js';
+import { formatDate, formatDateTime, formatSize, today } from '../js/utils/format.js';
 
 const CATEGORIES = [
   ['identity', 'Identity'],
@@ -32,10 +32,8 @@ const secondary = (label, onclick) =>
 
 /** "Expired" or "Expires" with the date, highlighted when it needs attention. */
 function expiryLabel(expiresOn) {
-  const today = new Date().toLocaleDateString('sv');
-  const soon = new Date(Date.now() + SOON_DAYS * 86_400_000).toLocaleDateString('sv');
-  const text = `${expiresOn < today ? 'Expired' : 'Expires'} ${formatDate(expiresOn)}`;
-  return el('span', { class: expiresOn <= soon ? 'warn' : undefined }, text);
+  const text = `${expiresOn < today() ? 'Expired' : 'Expires'} ${formatDate(expiresOn)}`;
+  return el('span', { class: expiresOn <= today(SOON_DAYS) ? 'warn' : undefined }, text);
 }
 
 function documentRow(item) {

@@ -1,17 +1,38 @@
-const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+import { settings } from '../core/settings.js';
 
-export const formatDateTime = (value) => dateTime.format(new Date(value));
+const LOCALES = { auto: undefined, dmy: 'en-GB', mdy: 'en-US', ymd: 'sv' };
 
-const dateOnly = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
+function format(date, options) {
+  const { dateFormat } = settings;
+  const dateStyle = dateFormat === 'ymd' ? 'short' : 'medium';
+  return new Intl.DateTimeFormat(LOCALES[dateFormat], { dateStyle, ...options }).format(date);
+}
+
+export const formatDateTime = (value) =>
+  format(new Date(value), { timeStyle: 'short', timeZone: settings.timezone });
 
 /** For dates without a time, such as birthdays: `YYYY-MM-DD`. */
-export const formatDate = (value) => dateOnly.format(new Date(`${value}T00:00:00Z`));
+export const formatDate = (value) => format(new Date(`${value}T00:00:00Z`), { timeZone: 'UTC' });
+
+/** Today where the family lives, or some days later: `YYYY-MM-DD`. */
+export const today = (plusDays = 0) =>
+  new Date(Date.now() + plusDays * 86_400_000).toLocaleDateString('sv', {
+    timeZone: settings.timezone,
+  });
 
 /** Full years from a birth date until `until`, both `YYYY-MM-DD`. */
-export function ageAt(birth, until = new Date().toLocaleDateString('sv')) {
+export function ageAt(birth, until = today()) {
   const years = Number(until.slice(0, 4)) - Number(birth.slice(0, 4));
   return until.slice(5) < birth.slice(5) ? years - 1 : years;
 }
+
+export const ID_TYPES = [
+  ['national_id', 'National ID (MyKad)'],
+  ['passport', 'Passport'],
+  ['birth_certificate', 'Birth certificate'],
+  ['driving_licence', 'Driving licence'],
+  ['other', 'Other'],
+];
 
 export function formatSize(bytes) {
   if (bytes < 1024) return `${bytes} bytes`;

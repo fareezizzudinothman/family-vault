@@ -81,7 +81,8 @@ const ORDER = {
 export async function listDocuments(
   db: Db,
   viewer: Viewer,
-  filter: ListFilter,
+  /** `until`: only documents that expire on or before this date. */
+  filter: Omit<ListFilter, 'expiring'> & { until: string | null },
   pageSize: number,
 ): Promise<{ documents: DocumentRow[]; total: number }> {
   const where = `
@@ -91,7 +92,7 @@ export async function listDocuments(
         SELECT 1 FROM document_tags t WHERE t.document_id = d.id AND t.tag = $6))
       AND ($7::uuid IS NULL OR EXISTS (
         SELECT 1 FROM document_members dm WHERE dm.document_id = d.id AND dm.member_id = $7))
-      AND ($8::int IS NULL OR d.expires_on <= current_date + $8::int)
+      AND ($8::date IS NULL OR d.expires_on <= $8::date)
       AND ($9::text IS NULL OR d.title ILIKE $9 OR d.description ILIKE $9
         OR EXISTS (SELECT 1 FROM document_versions f
                     WHERE f.document_id = d.id AND f.number = d.current_version
@@ -105,7 +106,7 @@ export async function listDocuments(
     filter.category ?? null,
     filter.tag ?? null,
     filter.member ?? null,
-    filter.expiring ?? null,
+    filter.until,
     // The user's own % and _ are ordinary characters, not wildcards.
     filter.search ? `%${filter.search.replace(/[\\%_]/g, '\\$&')}%` : null,
   ];

@@ -3,7 +3,7 @@ import type { Readable } from 'node:stream';
 import type pg from 'pg';
 import type { Logger } from 'pino';
 import { withTransaction } from '../../../../databases/connection/database.pool.js';
-import { detectFileType, FILE_TYPES, SAMPLE_BYTES } from '../../services/storage/file-type.js';
+import { detectFileType, SAMPLE_BYTES } from '../../services/storage/file-type.js';
 import {
   FileTooLargeError,
   type LocalStorageService,
@@ -11,6 +11,7 @@ import {
 import { AppError } from '../../utils/app-error.js';
 import { recordAudit } from '../audit/audit.repository.js';
 import type { AuthContext } from '../auth/auth.types.js';
+import { todayIn, type SettingsService } from '../settings/settings.service.js';
 import * as repository from './documents.repository.js';
 import type { DocumentRow, Upload, VersionRow, Viewer } from './documents.repository.js';
 import {
@@ -39,14 +40,16 @@ export class DocumentsService {
   constructor(
     private readonly pool: pg.Pool,
     private readonly storage: LocalStorageService,
-    private readonly maxFileSize: number,
+    private readonly settings: Pick<SettingsService, 'current'>,
     private readonly logger: Logger,
   ) {}
 
   async list(auth: AuthContext, filter: ListFilter) {
     const viewer = viewerOf(auth);
+    const { uploads, general } = this.settings.current;
+    const until = filter.expiring === undefined ? null : todayIn(general.timezone, filter.expiring);
     const [result, tags, usedBytes] = await Promise.all([
-      repository.listDocuments(this.pool, viewer, filter, PAGE_SIZE),
+      repository.listDocuments(this.pool, viewer, { ...filter, until }, PAGE_SIZE),
       repository.listTags(this.pool, viewer),
       repository.sumStorage(this.pool, viewer.familyId),
     ]);
@@ -55,7 +58,35 @@ export class DocumentsService {
       pages: Math.max(1, Math.ceil(result.total / PAGE_SIZE)),
       tags,
       usedBytes,
-      limits: { maxFileSize: this.maxFileSize, extensions: Object.keys(FILE_TYPES) },
+      limits: { maxFileSize: this.maxFileSize, extensions: uploads.extensions },
+    };
+  }
+
+  private get maxFileSize(): number {
+    return this.settings.current.uploads.maxFileSizeMb * 1024 * 1024;
+  }
+
+  /** For the start page: how many, which expire until a date, and the newest. */
+  async summary(auth: AuthContext, until: string, limit: number) {
+    const viewer = viewerOf(auth);
+    const find = (until: string | null, sort: 'newest' | 'expiry') =>
+      repository.listDocuments(
+        this.pool,
+        viewer,
+        { search: '', trashed: false, sort, page: 1, until },
+        limit,
+      );
+    const [recent, expiring] = await Promise.all([find(null, 'newest'), find(until, 'expiry')]);
+    const brief = ({ id, title, expiresOn, createdAt }: DocumentRow) => ({
+      id,
+      title,
+      expiresOn,
+      createdAt,
+    });
+    return {
+      count: recent.total,
+      recent: recent.documents.map(brief),
+      expiring: expiring.documents.map(brief),
     };
   }
 
@@ -99,7 +130,7 @@ export class DocumentsService {
     try {
       const { head, tail } = await this.storage.readEnds(file.key, SAMPLE_BYTES);
       const type = file.size > 0 ? detectFileType(name, head, tail) : undefined;
-      if (!type) {
+      if (!type || !this.settings.current.uploads.extensions.includes(type.extension)) {
         throw new AppError(
           415,
           'UNSUPPORTED_FILE',

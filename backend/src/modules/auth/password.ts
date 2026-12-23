@@ -29,11 +29,16 @@ export async function verifyPassword(hash: string | undefined, password: string)
 }
 
 /** `field` is the form field that should show the message. */
-export function assertAcceptablePassword(password: string, email: string, field: string): void {
+export function assertAcceptablePassword(
+  password: string,
+  email: string,
+  field: string,
+  min = PASSWORD_MIN,
+): void {
   const fail = (message: string) => {
     throw new AppError(400, 'WEAK_PASSWORD', message, { [field]: message });
   };
-  if (password.length < PASSWORD_MIN) fail(`Use at least ${PASSWORD_MIN} characters.`);
+  if (password.length < min) fail(`Use at least ${min} characters.`);
   if (password.length > PASSWORD_MAX) fail(`Use at most ${PASSWORD_MAX} characters.`);
   if (new Set(password).size < MIN_DIFFERENT_CHARACTERS) fail('Use more different characters.');
   const name = email.split('@')[0] ?? '';

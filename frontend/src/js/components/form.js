@@ -1,3 +1,4 @@
+import { settings } from '../core/settings.js';
 import { el } from '../utils/dom.js';
 
 let nextId = 0;
@@ -133,10 +134,10 @@ export function listEditor({ fields, items, itemName, onSave }) {
   }
 }
 
-export const NEW_PASSWORD_FIELD = {
+export const newPasswordField = () => ({
   type: 'password',
   autocomplete: 'new-password',
-  minlength: '12',
+  minlength: String(settings.passwordMin),
   maxlength: '128',
-  hint: 'At least 12 characters. A few unrelated words work well.',
-};
+  hint: `At least ${settings.passwordMin} characters. A few unrelated words work well.`,
+});

@@ -32,4 +32,20 @@ The app refuses to start if the storage root overlaps the public `frontend/` fol
 
 - Thumbnails (Phase 07).
 - A check that compares files with their records (Phase 18).
-- Changing the storage root from System Settings, with verified copying. The roadmap does not assign System Settings to a phase; see [PROJECT_STATUS.md](PROJECT_STATUS.md).
+
+## Moving the storage folder
+
+A Super Admin can do this under Settings, File storage. The new folder must exist, be empty, be writable, lie outside the project and have enough space. In a container it must also be mounted.
+
+1. Saving is paused; reading still works.
+2. Every file is copied and compared by checksum.
+3. Every file in the database must be among the copies.
+4. Only then the app switches. If anything fails, it keeps using the old folder.
+
+The old folder is never changed. Delete it yourself once you are sure.
+
+**To go back** without losing files added since the move, create another empty folder and move there. To return to `STORAGE_ROOT` exactly as it was before the move, stop the app and run the following as the database owner. Files added after the move are then not found.
+
+```sql
+UPDATE family_vault.system_settings SET storage_root = NULL;
+```

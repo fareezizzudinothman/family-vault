@@ -1,0 +1,43 @@
+import { Router } from 'express';
+import type pg from 'pg';
+import { getAuth, requireAuth } from '../../middleware/authentication.js';
+import { listAudit } from '../audit/audit.repository.js';
+import type { Permission } from '../users/permissions.js';
+import type { DocumentsService } from '../documents/documents.service.js';
+import type { SettingsService } from '../settings/settings.service.js';
+import { todayIn } from '../settings/settings.service.js';
+import * as repository from './dashboard.repository.js';
+
+const BIRTHDAY_DAYS = 60;
+const EXPIRY_DAYS = 90;
+const ITEMS = 5;
+
+/** Each part is included only if this person may see it. Missing parts are left out. */
+export function dashboardRoutes(
+  pool: pg.Pool,
+  documents: DocumentsService,
+  settings: SettingsService,
+): Router {
+  const router = Router();
+  router.get('/', requireAuth, async (req, res) => {
+    const auth = getAuth(req);
+    const { familyId, permissions } = auth.user;
+    const { modules, general } = settings.current;
+    const may = (permission: Permission) => permissions.includes(permission);
+    const today = todayIn(general.timezone);
+    const soon = todayIn(general.timezone, EXPIRY_DAYS);
+
+    const [members, identifications, documentParts, activity] = await Promise.all([
+      may('members.view')
+        ? repository.memberSummary(pool, familyId, today, BIRTHDAY_DAYS, ITEMS)
+        : undefined,
+      may('members.view') && may('members.identity')
+        ? repository.expiringIdentifications(pool, familyId, soon, ITEMS)
+        : undefined,
+      may('documents.view') && modules.documents ? documents.summary(auth, soon, ITEMS) : undefined,
+      may('audit.view') ? listAudit(pool, familyId, { limit: ITEMS }) : undefined,
+    ]);
+    res.json({ data: { members, identifications, documents: documentParts, activity } });
+  });
+  return router;
+}

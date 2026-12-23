@@ -4,6 +4,7 @@ import { loadDatabaseConfig } from '../../../databases/connection/database.confi
 import type { DatabaseConfig } from '../../../databases/connection/database.types.js';
 import type { MailConfig } from '../services/mail/mailer.js';
 import { isInside } from '../utils/path.js';
+import { PASSWORD_MIN } from '../modules/auth/password.js';
 import { FRONTEND_ROOT, PROJECT_ROOT } from './paths.js';
 
 export interface AuthConfig {
@@ -12,6 +13,7 @@ export interface AuthConfig {
   secureCookies: boolean;
   sessionIdleMs: number;
   sessionMaxMs: number;
+  passwordMin: number;
   encryptionKey: Buffer;
 }
 
@@ -107,6 +109,7 @@ export function loadAppConfig(env: NodeJS.ProcessEnv): AppConfig {
       secureCookies: v.NODE_ENV === 'production',
       sessionIdleMs: v.SESSION_IDLE_MINUTES * 60_000,
       sessionMaxMs: v.SESSION_MAX_HOURS * 3_600_000,
+      passwordMin: PASSWORD_MIN,
       encryptionKey: Buffer.from(v.APP_ENCRYPTION_KEY, 'hex'),
     },
     mail: toMailConfig(v),

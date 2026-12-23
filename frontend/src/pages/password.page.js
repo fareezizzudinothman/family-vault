@@ -1,4 +1,4 @@
-import { form, NEW_PASSWORD_FIELD } from '../js/components/form.js';
+import { form, newPasswordField } from '../js/components/form.js';
 import { requestReset, resetPassword } from '../js/services/auth.service.js';
 import { el } from '../js/utils/dom.js';
 
@@ -35,7 +35,7 @@ export function renderResetPage(container, { token, onDone }) {
     el('p', { class: 'lead' }, 'You will be logged out on all your devices.'),
     form({
       submitLabel: 'Save password',
-      fields: [{ name: 'password', label: 'New password', ...NEW_PASSWORD_FIELD }],
+      fields: [{ name: 'password', label: 'New password', ...newPasswordField() }],
       onSubmit: async ({ password }) => {
         await resetPassword(token, password);
         onDone();

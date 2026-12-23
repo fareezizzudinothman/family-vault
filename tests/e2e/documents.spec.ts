@@ -19,7 +19,7 @@ test('add, preview, find, change and delete documents', async ({ page }, info) =
   await page.getByLabel('Email').fill(accountFor('documents', info.project.name));
   await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD);
   await page.getByRole('button', { name: 'Log in' }).click();
-  await page.getByRole('link', { name: 'Documents' }).click();
+  await page.getByRole('link', { name: 'Documents', exact: true }).click();
   await expect(page.getByText('No documents found.')).toBeVisible();
 
   const jpeg = await sharp({ create: { width: 400, height: 280, channels: 3, background: '#a33' } })

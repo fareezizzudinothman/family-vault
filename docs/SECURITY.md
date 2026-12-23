@@ -1,5 +1,12 @@
 # Security
 
+## Settings
+
+- Only a Super Admin can change them by default, because they affect the server.
+- The app name, logo, theme, date settings, enabled modules and shortest password length are readable without a login.
+- The Settings page shows the storage folder and database address, but never the password. The activity log does not contain folders.
+- Passwords can never be shorter than 12 characters, and activity logging cannot be turned off.
+
 ## Documents (Phase 06)
 
 - Private documents are visible only to the person who added them, not even to administrators in the app. Someone with access to the server can still read the files.

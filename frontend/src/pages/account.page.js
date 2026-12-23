@@ -1,4 +1,4 @@
-import { form, NEW_PASSWORD_FIELD } from '../js/components/form.js';
+import { form, newPasswordField } from '../js/components/form.js';
 import {
   changePassword,
   confirmMfaSetup,
@@ -19,8 +19,8 @@ const PASSWORD_FIELD = {
 
 export function renderAccountPage(container, { user, onUserChange }) {
   container.replaceChildren(
-    el('h1', {}, `Hello, ${user.displayName}`),
-    el('p', { class: 'lead' }, user.email),
+    el('h1', {}, 'My account'),
+    el('p', { class: 'lead' }, `${user.displayName} · ${user.email}`),
     passwordSection(),
     mfaSection(user, onUserChange),
     devicesSection(),
@@ -73,7 +73,7 @@ function passwordSection() {
     submitLabel: 'Change password',
     fields: [
       { ...PASSWORD_FIELD, name: 'currentPassword', label: 'Current password' },
-      { name: 'newPassword', label: 'New password', ...NEW_PASSWORD_FIELD },
+      { name: 'newPassword', label: 'New password', ...newPasswordField() },
     ],
     onSubmit: async ({ currentPassword, newPassword }) => {
       done.textContent = '';

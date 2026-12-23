@@ -2,7 +2,6 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DocumentsService } from '../../backend/src/modules/documents/documents.service.js';
-import { LocalStorageService } from '../../backend/src/services/storage/local-storage.service.js';
 import { createLogger } from '../../backend/src/utils/logger.js';
 import { useFamilyFixture, type Person } from '../helpers/family.js';
 
@@ -371,9 +370,13 @@ describe('unfinished uploads', () => {
       [old],
     );
     const before = await stored('temp');
-    const storage = new LocalStorageService(f.test.storageRoot);
     const logger = createLogger('silent');
-    await new DocumentsService(f.test.pool, storage, 1024, logger).removeStaleUploads();
+    await new DocumentsService(
+      f.test.pool,
+      f.test.storage,
+      f.test.settings,
+      logger,
+    ).removeStaleUploads();
     expect(await stored('temp')).toBe(before - 1);
     const save = (uploadId: string) =>
       adult.as.post('/api/documents').send({ title: 'A', category: 'family', uploadId });

@@ -5,6 +5,7 @@ import { createApp } from './app.js';
 import { loadAppConfig, type AppConfig } from './config/app.config.js';
 import { startCleanupJob } from './jobs/cleanup.job.js';
 import { DocumentsService } from './modules/documents/documents.service.js';
+import { defaultSettings, SettingsService } from './modules/settings/settings.service.js';
 import { createMailer } from './services/mail/mailer.js';
 import { LocalStorageService } from './services/storage/local-storage.service.js';
 import { createLogger } from './utils/logger.js';
@@ -27,8 +28,16 @@ const pool = createDatabasePool(config.database, (error) => {
 });
 const storage = new LocalStorageService(config.storage.root);
 
+const settings = new SettingsService(pool, storage, defaultSettings(config), logger);
+
 // Problems here are logged rather than fatal: the app stays reachable and
 // /api/health/ready reports what is down until it recovers.
+try {
+  // First, because the settings may name another storage folder.
+  await settings.ensureLoaded();
+} catch (error) {
+  logger.error({ reason: (error as Error).message }, 'Settings could not be loaded yet');
+}
 try {
   await storage.ensureStructure();
 } catch (error) {
@@ -54,11 +63,12 @@ const app = createApp({
   pool,
   storage,
   mailer: createMailer(config.mail),
+  settings,
 });
 const stopCleanup = startCleanupJob(
   pool,
-  new DocumentsService(pool, storage, config.storage.maxFileSize, logger),
-  config.auth.sessionIdleMs,
+  new DocumentsService(pool, storage, settings, logger),
+  settings,
   logger,
 );
 const server = app.listen(config.port, config.host, (error) => {

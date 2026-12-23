@@ -1,4 +1,4 @@
-import { form, NEW_PASSWORD_FIELD } from '../js/components/form.js';
+import { form, newPasswordField } from '../js/components/form.js';
 import { acceptInvitation, lookupInvitation } from '../js/services/people.service.js';
 import { el } from '../js/utils/dom.js';
 
@@ -11,7 +11,7 @@ export async function renderInvitePage(container, { token, onDone }) {
       submitLabel: 'Create account',
       fields: [
         { name: 'displayName', label: 'Your name', autocomplete: 'name', maxlength: '100' },
-        { name: 'password', label: 'Password', ...NEW_PASSWORD_FIELD },
+        { name: 'password', label: 'Password', ...newPasswordField() },
       ],
       onSubmit: async ({ displayName, password }) => {
         await acceptInvitation(token, displayName, password);

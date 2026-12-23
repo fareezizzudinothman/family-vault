@@ -1674,11 +1674,11 @@ Last updated: 2026-12-23
 
 ## Current State
 
-- Current phase: PHASE 06 - Document Vault (built and tested). Next: PHASE 07.
+- Current phase: System Settings and Dashboard (built and tested). Next: PHASE 07.
 - User verified phases: 01, 02, 03, 04, 05.
-- Built and tested, awaiting verification: 06.
+- Built and tested, awaiting verification: 06, System Settings and Dashboard.
 - Owner to do: apply the patches in `databases/patches/pending/` in order, then try the app.
-- Outstanding issues: System Settings and the Dashboard have no phase in the roadmap; owner to decide (see docs/PROJECT_STATUS.md).
+- Outstanding issues: none (limitations are in docs/PROJECT_STATUS.md).
 
 ## Owner Decisions
 
@@ -1687,6 +1687,7 @@ These came after the master information and take priority over it where they dif
 - 2026-12-23: Start the next phase automatically when all tests of the current phase pass and there is no problem. This replaces the stop-and-wait rule in sections 15 to 17. A phase finished this way is marked `[x]`, not `[V]`, until the owner verifies it. Stop and ask when a test fails, a decision is needed, or something could affect existing data.
 - 2026-12-23: For every function built, add a skill named after it in `.claude/skills/<name>/SKILL.md`. Update the skill when the function changes.
 - 2026-12-23: Database `pdb`, schema `family_vault`, application user `iprfamily_vault`. The password is temporary and only in `.env`.
+- 2026-12-23: Build System Settings and the Dashboard between Phase 06 and 07. Leave the app container running after development, so the owner can see it.
 - Unchanged: SQL patches are applied to the development database only by the owner. No pushing or deploying.
 
 ## Phase Status
@@ -1699,6 +1700,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 - [V] PHASE 04 - Family Members
 - [V] PHASE 05 - Family Tree
 - [x] PHASE 06 - Document Vault
+- [x] System Settings and Dashboard (added by the owner)
 - [ ] PHASE 07 - Photo and Video Gallery
 - [ ] PHASE 08 - Children Management
 - [ ] PHASE 09 - Insurance Management
@@ -1716,6 +1718,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-23: System Settings and Dashboard built and tested on branch `feature/system-settings-dashboard`. New patch: `0006_system_settings`.
 - 2026-12-23: Phase 06 built and tested on branch `feature/phase-06-document-vault`. New patch: `0005_documents`.
 - 2026-12-23: Phases 03, 04 and 05 USER VERIFIED by the owner. Switched to database `pdb`. Phase 06 started.
 - 2026-12-23: Phase 05 built and tested on branch `feature/phase-05-family-tree`. No database patch needed.

@@ -2,7 +2,7 @@
 
 A private web application for one family's records: people, documents, photos, insurance, vehicles and more.
 
-**Status:** Phases 01 to 05 are verified. Phase 06 (documents) is built and awaiting owner verification. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+**Status:** Phases 01 to 05 are verified. Phase 06 (documents), the settings and the start page are built and awaiting owner verification. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 
 ## Run it locally
 
@@ -17,6 +17,7 @@ npm run db:apply -- 0002_authentication
 npm run db:apply -- 0003_user_management
 npm run db:apply -- 0004_family_members
 npm run db:apply -- 0005_documents
+npm run db:apply -- 0006_system_settings
 npm run user:create  # your own login; invite others from the Accounts page
 npm run dev          # http://localhost:3100
 ```
@@ -44,7 +45,7 @@ To run the app in a container instead of `npm run dev`: `docker compose --profil
 - [Architecture](docs/ARCHITECTURE.md) and [coding conventions](docs/CODING_CONVENTIONS.md)
 - [Database](databases/DATABASE.md) and [database changelog](databases/DATABASE_CHANGELOG.md)
 - [Storage](docs/STORAGE_ARCHITECTURE.md), [security](docs/SECURITY.md), [testing](docs/TESTING_STRATEGY.md), [deployment](docs/DEPLOYMENT.md)
-- Modules: [authentication](docs/modules/authentication.md), [user management](docs/modules/user-management.md), [family members](docs/modules/family-members.md), [family tree](docs/modules/family-tree.md), [documents](docs/modules/documents.md)
+- Modules: [authentication](docs/modules/authentication.md), [user management](docs/modules/user-management.md), [family members](docs/modules/family-members.md), [family tree](docs/modules/family-tree.md), [documents](docs/modules/documents.md), [settings and start page](docs/modules/settings.md)
 - API: [health](docs/api/health.md), [authentication](docs/api/auth.md), [users](docs/api/users.md), [members](docs/api/members.md)
 - `.claude/skills/`: one skill per function, used by Claude Code
 - [CLAUDE.md](CLAUDE.md): the owner's master instructions

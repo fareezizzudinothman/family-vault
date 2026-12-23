@@ -2,6 +2,14 @@
 
 Newest first. "Applied" refers to the owner's development database.
 
+## 0006_system_settings (System Settings)
+
+- Status: **pending**, not yet applied by the owner.
+- Creates `system_settings` with its only row. The app can change the row, but not add or delete rows.
+- Depends on: `0001_core_foundation`.
+- Rollback: deletes all settings. If files were moved in the app, read the note in the rollback file first.
+- Tested: applied, used and rolled back in temporary databases.
+
 ## 0005_documents (Phase 06)
 
 - Status: **pending**, not yet applied by the owner.
