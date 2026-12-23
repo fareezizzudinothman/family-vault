@@ -10,14 +10,14 @@ Every account belongs to one family. All queries are limited to the family of th
 
 - Super Admin: everything. Can manage everyone, including other Super Admins.
 - Family Admin: everything, but manages only Adult Members, Viewers and Children.
-- Adult Member: sees who has an account.
-- Viewer and Child: only their own account, until modules give them more.
+- Adult Member: sees who has an account, and adds and changes family members, but not ID numbers.
+- Viewer and Child: can read family member profiles, without ID numbers.
 
 Individual exceptions can allow or deny a single permission. Nobody can give a permission they do not have, change their own account, or remove the last active Super Admin.
 
 ## Joining
 
-`npm run user:create` makes the first account and family. Everyone else gets an invitation from the People page: a link that works once, for 7 days.
+`npm run user:create` makes the first account and family. Everyone else gets an invitation from the Accounts page: a link that works once, for 7 days.
 
 ## Activity log
 

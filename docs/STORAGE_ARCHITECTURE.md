@@ -13,7 +13,13 @@ Files live on the local disk under `STORAGE_ROOT` (default `./storage`). Git ign
 
 The app refuses to start if the storage root overlaps the public `frontend/` folder.
 
+## Built in Phase 04
+
+- `saveFile()`: writes to `temp/` first, then moves the finished file to its random name.
+- `getFile()` and `deleteFile()`.
+- Used for profile photos in `profiles/`.
+
 ## Not built yet
 
-- Saving, reading, deleting, restoring and validating files, versions, duplicates, thumbnails: with the first modules that need them (Phases 04, 06, 07). `MAX_FILE_SIZE` is validated but unused until then.
+- Trash, versions, duplicates and general file validation (Phase 06), thumbnails (Phase 07). `MAX_FILE_SIZE` is validated but unused until then; profile photos have their own 15 MB limit.
 - Changing the storage root from System Settings, with verified copying. The roadmap does not assign System Settings to a phase; see [PROJECT_STATUS.md](PROJECT_STATUS.md).

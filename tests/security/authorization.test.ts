@@ -18,6 +18,20 @@ const ROUTES: [method: 'get' | 'post' | 'patch' | 'put' | 'delete', path: string
   ['post', '/api/invitations'],
   ['delete', `/api/invitations/${SOME_ID}`],
   ['get', '/api/audit'],
+  ['post', '/api/members'],
+  ['put', `/api/members/${SOME_ID}`],
+  ['put', `/api/members/${SOME_ID}/phones`],
+  ['put', `/api/members/${SOME_ID}/addresses`],
+  ['put', `/api/members/${SOME_ID}/emergencyContacts`],
+  ['put', `/api/members/${SOME_ID}/identifications`],
+  ['post', `/api/members/${SOME_ID}/archive`],
+  ['post', `/api/members/${SOME_ID}/restore`],
+  ['put', `/api/members/${SOME_ID}/photo`],
+  ['delete', `/api/members/${SOME_ID}/photo`],
+  ['post', `/api/members/${SOME_ID}/relationships`],
+  ['delete', `/api/members/${SOME_ID}/relationships/${SOME_ID}`],
+  ['post', `/api/members/${SOME_ID}/events`],
+  ['delete', `/api/members/${SOME_ID}/events/${SOME_ID}`],
 ];
 
 describe('every protected route', () => {
@@ -26,6 +40,17 @@ describe('every protected route', () => {
     const child = await f.person('child');
     expect((await child.as[method](path)).status).toBe(403);
   });
+});
+
+describe('routes every role may read by default', () => {
+  it.each(['/api/members', `/api/members/${SOME_ID}`, `/api/members/${SOME_ID}/photo`])(
+    '%s needs a login and members.view',
+    async (path) => {
+      expect((await request(f.test.app).get(path)).status).toBe(401);
+      const child = await f.person('child', { deny: ['members.view'] });
+      expect((await child.as.get(path)).status).toBe(403);
+    },
+  );
 });
 
 describe('family isolation', () => {

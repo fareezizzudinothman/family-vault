@@ -26,6 +26,8 @@ export async function createTestApp(
     { ...loadDatabaseConfig(process.env), ...overrides.database },
     () => undefined,
   );
+  const storage = new LocalStorageService(overrides.storageRoot ?? directory);
+  if (!overrides.storageRoot) await storage.ensureStructure();
   const mails: MailMessage[] = [];
   const app = createApp({
     config: {
@@ -48,11 +50,12 @@ export async function createTestApp(
     },
     logger,
     pool,
-    storage: new LocalStorageService(overrides.storageRoot ?? directory),
+    storage,
   });
   return {
     app,
     logs,
+    storageRoot: directory,
     mails,
     pool,
     close: async () => {

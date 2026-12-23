@@ -15,6 +15,8 @@ export default tseslint.config(
     files: ['frontend/**/*.js'],
     languageOptions: { globals: globals.browser },
     rules: {
+      // Leaving a property out with `{ skipped, ...rest }` is intended.
+      'no-unused-vars': ['error', { ignoreRestSiblings: true }],
       // Building HTML from strings is how XSS gets in. Use utils/dom.js instead.
       'no-restricted-properties': [
         'error',

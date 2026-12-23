@@ -5,7 +5,8 @@ let nextId = 0;
 /**
  * Builds a form with labels, error messages and a submit button.
  * `fields`: [{ name, label, hint, options, ...input attributes }]. `options` is a list of
- * [value, text] pairs and makes the field a select. `onSubmit(values)` may throw an
+ * [value, text] pairs and makes the field a select; `rows` makes it a text area.
+ * Fields are required unless `required: null` is given. `onSubmit(values)` may throw an
  * ApiError; its field messages appear under the inputs and others above the button.
  */
 export function form({ fields, submitLabel, onSubmit }) {
@@ -13,10 +14,10 @@ export function form({ fields, submitLabel, onSubmit }) {
   const formError = el('p', { class: 'form-error', role: 'alert' });
   const button = el('button', { type: 'submit' }, submitLabel);
 
-  const rows = fields.map(({ name, label, hint, options, ...attributes }) => {
+  const rows = fields.map(({ name, label, hint, options, value, ...attributes }) => {
     const id = `field-${++nextId}`;
     const input = el(
-      options ? 'select' : 'input',
+      options ? 'select' : attributes.rows ? 'textarea' : 'input',
       {
         id,
         name,
@@ -67,7 +68,69 @@ export function form({ fields, submitLabel, onSubmit }) {
     }
   }
 
-  return el('form', { onsubmit: submit }, ...rows, formError, button);
+  const element = el('form', { onsubmit: submit }, ...rows, formError, button);
+  for (const { name, value } of fields) {
+    if (value !== undefined && value !== null) inputs.get(name).input.value = value;
+  }
+  return element;
+}
+
+/**
+ * Edits a list of similar items, such as phone numbers, and saves it as a whole.
+ * `onSave(items)` may throw an ApiError with field names like `items.0.number`.
+ */
+export function listEditor({ fields, items, itemName, onSave }) {
+  const container = el('div');
+  render(items);
+  return container;
+
+  function render(current) {
+    const editor = form({
+      submitLabel: 'Save',
+      fields: current.flatMap((item, index) =>
+        fields.map((field) => ({
+          ...field,
+          name: `items.${index}.${field.name}`,
+          value: item[field.name] ?? field.value,
+        })),
+      ),
+      onSubmit: () => onSave(read()),
+    });
+    const read = () =>
+      current.map((_, index) =>
+        Object.fromEntries(
+          fields.map(({ name }) => [name, editor.elements[`items.${index}.${name}`].value]),
+        ),
+      );
+
+    current.forEach((_, index) => {
+      const remove = () => render(read().filter((_item, position) => position !== index));
+      const last = editor.children[(index + 1) * fields.length - 1 + index];
+      last.after(
+        el(
+          'p',
+          { class: 'item-end' },
+          el(
+            'button',
+            { type: 'button', class: 'secondary', onclick: remove },
+            `Remove ${itemName} ${index + 1}`,
+          ),
+        ),
+      );
+    });
+    const add = () => {
+      render([...read(), {}]);
+      container.querySelector(`[name="items.${current.length}.${fields[0].name}"]`).focus();
+    };
+    container.replaceChildren(
+      editor,
+      el(
+        'p',
+        {},
+        el('button', { type: 'button', class: 'secondary', onclick: add }, `Add ${itemName}`),
+      ),
+    );
+  }
 }
 
 export const NEW_PASSWORD_FIELD = {

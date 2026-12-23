@@ -57,7 +57,7 @@ async function main(): Promise<void> {
       throw new AppError(409, 'PATCHES', `Apply these database patches first: ${names}`);
     }
     if (command === 'create' && !option && (await anyUserExists(pool))) {
-      const message = 'An account already exists. Log in and invite people from the People page.';
+      const message = 'An account already exists. Log in and invite people from the Accounts page.';
       throw new AppError(409, 'EXISTS', message);
     }
     const email = await ask('Email: ');

@@ -5,6 +5,7 @@ export const REQUIRED_PATCHES = [
   '0001_core_foundation',
   '0002_authentication',
   '0003_user_management',
+  '0004_family_members',
 ] as const;
 
 /** Returns the required patches that are missing. Only reads; never changes the schema. */

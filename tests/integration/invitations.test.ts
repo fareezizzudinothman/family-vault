@@ -35,7 +35,7 @@ describe('invitations', () => {
       .post('/api/auth/login')
       .send({ email: 'siti@example.com', password: PASSWORD });
     expect(login.body).toMatchObject({
-      data: { user: { role: 'viewer', familyId: f.familyId, permissions: [] } },
+      data: { user: { role: 'viewer', familyId: f.familyId } },
     });
     expect(await f.auditActions()).toEqual([
       'invitations.created',

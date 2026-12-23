@@ -8,6 +8,9 @@ export const PERMISSIONS = {
   'users.permissions': 'Change individual permissions',
   'family.manage': 'Rename the family',
   'audit.view': 'See the activity log',
+  'members.view': 'See family member profiles',
+  'members.manage': 'Add and change family member profiles',
+  'members.identity': 'See and change ID and passport numbers',
 } as const;
 export type Permission = keyof typeof PERMISSIONS;
 export const ALL_PERMISSIONS = Object.keys(PERMISSIONS) as [Permission, ...Permission[]];
@@ -15,9 +18,9 @@ export const ALL_PERMISSIONS = Object.keys(PERMISSIONS) as [Permission, ...Permi
 const ROLE_DEFAULTS: Record<Role, readonly Permission[]> = {
   super_admin: ALL_PERMISSIONS,
   family_admin: ALL_PERMISSIONS,
-  adult: ['users.view'],
-  viewer: [],
-  child: [],
+  adult: ['users.view', 'members.view', 'members.manage'],
+  viewer: ['members.view'],
+  child: ['members.view'],
 };
 
 export type PermissionOverrides = Partial<Record<Permission, boolean>>;

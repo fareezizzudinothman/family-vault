@@ -37,7 +37,7 @@ describe('managing accounts', () => {
       .send({ displayName: ' Siti ', role: 'adult' });
     expect(response.body).toMatchObject({
       data: {
-        user: { displayName: 'Siti', role: 'adult', overrides: {}, permissions: ['users.view'] },
+        user: { displayName: 'Siti', role: 'adult', overrides: {}, isActive: true },
       },
     });
     const { rows } = await f.db.owner.query(

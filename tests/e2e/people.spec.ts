@@ -12,7 +12,7 @@ async function logIn(page: Page, email: string) {
 test('invite someone, give them access, then deactivate them', async ({ page, browser }, info) => {
   const guestEmail = `guest.${info.project.name}@example.com`;
   await logIn(page, accountFor('people', info.project.name));
-  await page.getByRole('link', { name: 'People' }).click();
+  await page.getByRole('link', { name: 'Accounts' }).click();
   await page.getByLabel('Email').fill(guestEmail);
   await expect(page.getByLabel('Role')).toHaveValue('viewer');
   await page.getByRole('button', { name: 'Invite' }).click();
@@ -28,15 +28,15 @@ test('invite someone, give them access, then deactivate them', async ({ page, br
   await guest.getByRole('button', { name: 'Create account' }).click();
   await expect(guest.getByRole('status')).toHaveText('Account created. You can log in now.');
   await logIn(guest, guestEmail);
-  await expect(guest.getByRole('link', { name: 'People' })).toBeHidden();
+  await expect(guest.getByRole('link', { name: 'Accounts' })).toBeHidden();
 
   await page.reload();
   await page.getByRole('link', { name: 'Siti' }).click();
   await page.getByLabel('See who has an account').selectOption('yes');
   await expect(page.getByRole('status')).toHaveText('Saved.');
   await guest.reload();
-  await guest.getByRole('link', { name: 'People' }).click();
-  await expect(guest.getByRole('heading', { name: 'Accounts' })).toBeVisible();
+  await guest.getByRole('link', { name: 'Accounts' }).click();
+  await expect(guest.getByRole('heading', { name: 'Who can log in' })).toBeVisible();
   await expect(guest.getByRole('heading', { name: 'Invite someone' })).toBeHidden();
 
   page.on('dialog', (dialog) => void dialog.accept());

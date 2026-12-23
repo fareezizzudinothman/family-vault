@@ -2,6 +2,16 @@
 
 Newest first. "Applied" refers to the owner's development database.
 
+## 0004_family_members (Phase 04)
+
+- Status: **pending**, not yet applied by the owner.
+- Creates `family_members`, `member_phones`, `member_addresses`, `member_emergency_contacts`, `member_identifications`, `member_relationships` and `member_events`.
+- The app cannot delete rows from `family_members`; people are archived.
+- Links between tables include the family, so records of two families can never be connected.
+- Depends on: `0003_user_management`.
+- Rollback: **deletes every family member profile**. Photo files stay on disk.
+- Tested: applied, used and rolled back in temporary databases.
+
 ## 0003_user_management (Phase 03)
 
 - Status: **pending**, not yet applied by the owner.

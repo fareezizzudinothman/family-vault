@@ -1,6 +1,16 @@
 import { randomUUID } from 'node:crypto';
-import { constants } from 'node:fs';
-import { access, mkdir, readFile, rm, stat, statfs, writeFile } from 'node:fs/promises';
+import { constants, createReadStream, type ReadStream } from 'node:fs';
+import {
+  access,
+  mkdir,
+  open,
+  readFile,
+  rename,
+  rm,
+  stat,
+  statfs,
+  writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 import { isInside } from '../../utils/path.js';
 
@@ -23,10 +33,9 @@ export const STORAGE_DIRECTORIES = [
 
 export type StorageCheck = { ok: true; freeBytes: number } | { ok: false; reason: string };
 
-/**
- * Access to private files on the local disk. Phase 01 covers the storage location
- * only; saving, reading and deleting files arrive with the modules that need them.
- */
+export type StorageDirectory = (typeof STORAGE_DIRECTORIES)[number];
+
+/** Access to private files on the local disk. The database stores keys, never real paths. */
 export class LocalStorageService {
   constructor(private readonly root: string) {}
 
@@ -37,6 +46,42 @@ export class LocalStorageService {
       throw new Error('Invalid storage key');
     }
     return target;
+  }
+
+  /**
+   * Saves a file under a new random name and returns its key. The file is completed in
+   * `temp` first, so a crash never leaves a half-written file under a real key.
+   */
+  async saveFile(directory: StorageDirectory, extension: string, data: Buffer): Promise<string> {
+    if (!/^[a-z0-9]{1,8}$/.test(extension)) throw new Error('Invalid file extension');
+    const name = `${randomUUID()}.${extension}`;
+    const key = `${directory}/${name}`;
+    const temporary = this.resolve(`temp/${name}`);
+    try {
+      const file = await open(temporary, 'wx', 0o640);
+      try {
+        await file.writeFile(data);
+        await file.sync();
+      } finally {
+        await file.close();
+      }
+      await rename(temporary, this.resolve(key));
+    } catch (error) {
+      await rm(temporary, { force: true });
+      throw error;
+    }
+    return key;
+  }
+
+  /** Opens a stored file. Rejects with ENOENT when it does not exist. */
+  async getFile(key: string): Promise<{ stream: ReadStream; size: number }> {
+    const target = this.resolve(key);
+    const { size } = await stat(target);
+    return { stream: createReadStream(target), size };
+  }
+
+  async deleteFile(key: string): Promise<void> {
+    await rm(this.resolve(key), { force: true });
   }
 
   /**

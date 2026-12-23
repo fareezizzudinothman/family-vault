@@ -16,6 +16,14 @@ const ACTIONS = {
   'invitations.created': 'Invited someone',
   'invitations.revoked': 'Withdrew an invitation',
   'invitations.accepted': 'Joined the family',
+  'members.created': 'Added a family member',
+  'members.updated': 'Changed a family member',
+  'members.archived': 'Archived a family member',
+  'members.restored': 'Restored a family member',
+  'members.relationship_added': 'Added a relationship',
+  'members.relationship_removed': 'Removed a relationship',
+  'members.event_added': 'Added a timeline event',
+  'members.event_removed': 'Removed a timeline event',
   'users.updated': 'Changed an account',
   'users.permissions_changed': 'Changed permissions',
   'users.logged_out': 'Logged someone out',
@@ -24,7 +32,8 @@ const ACTIONS = {
 const show = (value) =>
   ROLE_NAMES[value] ?? { true: 'yes', false: 'no' }[String(value)] ?? String(value);
 
-function describeDetails(details) {
+// Internal IDs mean nothing to readers.
+function describeDetails({ relatedId, ...details }) {
   return Object.entries(details)
     .map(([key, value]) =>
       value && typeof value === 'object' && 'to' in value

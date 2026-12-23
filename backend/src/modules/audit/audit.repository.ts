@@ -49,11 +49,13 @@ export async function listAudit(
 ): Promise<AuditRow[]> {
   const { rows } = await db.query<AuditRow>(
     `SELECT a.id, a.action, actor.display_name AS "actorName", a.target_type AS "targetType",
-            a.target_id AS "targetId", target.display_name AS "targetName", a.details,
+            a.target_id AS "targetId",
+            coalesce(target.display_name, member.full_name) AS "targetName", a.details,
             host(a.ip_address) AS ip, a.created_at AS "createdAt"
        FROM audit_log a
        LEFT JOIN users actor ON actor.id = a.actor_id
        LEFT JOIN users target ON a.target_type = 'user' AND target.id = a.target_id
+       LEFT JOIN family_members member ON a.target_type = 'member' AND member.id = a.target_id
       WHERE a.family_id = $1
         AND ($2::bigint IS NULL OR a.id < $2)
         AND ($3::text IS NULL OR split_part(a.action, '.', 1) = $3)

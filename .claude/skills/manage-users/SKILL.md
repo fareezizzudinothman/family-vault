@@ -1,6 +1,6 @@
 ---
 name: manage-users
-description: Change or debug Family Vault accounts, roles, activation and the People page. Use when adding account features, creating the first account, or changing who can manage whom.
+description: Change or debug Family Vault accounts, roles, activation and the Accounts page. Use when adding account features, creating the first account, or changing who can manage whom.
 ---
 
 # Manage users

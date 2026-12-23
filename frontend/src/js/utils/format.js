@@ -2,6 +2,17 @@ const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeS
 
 export const formatDateTime = (value) => dateTime.format(new Date(value));
 
+const dateOnly = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
+
+/** For dates without a time, such as birthdays: `YYYY-MM-DD`. */
+export const formatDate = (value) => dateOnly.format(new Date(`${value}T00:00:00Z`));
+
+/** Full years from a birth date until `until`, both `YYYY-MM-DD`. */
+export function ageAt(birth, until = new Date().toLocaleDateString('sv')) {
+  const years = Number(until.slice(0, 4)) - Number(birth.slice(0, 4));
+  return until.slice(5) < birth.slice(5) ? years - 1 : years;
+}
+
 export const ROLE_NAMES = {
   super_admin: 'Super Admin',
   family_admin: 'Family Admin',

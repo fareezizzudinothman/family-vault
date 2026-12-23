@@ -1,5 +1,11 @@
 # Security
 
+## Personal data (Phase 04)
+
+- ID and passport numbers need their own permission. They are stored as plain text in the database, so protect the server disk and backups.
+- Photos are decoded and drawn again, which removes hidden data such as locations.
+- The activity log names changed fields but not their contents.
+
 ## Access control (Phase 03)
 
 - Every route with private data requires a permission, checked on the server on each request.

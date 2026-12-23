@@ -17,6 +17,8 @@ import { InvitationsService } from './modules/invitations/invitations.service.js
 import { invitationsRoutes } from './modules/invitations/invitations.routes.js';
 import { familyRoutes, usersRoutes } from './modules/users/users.routes.js';
 import { UsersService } from './modules/users/users.service.js';
+import { MembersService } from './modules/members/members.service.js';
+import { membersRoutes } from './modules/members/members.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import type { Mailer } from './services/mail/mailer.js';
 import type { LocalStorageService } from './services/storage/local-storage.service.js';
@@ -52,6 +54,7 @@ export function createApp({ config, logger, pool, storage, mailer }: AppDependen
   const invitations = new InvitationsService(pool, config.auth.appUrl, mailer, logger);
   app.use('/api/invitations', invitationsRoutes(invitations));
   app.use('/api/audit', auditRoutes(pool));
+  app.use('/api/members', membersRoutes(new MembersService(pool, storage, logger)));
   app.use('/api', notFound);
 
   // Only these two folders are public. Private files are never served from here.

@@ -11,7 +11,7 @@ A person's permissions are the defaults of their role plus individual exceptions
 
 ## Add a permission
 
-1. Add `'module.action': 'Plain description'` to `PERMISSIONS`. The People page shows it automatically.
+1. Add `'module.action': 'Plain description'` to `PERMISSIONS`. The Accounts page shows it automatically.
 2. Add it to the right roles in `ROLE_DEFAULTS`. Leave it out when unsure.
 3. Put `requirePermission('module.action')` on every route that needs it.
 4. Add each new route to `ROUTES` in `tests/security/authorization.test.ts`.

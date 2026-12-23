@@ -3,6 +3,11 @@ import { renderActivityPage } from '../pages/activity.page.js';
 import { renderInvitePage } from '../pages/invite.page.js';
 import { renderLoginPage } from '../pages/login.page.js';
 import { renderForgotPage, renderResetPage } from '../pages/password.page.js';
+import {
+  renderMemberEditPage,
+  renderMembersPage,
+  renderMemberPage,
+} from '../pages/members.page.js';
 import { renderPeoplePage, renderPersonPage } from '../pages/people.page.js';
 import { renderStatusPage } from '../pages/status.page.js';
 import { getSessionUser, logout } from './services/auth.service.js';
@@ -16,12 +21,18 @@ let user = null;
 /** Hiding links is only convenience. The server checks every request itself. */
 const NAV = [
   { path: '/', label: 'My account' },
-  { path: '/people', label: 'People', permission: 'users.view' },
+  { path: '/members', label: 'Family', permission: 'members.view' },
+  { path: '/people', label: 'Accounts', permission: 'users.view' },
   { path: '/activity', label: 'Activity', permission: 'audit.view' },
 ];
 
 /** Pages for signed-in people. */
 const PAGES = [
+  [/^\/members$/, (view) => renderMembersPage(view, { user })],
+  [/^\/members\/archived$/, (view) => renderMembersPage(view, { user, archived: true })],
+  [/^\/members\/new$/, (view) => renderMemberEditPage(view, { user })],
+  [/^\/members\/([\da-f-]{36})$/, (view, id) => renderMemberPage(view, { user, id })],
+  [/^\/members\/([\da-f-]{36})\/edit$/, (view, id) => renderMemberEditPage(view, { user, id })],
   [/^\/people$/, (view) => renderPeoplePage(view, { user, onUserChange: updateUser })],
   [/^\/people\/([\da-f-]{36})$/, (view, id) => renderPersonPage(view, { user, id })],
   [/^\/activity$/, (view) => renderActivityPage(view)],

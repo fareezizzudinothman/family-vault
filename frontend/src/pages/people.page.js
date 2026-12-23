@@ -19,12 +19,12 @@ const can = (user, permission) => user.permissions.includes(permission);
 export async function renderPeoplePage(container, { user, onUserChange }) {
   const { users, assignableRoles } = await listPeople();
   container.replaceChildren(
-    el('h1', {}, 'People'),
+    el('h1', {}, 'Accounts'),
     el('p', { class: 'lead' }, user.familyName),
     el(
       'section',
       { class: 'card' },
-      el('h2', {}, 'Accounts'),
+      el('h2', {}, 'Who can log in'),
       el('ul', { class: 'list' }, ...users.map((person) => personRow(person, user))),
     ),
   );
@@ -145,7 +145,7 @@ export async function renderPersonPage(container, { user, id }) {
   function show(current, notice = '') {
     const editable = current.canManage && can(user, 'users.manage');
     container.replaceChildren(
-      el('p', {}, el('a', { href: '#/people' }, 'All people')),
+      el('p', {}, el('a', { href: '#/people' }, 'All accounts')),
       el('h1', {}, current.displayName),
       el('p', { class: 'lead' }, `${current.email} · ${ROLE_NAMES[current.role]}`),
       el('p', { class: 'success', role: 'status' }, notice),

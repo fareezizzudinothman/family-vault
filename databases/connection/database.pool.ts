@@ -1,6 +1,9 @@
 import pg from 'pg';
 import type { DatabaseConfig } from './database.types.js';
 
+// Dates such as birthdays have no time zone. As JavaScript dates they could shift by a day.
+pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
+
 /**
  * The application's single connection pool. Always pass user input through the
  * `values` array of `pool.query(text, values)`, never by building SQL strings.

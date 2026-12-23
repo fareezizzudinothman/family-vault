@@ -7,6 +7,7 @@ description: Work with the Family Vault file storage folder and LocalStorageServ
 
 Code: `backend/src/services/storage/local-storage.service.ts`. Design: `docs/STORAGE_ARCHITECTURE.md`.
 
+- Save with `saveFile(directory, extension, data)` and keep the returned key in the database. Read with `getFile(key)`, remove with `deleteFile(key)`.
 - Always get paths from `resolve(key)`. It rejects anything outside the root.
 - Never return a physical path to the browser, and never put files under `frontend/`.
 - Never create a missing root: it usually means a disk is not mounted.
