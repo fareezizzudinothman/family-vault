@@ -1,0 +1,79 @@
+import { createInterface } from 'node:readline/promises';
+import { Writable } from 'node:stream';
+import { loadDatabaseConfig } from '../../../databases/connection/database.config.js';
+import { createDatabasePool } from '../../../databases/connection/database.pool.js';
+import { findMissingPatches } from '../../../databases/connection/required-patches.js';
+import { createAccount, recoverAccount } from '../modules/auth/account-admin.js';
+import { AppError } from '../utils/app-error.js';
+
+const USAGE = `Usage:
+  npm run user:create
+  npm run user:recover                    set a new password
+  npm run user:recover -- --disable-mfa   also turn two-step login off
+`;
+
+let hidden = false;
+const output = new Writable({
+  write(chunk: Buffer, _encoding, done) {
+    if (!hidden) process.stdout.write(chunk);
+    done();
+  },
+});
+const prompt = createInterface({ input: process.stdin, output, terminal: process.stdin.isTTY });
+// Reading lines through one iterator also works when input is piped in.
+const lines = prompt[Symbol.asyncIterator]();
+
+async function ask(question: string, secret = false): Promise<string> {
+  process.stdout.write(question);
+  hidden = secret;
+  const line = await lines.next();
+  if (secret) process.stdout.write('\n');
+  hidden = false;
+  return line.done ? '' : line.value;
+}
+
+async function askNewPassword(): Promise<string> {
+  const password = await ask('New password (hidden, at least 12 characters): ', true);
+  if ((await ask('Repeat the password: ', true)) !== password) {
+    throw new AppError(400, 'MISMATCH', 'The passwords do not match.');
+  }
+  return password;
+}
+
+async function main(): Promise<void> {
+  const [command, option] = process.argv.slice(2);
+  if (!['create', 'recover'].includes(command ?? '') || (option && option !== '--disable-mfa')) {
+    throw new AppError(400, 'USAGE', USAGE);
+  }
+
+  const pool = createDatabasePool(loadDatabaseConfig(process.env), () => undefined);
+  try {
+    const missing = await findMissingPatches(pool);
+    if (missing.length > 0) {
+      const names = missing.join(', ');
+      throw new AppError(409, 'PATCHES', `Apply these database patches first: ${names}`);
+    }
+    const email = await ask('Email: ');
+    if (command === 'create') {
+      const displayName = await ask('Name: ');
+      await createAccount(pool, { email, displayName, password: await askNewPassword() });
+      process.stdout.write('Account created. You can log in now.\n');
+    } else {
+      const disableMfa = option === '--disable-mfa';
+      await recoverAccount(pool, { email, password: await askNewPassword(), disableMfa });
+      process.stdout.write('Password changed. The account was logged out everywhere.\n');
+    }
+  } finally {
+    await pool.end();
+  }
+}
+
+try {
+  await main();
+} catch (error) {
+  const { message, fields } = error as AppError;
+  process.stderr.write(`${fields ? Object.values(fields).join('\n') : message || String(error)}\n`);
+  process.exitCode = 1;
+} finally {
+  prompt.close();
+}

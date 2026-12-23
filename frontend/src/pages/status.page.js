@@ -7,13 +7,14 @@ const PARTS = [
   ['storage', 'File storage'],
 ];
 
-function statusRow(label, isUp) {
-  const [text, className] =
-    isUp === undefined
-      ? ['Unknown', '']
-      : isUp
-        ? ['Working', 'status-up']
-        : ['Not available', 'status-down'];
+const STATES = {
+  up: ['Working', 'status-up'],
+  down: ['Not available', 'status-down'],
+  setup_needed: ['Setup needed', 'status-down'],
+};
+
+function statusRow(label, state) {
+  const [text, className] = STATES[state] ?? ['Unknown', ''];
   return el(
     'div',
     { class: 'status-row' },
@@ -27,17 +28,19 @@ export function renderStatusPage(container) {
   const list = el('dl', { class: 'status-list' });
   const button = el('button', { type: 'button', onclick: refresh }, 'Check again');
 
+  const back = el('p', { class: 'links' }, el('a', { href: '#/' }, 'Back'));
+
   async function refresh() {
     button.disabled = true;
     summary.textContent = 'Checking…';
     const status = await getSystemStatus();
     list.replaceChildren(...PARTS.map(([key, label]) => statusRow(label, status[key])));
-    summary.textContent = PARTS.every(([key]) => status[key])
+    summary.textContent = PARTS.every(([key]) => status[key] === 'up')
       ? 'Everything is working.'
       : 'Something needs attention.';
     button.disabled = false;
   }
 
-  container.replaceChildren(el('h1', {}, 'System status'), summary, list, button);
+  container.replaceChildren(el('h1', {}, 'System status'), summary, list, button, back);
   return refresh();
 }

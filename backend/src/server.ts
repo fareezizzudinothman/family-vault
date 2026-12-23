@@ -1,7 +1,10 @@
 import { createDatabasePool } from '../../databases/connection/database.pool.js';
 import { checkDatabaseHealth } from '../../databases/connection/database.health.js';
+import { findMissingPatches } from '../../databases/connection/required-patches.js';
 import { createApp } from './app.js';
 import { loadAppConfig, type AppConfig } from './config/app.config.js';
+import { startCleanupJob } from './jobs/cleanup.job.js';
+import { createMailer } from './services/mail/mailer.js';
 import { LocalStorageService } from './services/storage/local-storage.service.js';
 import { createLogger } from './utils/logger.js';
 
@@ -35,9 +38,23 @@ const [storageCheck, database] = await Promise.all([
   checkDatabaseHealth(pool),
 ]);
 if (!storageCheck.ok) logger.error({ reason: storageCheck.reason }, 'Storage is not usable');
-if (database.status === 'down') logger.error({ reason: database.reason }, 'Database unavailable');
+if (database.status === 'down') {
+  logger.error({ reason: database.reason }, 'Database unavailable');
+} else {
+  const missing = await findMissingPatches(pool);
+  if (missing.length > 0) {
+    logger.error({ missing }, 'Database patches must be applied manually: see DATABASE.md');
+  }
+}
 
-const app = createApp({ config, logger, pool, storage });
+const app = createApp({
+  config,
+  logger,
+  pool,
+  storage,
+  mailer: createMailer(config.mail),
+});
+const stopCleanup = startCleanupJob(pool, config.auth.sessionIdleMs, logger);
 const server = app.listen(config.port, config.host, (error) => {
   if (error) {
     logger.fatal({ reason: error.message }, 'Could not start the web server');
@@ -51,6 +68,7 @@ function shutdown(signal: string): void {
   if (stopping) return;
   stopping = true;
   logger.info({ signal }, 'Shutting down');
+  stopCleanup();
   setTimeout(() => {
     logger.error('Shutdown timed out');
     process.exit(1);

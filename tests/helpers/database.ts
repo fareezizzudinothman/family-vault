@@ -14,10 +14,12 @@ export interface TestDatabase {
 
 /** Creates a temporary database, so tests never touch the development data. */
 export async function createTestDatabase(): Promise<TestDatabase> {
-  const base = loadDatabaseConfig(process.env);
-  if (!['127.0.0.1', 'localhost'].includes(base.host)) {
-    throw new Error('Database tests only run against a local PostgreSQL server');
-  }
+  // Always the in-memory test server, never the server in DB_HOST and DB_PORT.
+  const base = {
+    ...loadDatabaseConfig(process.env),
+    host: '127.0.0.1',
+    port: Number(process.env.TEST_DB_PORT ?? 55419),
+  };
   const ownerLogin = {
     host: base.host,
     port: base.port,
@@ -27,7 +29,9 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   const name = `family_vault_test_${randomBytes(6).toString('hex')}`;
 
   const admin = new pg.Client({ ...ownerLogin, database: base.database });
-  await admin.connect();
+  await admin.connect().catch((cause: unknown) => {
+    throw new Error('The test database is not running. Start it: npm run test:db', { cause });
+  });
   await admin.query(`CREATE DATABASE ${name}`);
   await admin.query(`GRANT CONNECT ON DATABASE ${name} TO ${pg.escapeIdentifier(base.user)}`);
 
@@ -59,4 +63,11 @@ export async function listPatches(): Promise<{ name: string; sql: string; rollba
     }
   }
   return patches.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** A temporary database with every patch applied, like a correctly set up installation. */
+export async function createPatchedDatabase(): Promise<TestDatabase> {
+  const db = await createTestDatabase();
+  for (const patch of await listPatches()) await db.owner.query(patch.sql);
+  return db;
 }

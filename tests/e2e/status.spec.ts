@@ -7,7 +7,7 @@ test('shows that every part is working', async ({ page }) => {
   });
   page.on('pageerror', (error) => problems.push(error.message));
 
-  await page.goto('/');
+  await page.goto('/#/status');
   await expect(page.getByRole('heading', { name: 'System status' })).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Everything is working.');
   await expect(page.getByText('Working', { exact: true })).toHaveCount(3);
@@ -26,7 +26,7 @@ test('shows a database failure and recovers on "Check again"', async ({ page }) 
       json: { data: { status: 'down', checks: { database: 'down', storage: 'up' } } },
     }),
   );
-  await page.goto('/');
+  await page.goto('/#/status');
   await expect(page.getByRole('status')).toHaveText('Something needs attention.');
   await expect(page.getByText('Not available')).toHaveCount(1);
 
@@ -37,7 +37,7 @@ test('shows a database failure and recovers on "Check again"', async ({ page }) 
 
 test('shows when the server cannot be reached', async ({ page }) => {
   await page.route('**/api/health/ready', (route) => route.abort());
-  await page.goto('/');
+  await page.goto('/#/status');
   await expect(page.getByText('Not available')).toHaveCount(1);
   await expect(page.getByText('Unknown')).toHaveCount(2);
 });

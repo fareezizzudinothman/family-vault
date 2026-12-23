@@ -4,6 +4,8 @@ export class AppError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    /** Messages for individual form fields. */
+    readonly fields?: Record<string, string>,
   ) {
     super(message);
     this.name = 'AppError';

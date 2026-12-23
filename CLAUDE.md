@@ -1674,17 +1674,17 @@ Last updated: 2026-12-23
 
 ## Current State
 
-- Current phase: PHASE 01 - Foundation and Architecture (built and tested, awaiting owner verification).
-- User verified phases: none.
-- Next step: owner verifies Phase 01 and manually applies patch `0001_core_foundation`.
+- Current phase: PHASE 02 - Authentication (built and tested, awaiting owner verification).
+- User verified phases: 01.
+- Next step: owner manually applies patches `0001_core_foundation` and `0002_authentication`, then verifies Phase 02.
 - Outstanding issues: System Settings and the Dashboard have no phase in the roadmap; owner to decide (see docs/PROJECT_STATUS.md).
 
 ## Phase Status
 
 Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, awaiting verification, `[V]` USER VERIFIED.
 
-- [x] PHASE 01 - Foundation and Architecture
-- [ ] PHASE 02 - Authentication
+- [V] PHASE 01 - Foundation and Architecture
+- [x] PHASE 02 - Authentication
 - [ ] PHASE 03 - User Management and RBAC
 - [ ] PHASE 04 - Family Members
 - [ ] PHASE 05 - Family Tree
@@ -1706,5 +1706,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-23: Phase 02 built and tested on branch `feature/phase-02-authentication`. Details in docs/PROJECT_STATUS.md.
+- 2026-12-23: Phase 01 USER VERIFIED by the owner. Phase 02 started.
 - 2026-12-23: Phase 01 built and tested on branch `feature/phase-01-foundation`. Details in docs/PROJECT_STATUS.md.
 - 2026-12-23: Master information saved to CLAUDE.md. No application code written yet.

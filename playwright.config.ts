@@ -11,9 +11,11 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: 'npx tsx --env-file-if-exists=.env backend/src/server.ts',
+    command: 'node --env-file-if-exists=.env --import tsx tests/e2e/server.ts',
     url: `http://127.0.0.1:${port}/api/health/live`,
     env: { PORT: String(port), LOG_LEVEL: 'warn' },
     reuseExistingServer: false,
+    // Lets the server close and remove its temporary database.
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },
   },
 });

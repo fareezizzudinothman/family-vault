@@ -13,6 +13,9 @@ playwright-report/
 *.pem
 *.key
 
+# Development emails
+outbox/
+
 # Private family files: never commit
 storage/*
 !storage/.gitkeep

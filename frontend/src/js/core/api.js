@@ -1,9 +1,38 @@
-/** The only place that calls the backend. Resolves for any HTTP status with a JSON body. */
-export async function request(path, options = {}) {
-  const response = await fetch(`/api${path}`, {
-    credentials: 'same-origin',
-    signal: AbortSignal.timeout(15_000),
-    ...options,
-  });
-  return { status: response.status, body: await response.json() };
+/** A failed request with a message that can be shown to the user. */
+export class ApiError extends Error {
+  constructor(code, message, fields = {}) {
+    super(message);
+    this.code = code;
+    this.fields = fields;
+  }
 }
+
+/** The only place that calls the backend. Resolves for any HTTP status. */
+export async function request(path, { method = 'GET', body } = {}) {
+  const response = await fetch(`/api${path}`, {
+    method,
+    credentials: 'same-origin',
+    signal: AbortSignal.timeout(20_000),
+    ...(body && {
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }),
+  });
+  return { status: response.status, body: response.status === 204 ? null : await response.json() };
+}
+
+/** Returns the response data, or throws an ApiError. */
+export async function call(path, options) {
+  let result;
+  try {
+    result = await request(path, options);
+  } catch {
+    throw new ApiError('OFFLINE', 'The server cannot be reached. Please try again.');
+  }
+  if (result.status < 400) return result.body?.data;
+  const { code, message, fields } = result.body.error;
+  if (code === 'NOT_LOGGED_IN') window.dispatchEvent(new Event('session-ended'));
+  throw new ApiError(code, message, fields);
+}
+
+export const post = (path, body = {}) => call(path, { method: 'POST', body });

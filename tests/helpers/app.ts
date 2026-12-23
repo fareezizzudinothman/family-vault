@@ -7,12 +7,15 @@ import { createDatabasePool } from '../../databases/connection/database.pool.js'
 import type { DatabaseConfig } from '../../databases/connection/database.types.js';
 import { createApp } from '../../backend/src/app.js';
 import { LocalStorageService } from '../../backend/src/services/storage/local-storage.service.js';
+import type { MailMessage } from '../../backend/src/services/mail/mailer.js';
 import { createLogger } from '../../backend/src/utils/logger.js';
 
 export async function createTestApp(
   overrides: {
     database?: Partial<DatabaseConfig>;
     storageRoot?: string;
+    secureCookies?: boolean;
+    mailEnabled?: boolean;
     apiRateLimit?: number;
   } = {},
 ) {
@@ -23,8 +26,26 @@ export async function createTestApp(
     { ...loadDatabaseConfig(process.env), ...overrides.database },
     () => undefined,
   );
+  const mails: MailMessage[] = [];
   const app = createApp({
-    config: { trustProxyHops: 0, apiRateLimit: overrides.apiRateLimit ?? 1_000 },
+    config: {
+      trustProxyHops: 0,
+      apiRateLimit: overrides.apiRateLimit ?? 1_000,
+      auth: {
+        appUrl: 'https://vault.example',
+        secureCookies: overrides.secureCookies ?? false,
+        sessionIdleMs: 30 * 60_000,
+        sessionMaxMs: 12 * 3_600_000,
+        encryptionKey: Buffer.alloc(32, 7),
+      },
+    },
+    mailer: {
+      enabled: overrides.mailEnabled ?? true,
+      send: (message) => {
+        mails.push(message);
+        return Promise.resolve();
+      },
+    },
     logger,
     pool,
     storage: new LocalStorageService(overrides.storageRoot ?? directory),
@@ -32,6 +53,8 @@ export async function createTestApp(
   return {
     app,
     logs,
+    mails,
+    pool,
     close: async () => {
       await pool.end();
       await rm(directory, { recursive: true, force: true });

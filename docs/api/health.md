@@ -8,7 +8,7 @@ Public, no login. Responses never include causes, paths or host names; those are
 
 ## GET /api/health/ready
 
-`200` when the database and storage work, otherwise `503`:
+`200` when the database and storage work, otherwise `503`. `database` is `setup_needed` when it runs but SQL patches are missing:
 
 ```json
 { "data": { "status": "down", "checks": { "database": "down", "storage": "up" } } }

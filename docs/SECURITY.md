@@ -1,6 +1,18 @@
 # Security
 
-## In place (Phase 01)
+## Login (Phase 02)
+
+- Argon2id password hashes (64 MiB, 3 passes), upgraded at login if the settings change.
+- Session, reset and recovery tokens are stored only as SHA-256 hashes, so a leaked backup cannot be used to log in.
+- The cookie is HttpOnly and SameSite=Strict. In production it is also Secure with the `__Host-` prefix, so production needs HTTPS.
+- Requests from other websites are rejected by checking `Sec-Fetch-Site` and `Origin`.
+- Guessing limits are stored in the database and also hold for simultaneous requests.
+- Login and password recovery do not reveal which accounts exist.
+- Changing or resetting a password logs out other devices.
+- Sensitive changes ask for the password again.
+- Two-step secrets are encrypted with AES-256-GCM. Codes work once.
+
+## Foundation (Phase 01)
 
 - Database: parameterized queries, an app login that cannot change the schema, 15-second query limit.
 - HTTP: Helmet headers, a content security policy without inline scripts, no framing, 300 API requests per minute per IP, 100 KB JSON limit.
@@ -15,7 +27,8 @@
 
 ## Not in place yet
 
-- **No login or permissions.** Do not expose the app or enter family data. Phases 02 and 03 add these.
-- CSRF protection comes with sessions in Phase 02.
+- **No roles or family separation.** Phase 03 adds these. Do not expose the app before then.
+- Passwords are not checked against lists of leaked passwords.
+- Users cannot see or end individual sessions yet (Phase 03).
 - Audit log: Phase 03.
 - Encryption of stored files and backups is not planned in the master instructions; use disk encryption on the server.

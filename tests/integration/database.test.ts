@@ -2,6 +2,10 @@ import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkDatabaseHealth } from '../../databases/connection/database.health.js';
 import { createDatabasePool, withTransaction } from '../../databases/connection/database.pool.js';
+import {
+  findMissingPatches,
+  REQUIRED_PATCHES,
+} from '../../databases/connection/required-patches.js';
 import { createTestDatabase, listPatches, type TestDatabase } from '../helpers/database.js';
 
 let db: TestDatabase;
@@ -103,7 +107,11 @@ describe('SQL patches', () => {
       ).rows;
 
     try {
-      for (const patch of patches) await patchDb.owner.query(patch.sql);
+      expect(await findMissingPatches(app)).toEqual([...REQUIRED_PATCHES]);
+      await patchDb.owner.query(patches[0]!.sql);
+      expect(await findMissingPatches(app)).toEqual(REQUIRED_PATCHES.slice(1));
+      for (const patch of patches.slice(1)) await patchDb.owner.query(patch.sql);
+      expect(await findMissingPatches(app)).toEqual([]);
 
       const ledger = await app.query<{ patch_name: string }>(
         'SELECT patch_name FROM schema_patches ORDER BY patch_name',
@@ -116,6 +124,8 @@ describe('SQL patches', () => {
 
       await expect(app.query('CREATE TABLE sneaky (id int)')).rejects.toThrow('permission denied');
       await expect(app.query('DELETE FROM schema_patches')).rejects.toThrow('permission denied');
+
+      await expect(app.query('DELETE FROM users')).rejects.toThrow('permission denied');
 
       await patchDb.owner.query(`
         CREATE TABLE trigger_check (id int, updated_at timestamptz NOT NULL DEFAULT '2000-01-01');

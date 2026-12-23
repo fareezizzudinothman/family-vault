@@ -44,6 +44,7 @@ After you confirm a patch is applied, its file moves from `patches/pending/` to 
 - Grant `family_vault_app` the minimum access.
 - Update the reference copy in `schema/<module>/` and `DATABASE_CHANGELOG.md`.
 - `npm run test:integration` applies and rolls back every patch in a temporary database.
+- Add its name to `connection/required-patches.ts`, so the app reports when it is missing.
 
 ## Backup and restore
 

@@ -12,8 +12,13 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['backend/src/**/*.ts', 'databases/connection/**/*.ts'],
-      // server.ts is the process entry point; Playwright runs it for real.
-      exclude: ['backend/src/server.ts', '**/*.types.ts'],
+      // Entry points: covered by the browser and command-line tests, which run them as processes.
+      exclude: [
+        'backend/src/server.ts',
+        'backend/src/cli/**',
+        'backend/src/jobs/**',
+        '**/*.types.ts',
+      ],
       thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
     },
   },

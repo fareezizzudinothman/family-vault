@@ -24,6 +24,29 @@ services:
       timeout: 5s
       retries: 30
 
+  # Automated tests only. Lives in memory, so it is fast and forgets everything when stopped.
+  postgres-test:
+    profiles: [test]
+    image: postgres:17-alpine
+    # Unsafe for real data, fine here: nothing needs to survive a crash.
+    command: ['-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off']
+    environment:
+      POSTGRES_DB: ${DB_NAME:-family_vault}
+      POSTGRES_USER: ${DB_OWNER_USER:-family_vault_owner}
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?run npm run setup:env first}
+      APP_DB_USER: ${DB_USER:-family_vault_app}
+      APP_DB_PASSWORD: ${DB_PASSWORD:?run npm run setup:env first}
+    ports:
+      - '127.0.0.1:${TEST_DB_PORT:-55419}:5432'
+    tmpfs: ['/var/lib/postgresql/data']
+    volumes:
+      - ./databases/scripts/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 1s
+      timeout: 5s
+      retries: 60
+
   # Optional: run the app in a container too, with `docker compose --profile app up`.
   app:
     profiles: [app]
@@ -39,6 +62,10 @@ services:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: 3100
+      APP_URL: ${APP_URL:-http://localhost:3100}
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?run npm run setup:env first}
+      # The development outbox does not work in production mode.
+      MAIL_DRIVER: none
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: ${DB_NAME:-family_vault}

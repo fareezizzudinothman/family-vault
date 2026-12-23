@@ -4,21 +4,28 @@ import type pg from 'pg';
 import type { Logger } from 'pino';
 import type { AppConfig } from './config/app.config.js';
 import { FRONTEND_ROOT } from './config/paths.js';
+import { loadSession } from './middleware/authentication.js';
+import { rejectCrossSite } from './middleware/csrf.js';
 import { errorHandler, notFound } from './middleware/error-handler.js';
 import { requestLogger } from './middleware/request-logger.js';
 import { apiRateLimiter, noStore, securityHeaders } from './middleware/security.js';
+import { authRoutes } from './modules/auth/auth.routes.js';
+import { AuthService } from './modules/auth/auth.service.js';
+import { SessionCookie } from './modules/auth/session-cookie.js';
 import { healthRoutes } from './modules/health/health.routes.js';
+import type { Mailer } from './services/mail/mailer.js';
 import type { LocalStorageService } from './services/storage/local-storage.service.js';
 
 export interface AppDependencies {
-  config: Pick<AppConfig, 'trustProxyHops' | 'apiRateLimit'>;
+  config: Pick<AppConfig, 'trustProxyHops' | 'apiRateLimit' | 'auth'>;
   logger: Logger;
   pool: pg.Pool;
   storage: LocalStorageService;
+  mailer: Mailer;
 }
 
 /** Builds the app without opening a port, so tests can use it directly. */
-export function createApp({ config, logger, pool, storage }: AppDependencies): Express {
+export function createApp({ config, logger, pool, storage, mailer }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', config.trustProxyHops);
@@ -28,6 +35,11 @@ export function createApp({ config, logger, pool, storage }: AppDependencies): E
 
   app.use('/api', noStore, apiRateLimiter(config.apiRateLimit), express.json({ limit: '100kb' }));
   app.use('/api/health', healthRoutes(pool, storage));
+
+  const authService = new AuthService(pool, config.auth, mailer, logger);
+  const sessionCookie = new SessionCookie(config.auth.secureCookies);
+  app.use('/api', rejectCrossSite, loadSession(authService, sessionCookie));
+  app.use('/api/auth', authRoutes(authService, sessionCookie));
   app.use('/api', notFound);
 
   // Only these two folders are public. Private files are never served from here.

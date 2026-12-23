@@ -17,6 +17,8 @@ If the database or storage fails, the process keeps running, reports it through 
 
 ## Decisions
 
+- **Sessions live in PostgreSQL**, not in signed tokens, so they can be ended at once.
+- **Tests use a separate in-memory PostgreSQL.** On WSL, disk syncing made temporary databases take over 10 seconds.
 - **Frontend has no build step.** Browsers load the ES modules directly.
 - **Two database accounts.** The app's own login cannot change the schema, so automatic migration is impossible, not just forbidden.
 - **Settings come from environment variables only** and are validated at startup.

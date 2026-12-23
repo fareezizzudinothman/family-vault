@@ -7,10 +7,11 @@
 
 Rules:
 
-- Database tests create a temporary `family_vault_test_*` database and drop it. They refuse to run against a non-local server.
+- Database tests use the in-memory `postgres-test` container, never the development server. Each test file creates its own temporary database there and drops it.
+- Browser tests run the real server with its own temporary database, storage and outbox.
 - File tests use temporary folders, never `storage/`.
 - Every patch is applied and rolled back by `tests/integration/database.test.ts`.
-- Coverage must stay at 80% or higher. `server.ts` is excluded because it is run for real by the browser tests.
+- Coverage must stay at 80% or higher. The server entry point, command-line tool and cleanup job are excluded: the first two run as real processes in tests, and the cleanup query is tested directly.
 - Never remove or skip a test to hide a failure.
 
-If a test run is killed, a temporary database may remain. It is harmless.
+`npm test` starts the test database. Stop it with `docker compose --profile test stop postgres-test`; it keeps nothing.

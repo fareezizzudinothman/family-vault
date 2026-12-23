@@ -1,15 +1,28 @@
 #!/usr/bin/env bash
-# Creates .env from .env.example with random local passwords. Never overwrites.
+# Creates .env from .env.example with random local secrets. If .env already exists,
+# only adds settings it does not have yet; existing values are never changed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-
-if [[ -e .env ]]; then
-  echo ".env already exists; leaving it unchanged."
-  exit 0
-fi
-
 umask 077
-sed -e "s/^DB_PASSWORD=$/DB_PASSWORD=$(openssl rand -hex 24)/" \
-    -e "s/^DB_OWNER_PASSWORD=$/DB_OWNER_PASSWORD=$(openssl rand -hex 24)/" \
-    .env.example > .env
-echo "Created .env with generated local passwords."
+
+[[ -e .env ]] || touch .env
+added=()
+while IFS= read -r line; do
+  [[ "$line" =~ ^([A-Z_]+)= ]] || continue
+  name="${BASH_REMATCH[1]}"
+  grep -q "^$name=" .env && continue
+  case "$line" in
+    DB_PASSWORD= | DB_OWNER_PASSWORD=) line+="$(openssl rand -hex 24)" ;;
+    APP_ENCRYPTION_KEY=) line+="$(openssl rand -hex 32)" ;;
+  esac
+  # Make sure the previous line ended before adding a new one.
+  [[ -s .env && -n "$(tail -c1 .env)" ]] && echo >> .env
+  printf '%s\n' "$line" >> .env
+  added+=("$name")
+done < .env.example
+
+if ((${#added[@]})); then
+  echo "Added to .env: ${added[*]}"
+else
+  echo ".env already has every setting; nothing changed."
+fi

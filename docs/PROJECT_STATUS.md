@@ -2,15 +2,16 @@
 
 Last updated: 2026-12-23
 
-- Current phase: **01, Foundation and Architecture**. Built and tested, awaiting owner verification.
-- User verified phases: none.
-- Branch: `feature/phase-01-foundation`, local only.
-- Test results: 57 unit, integration and security tests and 6 browser tests pass.
+- Current phase: **02, Authentication**. Built and tested, awaiting owner verification.
+- User verified phases: 01.
+- Branch: `feature/phase-02-authentication`, local only.
+- Test results: 132 unit, integration and security tests and 14 browser tests pass.
 
 ## Waiting on the owner
 
-- Verify Phase 01.
-- Apply `0001_core_foundation` manually and confirm it. See [DATABASE.md](../databases/DATABASE.md).
+- Apply `0001_core_foundation`, then `0002_authentication`, and confirm both. See [DATABASE.md](../databases/DATABASE.md).
+- Create an account with `npm run user:create`.
+- Verify Phase 02.
 
 ## Open questions
 
@@ -18,6 +19,8 @@ Last updated: 2026-12-23
 
 ## Known limitations
 
-- No login, so the app must stay on this machine.
-- The status page is the only page.
-- The backup command covers the local database only. It is not scheduled and does not copy files.
+- Every account is equal: roles, permissions and invitations are Phase 03.
+- Accounts are created on the command line only.
+- Two-step setup shows a key to type or a link to tap, not a QR code.
+- Real email needs SMTP settings. In development, messages are files in `outbox/`.
+- Backups cover the local database only, are not scheduled, and do not copy files.

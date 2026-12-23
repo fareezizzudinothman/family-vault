@@ -25,6 +25,11 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, req, res, next
     return;
   }
   res.status(appError.status).json({
-    error: { code: appError.code, message: appError.message, requestId: req.id },
+    error: {
+      code: appError.code,
+      message: appError.message,
+      ...(appError.fields && { fields: appError.fields }),
+      requestId: req.id,
+    },
   });
 };

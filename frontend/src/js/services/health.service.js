@@ -1,12 +1,11 @@
 import { request } from '../core/api.js';
 
-/** @returns {Promise<{server: boolean, database?: boolean, storage?: boolean}>} */
+/** @returns {Promise<{server: string, database?: string, storage?: string}>} states as sent by the API */
 export async function getSystemStatus() {
   try {
     const { body } = await request('/health/ready');
-    const { database, storage } = body.data.checks;
-    return { server: true, database: database === 'up', storage: storage === 'up' };
+    return { server: 'up', ...body.data.checks };
   } catch {
-    return { server: false };
+    return { server: 'down' };
   }
 }

@@ -1,0 +1,15 @@
+import type pg from 'pg';
+
+/** Patches this version of the application needs. The owner applies them manually. */
+export const REQUIRED_PATCHES = ['0001_core_foundation', '0002_authentication'] as const;
+
+/** Returns the required patches that are missing. Only reads; never changes the schema. */
+export async function findMissingPatches(pool: pg.Pool): Promise<string[]> {
+  const { rows } = await pool.query<{ ledger: string | null }>(
+    "SELECT to_regclass('schema_patches') AS ledger",
+  );
+  if (!rows[0]?.ledger) return [...REQUIRED_PATCHES];
+  const applied = await pool.query<{ patch_name: string }>('SELECT patch_name FROM schema_patches');
+  const names = new Set(applied.rows.map((row) => row.patch_name));
+  return REQUIRED_PATCHES.filter((name) => !names.has(name));
+}
