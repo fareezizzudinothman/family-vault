@@ -1,0 +1,19 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const port = 3199;
+
+export default defineConfig({
+  testDir: 'tests/e2e',
+  fullyParallel: true,
+  use: { baseURL: `http://127.0.0.1:${port}` },
+  projects: [
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+  ],
+  webServer: {
+    command: 'npx tsx --env-file-if-exists=.env backend/src/server.ts',
+    url: `http://127.0.0.1:${port}/api/health/live`,
+    env: { PORT: String(port), LOG_LEVEL: 'warn' },
+    reuseExistingServer: false,
+  },
+});
