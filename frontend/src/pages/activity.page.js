@@ -1,0 +1,76 @@
+import { listActivity } from '../js/services/people.service.js';
+import { el } from '../js/utils/dom.js';
+import { formatDateTime, ROLE_NAMES } from '../js/utils/format.js';
+
+const ACTIONS = {
+  'auth.login': 'Logged in',
+  'auth.login_failed': 'Failed login',
+  'auth.logout': 'Logged out',
+  'auth.password_changed': 'Changed their password',
+  'auth.password_reset': 'Reset their password',
+  'auth.two_step_on': 'Turned on two-step login',
+  'auth.two_step_off': 'Turned off two-step login',
+  'auth.recovered_on_server': 'Account recovered on the server',
+  'family.created': 'Created the family',
+  'family.renamed': 'Renamed the family',
+  'invitations.created': 'Invited someone',
+  'invitations.revoked': 'Withdrew an invitation',
+  'invitations.accepted': 'Joined the family',
+  'users.updated': 'Changed an account',
+  'users.permissions_changed': 'Changed permissions',
+  'users.logged_out': 'Logged someone out',
+};
+
+const show = (value) =>
+  ROLE_NAMES[value] ?? { true: 'yes', false: 'no' }[String(value)] ?? String(value);
+
+function describeDetails(details) {
+  return Object.entries(details)
+    .map(([key, value]) =>
+      value && typeof value === 'object' && 'to' in value
+        ? `${key}: ${show(value.from)} → ${show(value.to)}`
+        : `${key}: ${show(value)}`,
+    )
+    .join(', ');
+}
+
+function entryRow({ action, actorName, targetName, details, ip, createdAt }) {
+  const facts = [formatDateTime(createdAt), ip, describeDetails(details)].filter(Boolean);
+  return el(
+    'li',
+    {},
+    el('strong', {}, actorName ?? targetName ?? 'System'),
+    `: ${ACTIONS[action] ?? action}`,
+    actorName && targetName ? ` (${targetName})` : '',
+    el('div', { class: 'muted' }, facts.join(' · ')),
+  );
+}
+
+export async function renderActivityPage(container) {
+  const list = el('ul', { class: 'list' });
+  const error = el('p', { class: 'form-error', role: 'alert' });
+  const more = el('button', { type: 'button', class: 'secondary' }, 'Show older');
+  let next = null;
+
+  async function load() {
+    more.disabled = true;
+    try {
+      const page = await listActivity(next);
+      list.append(...page.entries.map(entryRow));
+      next = page.next;
+      more.hidden = !next;
+      error.textContent = '';
+    } catch (problem) {
+      error.textContent = problem.message;
+    }
+    more.disabled = false;
+  }
+
+  more.addEventListener('click', load);
+  container.replaceChildren(
+    el('h1', {}, 'Activity'),
+    el('p', { class: 'lead' }, 'Logins and account changes, newest first.'),
+    el('section', { class: 'card' }, list, error, more),
+  );
+  await load();
+}

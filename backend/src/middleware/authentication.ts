@@ -1,7 +1,8 @@
 import type { Request, RequestHandler } from 'express';
 import type { AuthService } from '../modules/auth/auth.service.js';
-import type { AuthContext } from '../modules/auth/auth.types.js';
+import type { AuthContext, ClientInfo } from '../modules/auth/auth.types.js';
 import type { SessionCookie } from '../modules/auth/session-cookie.js';
+import type { Permission } from '../modules/users/permissions.js';
 import { AppError } from '../utils/app-error.js';
 
 declare module 'express-serve-static-core' {
@@ -29,3 +30,18 @@ export function getAuth(req: Request): AuthContext {
   if (!req.auth) throw new AppError(401, 'NOT_LOGGED_IN', 'Please log in.');
   return req.auth;
 }
+
+/** Blocks everyone without this permission. Every route with private data needs one. */
+export function requirePermission(permission: Permission): RequestHandler {
+  return (req, _res, next) => {
+    if (!getAuth(req).user.permissions.includes(permission)) {
+      throw new AppError(403, 'NOT_ALLOWED', 'You do not have permission to do this.');
+    }
+    next();
+  };
+}
+
+export const clientOf = (req: Request): ClientInfo => ({
+  ip: req.ip ?? '0.0.0.0',
+  userAgent: req.get('User-Agent'),
+});

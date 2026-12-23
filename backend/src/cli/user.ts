@@ -4,10 +4,12 @@ import { loadDatabaseConfig } from '../../../databases/connection/database.confi
 import { createDatabasePool } from '../../../databases/connection/database.pool.js';
 import { findMissingPatches } from '../../../databases/connection/required-patches.js';
 import { createAccount, recoverAccount } from '../modules/auth/account-admin.js';
+import { anyUserExists } from '../modules/users/users.repository.js';
 import { AppError } from '../utils/app-error.js';
 
 const USAGE = `Usage:
-  npm run user:create
+  npm run user:create                     first account of this installation
+  npm run user:create -- --new-family     another, completely separate family
   npm run user:recover                    set a new password
   npm run user:recover -- --disable-mfa   also turn two-step login off
 `;
@@ -42,7 +44,8 @@ async function askNewPassword(): Promise<string> {
 
 async function main(): Promise<void> {
   const [command, option] = process.argv.slice(2);
-  if (!['create', 'recover'].includes(command ?? '') || (option && option !== '--disable-mfa')) {
+  const allowedOption = command === 'create' ? '--new-family' : '--disable-mfa';
+  if (!['create', 'recover'].includes(command ?? '') || (option && option !== allowedOption)) {
     throw new AppError(400, 'USAGE', USAGE);
   }
 
@@ -53,10 +56,16 @@ async function main(): Promise<void> {
       const names = missing.join(', ');
       throw new AppError(409, 'PATCHES', `Apply these database patches first: ${names}`);
     }
+    if (command === 'create' && !option && (await anyUserExists(pool))) {
+      const message = 'An account already exists. Log in and invite people from the People page.';
+      throw new AppError(409, 'EXISTS', message);
+    }
     const email = await ask('Email: ');
     if (command === 'create') {
       const displayName = await ask('Name: ');
-      await createAccount(pool, { email, displayName, password: await askNewPassword() });
+      const familyName = await ask('Family name: ');
+      const password = await askNewPassword();
+      await createAccount(pool, { email, displayName, familyName, password });
       process.stdout.write('Account created. You can log in now.\n');
     } else {
       const disableMfa = option === '--disable-mfa';

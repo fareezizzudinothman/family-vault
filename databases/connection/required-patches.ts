@@ -1,7 +1,11 @@
 import type pg from 'pg';
 
 /** Patches this version of the application needs. The owner applies them manually. */
-export const REQUIRED_PATCHES = ['0001_core_foundation', '0002_authentication'] as const;
+export const REQUIRED_PATCHES = [
+  '0001_core_foundation',
+  '0002_authentication',
+  '0003_user_management',
+] as const;
 
 /** Returns the required patches that are missing. Only reads; never changes the schema. */
 export async function findMissingPatches(pool: pg.Pool): Promise<string[]> {

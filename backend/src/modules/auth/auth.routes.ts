@@ -1,15 +1,9 @@
-import { Router, type Request } from 'express';
-import { getAuth, requireAuth } from '../../middleware/authentication.js';
-import { validate } from '../../utils/validate.js';
+import { Router } from 'express';
+import { clientOf, getAuth, requireAuth } from '../../middleware/authentication.js';
+import { idParam, validate } from '../../utils/validate.js';
 import * as schemas from './auth.schemas.js';
 import type { AuthService } from './auth.service.js';
-import type { ClientInfo } from './auth.types.js';
 import type { SessionCookie } from './session-cookie.js';
-
-const clientOf = (req: Request): ClientInfo => ({
-  ip: req.ip ?? '0.0.0.0',
-  userAgent: req.get('User-Agent'),
-});
 
 export function authRoutes(service: AuthService, cookie: SessionCookie): Router {
   const router = Router();
@@ -36,7 +30,7 @@ export function authRoutes(service: AuthService, cookie: SessionCookie): Router 
 
   router.post('/logout', async (req, res) => {
     const token = cookie.read(req);
-    if (token) await service.logout(token);
+    if (token) await service.logout(token, req.auth, clientOf(req));
     cookie.clear(res);
     res.status(204).end();
   });
@@ -52,12 +46,21 @@ export function authRoutes(service: AuthService, cookie: SessionCookie): Router 
 
   router.post('/password/reset', async (req, res) => {
     const { token, password } = validate(schemas.resetSchema, req.body);
-    await service.resetPassword(token, password);
+    await service.resetPassword(token, password, clientOf(req));
     cookie.clear(res);
     res.status(204).end();
   });
 
   router.use(requireAuth);
+
+  router.get('/sessions', async (req, res) => {
+    res.json({ data: { sessions: await service.listSessions(getAuth(req)) } });
+  });
+
+  router.delete('/sessions/:id', async (req, res) => {
+    await service.endSession(getAuth(req), idParam(req));
+    res.status(204).end();
+  });
 
   router.post('/password/change', async (req, res) => {
     const input = validate(schemas.changePasswordSchema, req.body);

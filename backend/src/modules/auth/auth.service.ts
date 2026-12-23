@@ -6,12 +6,15 @@ import type { AuthConfig } from '../../config/app.config.js';
 import type { Mailer } from '../../services/mail/mailer.js';
 import { AppError } from '../../utils/app-error.js';
 import { createToken, decrypt, encrypt, sha256 } from '../../utils/crypto.js';
+import { recordAudit } from '../audit/audit.repository.js';
 import * as repository from './auth.repository.js';
+import { toPublicUser } from './auth.repository.js';
 import type {
   AuthContext,
   ClientInfo,
   NewSession,
   PublicUser,
+  SessionInfo,
   SessionStage,
   UserRecord,
 } from './auth.types.js';
@@ -27,13 +30,6 @@ const RECOVERY_CODE_COUNT = 10;
 export type LoginResult =
   | { session: NewSession; mfaRequired: true }
   | { session: NewSession; mfaRequired: false; user: PublicUser };
-
-const toPublicUser = ({ id, email, displayName, mfaEnabled }: UserRecord): PublicUser => ({
-  id,
-  email,
-  displayName,
-  mfaEnabled,
-});
 
 const normalizeRecoveryCode = (code: string) => code.toUpperCase().replace(/[^A-Z2-7]/g, '');
 
@@ -51,6 +47,7 @@ export class AuthService {
     const matches = await verifyPassword(user?.passwordHash, password);
     // One message for every cause, so it does not reveal which accounts exist.
     if (!user || !matches || !user.isActive) {
+      if (user) await this.auditFailedLogin(user, client);
       throw new AppError(401, 'INVALID_LOGIN', 'The email or password is not correct.');
     }
 
@@ -65,6 +62,7 @@ export class AuthService {
       return { session, mfaRequired: true };
     }
     const session = await this.startSession(this.pool, user.id, 'active', client);
+    await this.audit(this.pool, user, 'auth.login', client);
     await finish('success');
     return { session, mfaRequired: false, user: toPublicUser(user) };
   }
@@ -89,11 +87,15 @@ export class AuthService {
         user.id,
         sha256(normalizeRecoveryCode(code)),
       ));
-    if (!accepted) throw new AppError(401, 'INVALID_CODE', 'That code is not correct.');
+    if (!accepted) {
+      await this.auditFailedLogin(user, client, { step: 'code' });
+      throw new AppError(401, 'INVALID_CODE', 'That code is not correct.');
+    }
 
     // A new token replaces the pending one, which never becomes a full session.
     const session = await withTransaction(this.pool, async (db) => {
       if (!(await repository.deleteSessionByToken(db, pendingHash))) throw expired;
+      await this.audit(db, user, 'auth.login', client, { twoStep: true });
       return this.startSession(db, user.id, 'active', client);
     });
     await finish('success');
@@ -104,8 +106,24 @@ export class AuthService {
     return repository.useSession(this.pool, sha256(token), this.config.sessionIdleMs);
   }
 
-  async logout(token: string): Promise<void> {
+  async logout(token: string, auth: AuthContext | undefined, client: ClientInfo): Promise<void> {
     await repository.deleteSessionByToken(this.pool, sha256(token));
+    if (auth) await this.audit(this.pool, auth.user, 'auth.logout', client);
+  }
+
+  listSessions(auth: AuthContext): Promise<SessionInfo[]> {
+    return repository.listSessions(
+      this.pool,
+      auth.user.id,
+      auth.sessionId,
+      this.config.sessionIdleMs,
+    );
+  }
+
+  async endSession(auth: AuthContext, id: string): Promise<void> {
+    if (!(await repository.deleteSession(this.pool, auth.user.id, id))) {
+      throw new AppError(404, 'NOT_FOUND', 'This device is already logged out.');
+    }
   }
 
   /** Never reports whether the account exists. */
@@ -136,7 +154,7 @@ export class AuthService {
     });
   }
 
-  async resetPassword(token: string, password: string): Promise<void> {
+  async resetPassword(token: string, password: string, client: ClientInfo): Promise<void> {
     const invalid = new AppError(
       400,
       'INVALID_RESET_LINK',
@@ -153,6 +171,7 @@ export class AuthService {
       if (!(await repository.consumeResetToken(db, tokenHash))) throw invalid;
       await repository.setPasswordHash(db, user.id, passwordHash);
       await repository.deleteUserSessions(db, user.id);
+      await this.audit(db, user, 'auth.password_reset', client);
     });
     this.notifyPasswordChanged(user);
   }
@@ -170,6 +189,7 @@ export class AuthService {
       await repository.setPasswordHash(db, user.id, passwordHash);
       await repository.invalidateResetTokens(db, user.id);
       await repository.deleteUserSessions(db, user.id, auth.sessionId);
+      await this.audit(db, user, 'auth.password_changed', client);
     });
     this.notifyPasswordChanged(user);
   }
@@ -200,6 +220,7 @@ export class AuthService {
       }
       await repository.replaceRecoveryCodes(db, auth.user.id, codes.map(sha256));
       await repository.deleteUserSessions(db, auth.user.id, auth.sessionId);
+      await this.audit(db, auth.user, 'auth.two_step_on', client);
     });
     await finish('success');
     return codes.map((value) => value.match(/.{4}/g)!.join('-'));
@@ -207,7 +228,10 @@ export class AuthService {
 
   async disableMfa(auth: AuthContext, password: string, client: ClientInfo): Promise<void> {
     await this.confirmPassword(auth, password, client, 'password');
-    await withTransaction(this.pool, (db) => repository.deleteMfa(db, auth.user.id));
+    await withTransaction(this.pool, async (db) => {
+      await repository.deleteMfa(db, auth.user.id);
+      await this.audit(db, auth.user, 'auth.two_step_off', client);
+    });
   }
 
   /** Asks for the password again, so an unlocked device is not enough for sensitive changes. */
@@ -254,6 +278,38 @@ export class AuthService {
       client,
     );
     return { token, maxAgeMs };
+  }
+
+  /** The account is the target, not the actor: someone else may have been trying. */
+  private auditFailedLogin(
+    user: UserRecord,
+    client: ClientInfo,
+    details: Record<string, unknown> = {},
+  ): Promise<void> {
+    return recordAudit(this.pool, {
+      familyId: user.familyId,
+      actorId: null,
+      action: 'auth.login_failed',
+      target: { type: 'user', id: user.id },
+      details,
+      ip: client.ip,
+    });
+  }
+
+  private audit(
+    db: pg.Pool | pg.PoolClient,
+    user: { id: string; familyId: string },
+    action: string,
+    client: ClientInfo,
+    details?: Record<string, unknown>,
+  ): Promise<void> {
+    return recordAudit(db, {
+      familyId: user.familyId,
+      actorId: user.id,
+      action,
+      ...(details && { details }),
+      ip: client.ip,
+    });
   }
 
   /** The password is already changed, so a mail failure is only logged. */

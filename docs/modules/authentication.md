@@ -4,7 +4,7 @@ Code: `backend/src/modules/auth/`. Tables: patch `0002_authentication`.
 
 ## Accounts
 
-There is no public sign-up. Create accounts on the server until user management arrives in Phase 03:
+There is no public sign-up. The first account is created on the server; others join by [invitation](user-management.md).
 
 ```bash
 npm run user:create

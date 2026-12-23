@@ -5,7 +5,7 @@ export const OUTBOX = path.join(E2E_DIRECTORY, 'outbox');
 export const STORAGE = path.join(E2E_DIRECTORY, 'storage');
 export const E2E_PASSWORD = 'river lamp orange 7';
 
-const SCENARIOS = ['login', 'reset', 'mfa', 'expired'] as const;
+const SCENARIOS = ['login', 'reset', 'mfa', 'expired', 'people'] as const;
 /** Each test has its own account, so tests can run at the same time. */
 export const accountFor = (scenario: (typeof SCENARIOS)[number], project: string) =>
   `${scenario}.${project}@example.com`;

@@ -1,0 +1,24 @@
+# User management
+
+Code: `backend/src/modules/users/`, `invitations/`, `audit/`. Tables: patch `0003_user_management`.
+
+## Families
+
+Every account belongs to one family. All queries are limited to the family of the logged-in person. A Super Admin has no access to other families either.
+
+## Roles
+
+- Super Admin: everything. Can manage everyone, including other Super Admins.
+- Family Admin: everything, but manages only Adult Members, Viewers and Children.
+- Adult Member: sees who has an account.
+- Viewer and Child: only their own account, until modules give them more.
+
+Individual exceptions can allow or deny a single permission. Nobody can give a permission they do not have, change their own account, or remove the last active Super Admin.
+
+## Joining
+
+`npm run user:create` makes the first account and family. Everyone else gets an invitation from the People page: a link that works once, for 7 days.
+
+## Activity log
+
+Records logins, failed logins, and account changes. The application can add entries but not change or delete them.

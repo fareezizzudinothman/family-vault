@@ -1,0 +1,39 @@
+export const ROLES = ['super_admin', 'family_admin', 'adult', 'viewer', 'child'] as const;
+export type Role = (typeof ROLES)[number];
+
+/** Everything that can be allowed or denied. Each module adds its own entries here. */
+export const PERMISSIONS = {
+  'users.view': 'See who has an account',
+  'users.manage': 'Invite people and manage accounts',
+  'users.permissions': 'Change individual permissions',
+  'family.manage': 'Rename the family',
+  'audit.view': 'See the activity log',
+} as const;
+export type Permission = keyof typeof PERMISSIONS;
+export const ALL_PERMISSIONS = Object.keys(PERMISSIONS) as [Permission, ...Permission[]];
+
+const ROLE_DEFAULTS: Record<Role, readonly Permission[]> = {
+  super_admin: ALL_PERMISSIONS,
+  family_admin: ALL_PERMISSIONS,
+  adult: ['users.view'],
+  viewer: [],
+  child: [],
+};
+
+export type PermissionOverrides = Partial<Record<Permission, boolean>>;
+
+/** Role defaults plus individual exceptions. A Super Admin always has everything. */
+export function effectivePermissions(role: Role, overrides: PermissionOverrides): Permission[] {
+  if (role === 'super_admin') return [...ALL_PERMISSIONS];
+  return ALL_PERMISSIONS.filter(
+    (permission) => overrides[permission] ?? ROLE_DEFAULTS[role].includes(permission),
+  );
+}
+
+/**
+ * Who may manage whom: a Super Admin everyone, others only roles below their own.
+ * Used both for the person being changed and for the role being given.
+ */
+export function canManageRole(actor: Role, target: Role): boolean {
+  return actor === 'super_admin' || ROLES.indexOf(actor) < ROLES.indexOf(target);
+}

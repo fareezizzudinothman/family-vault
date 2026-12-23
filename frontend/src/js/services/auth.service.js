@@ -11,3 +11,5 @@ export const changePassword = (currentPassword, newPassword) =>
 export const startMfaSetup = (password) => post('/auth/mfa/setup', { password });
 export const confirmMfaSetup = (code) => post('/auth/mfa/confirm', { code });
 export const disableMfa = (password) => post('/auth/mfa/disable', { password });
+export const listSessions = async () => (await call('/auth/sessions')).sessions;
+export const endSession = (id) => call(`/auth/sessions/${id}`, { method: 'DELETE' });

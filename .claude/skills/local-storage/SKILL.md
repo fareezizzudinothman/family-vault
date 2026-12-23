@@ -1,0 +1,15 @@
+---
+name: local-storage
+description: Work with the Family Vault file storage folder and LocalStorageService. Use when saving, reading or checking files on disk, changing STORAGE_ROOT, or diagnosing storage errors.
+---
+
+# Local storage
+
+Code: `backend/src/services/storage/local-storage.service.ts`. Design: `docs/STORAGE_ARCHITECTURE.md`.
+
+- Always get paths from `resolve(key)`. It rejects anything outside the root.
+- Never return a physical path to the browser, and never put files under `frontend/`.
+- Never create a missing root: it usually means a disk is not mounted.
+- Never move or delete existing files without the owner's approval.
+
+Tests: `npx vitest run tests/unit/local-storage.test.ts`. They use temporary folders, never `storage/`.

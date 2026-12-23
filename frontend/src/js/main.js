@@ -1,72 +1,131 @@
 import { renderAccountPage } from '../pages/account.page.js';
+import { renderActivityPage } from '../pages/activity.page.js';
+import { renderInvitePage } from '../pages/invite.page.js';
 import { renderLoginPage } from '../pages/login.page.js';
 import { renderForgotPage, renderResetPage } from '../pages/password.page.js';
+import { renderPeoplePage, renderPersonPage } from '../pages/people.page.js';
 import { renderStatusPage } from '../pages/status.page.js';
 import { getSessionUser, logout } from './services/auth.service.js';
+import { el } from './utils/dom.js';
 
 const main = document.getElementById('main');
+const nav = document.getElementById('nav');
 const logoutButton = document.getElementById('logout');
 let user = null;
+
+/** Hiding links is only convenience. The server checks every request itself. */
+const NAV = [
+  { path: '/', label: 'My account' },
+  { path: '/people', label: 'People', permission: 'users.view' },
+  { path: '/activity', label: 'Activity', permission: 'audit.view' },
+];
+
+/** Pages for signed-in people. */
+const PAGES = [
+  [/^\/people$/, (view) => renderPeoplePage(view, { user, onUserChange: updateUser })],
+  [/^\/people\/([\da-f-]{36})$/, (view, id) => renderPersonPage(view, { user, id })],
+  [/^\/activity$/, (view) => renderActivityPage(view)],
+];
+
+/**
+ * Each page draws into its own element. A slow page that finishes after the user has moved
+ * on then draws into a detached element instead of over the new page.
+ */
+function newView() {
+  const view = el('div');
+  main.replaceChildren(view);
+  return view;
+}
 
 function setUser(next) {
   user = next;
   logoutButton.hidden = !user;
+  nav.hidden = !user;
 }
 
-function showStart(notice) {
-  if (user) {
-    renderAccountPage(main, {
-      user,
-      onUserChange: (next) => {
-        setUser(next);
-        showStart();
-      },
-    });
-    return;
-  }
-  renderLoginPage(main, {
-    notice,
-    onLogin: (next) => {
-      setUser(next);
-      showStart();
-    },
-  });
+function updateUser(next) {
+  setUser(next);
+  navigate();
+}
+
+function showNav(path) {
+  if (!user) return;
+  const links = NAV.filter(
+    ({ permission }) => !permission || user.permissions.includes(permission),
+  );
+  nav.replaceChildren(
+    ...links.map((link) => {
+      const current =
+        link.path === '/' ? ['/', '/login'].includes(path) : path.startsWith(link.path);
+      return el(
+        'a',
+        { href: `#${link.path}`, ...(current && { 'aria-current': 'page' }) },
+        link.label,
+      );
+    }),
+  );
+}
+
+function showLogin(notice) {
+  renderLoginPage(newView(), { notice, onLogin: updateUser });
+}
+
+function showProblem(error) {
+  newView().append(
+    el('h1', {}, 'This page cannot be shown'),
+    el('p', { class: 'lead', role: 'alert' }, error.message),
+    el('p', { class: 'links' }, el('a', { href: '#/' }, 'Go to the start page')),
+  );
 }
 
 /** Changes the address without adding history or triggering `route` again. */
 const replaceAddress = (hash) => history.replaceState(null, '', hash);
 
-function route() {
-  const [path, query] = location.hash.slice(1).split('?');
-  switch (path) {
-    case '/status':
-      renderStatusPage(main);
-      break;
-    case '/forgot':
-      renderForgotPage(main);
-      break;
-    case '/reset': {
-      const token = new URLSearchParams(query).get('token');
-      // Keep the token out of the address bar and browser history.
-      replaceAddress('#/reset');
-      if (!token) {
-        renderForgotPage(main);
-        break;
-      }
-      renderResetPage(main, {
-        token,
-        onDone: () => {
-          setUser(null);
-          replaceAddress('#/login');
-          showStart('Password changed. Log in with your new password.');
-        },
-      });
-      break;
-    }
-    default:
-      showStart();
-  }
+function finishAndLogIn(notice) {
+  setUser(null);
+  replaceAddress('#/login');
+  showLogin(notice);
 }
+
+/** Reads the secret from an emailed link and removes it from the address and history. */
+function takeToken(path, query) {
+  const token = new URLSearchParams(query).get('token');
+  replaceAddress(`#${path}`);
+  return token;
+}
+
+async function route() {
+  const [address, query] = location.hash.slice(1).split('?');
+  const path = address || '/';
+  showNav(path);
+  const view = newView();
+
+  if (path === '/status') return renderStatusPage(view);
+  if (path === '/forgot') return renderForgotPage(view);
+  if (path === '/reset') {
+    const token = takeToken(path, query);
+    if (!token) return renderForgotPage(view);
+    const onDone = () => finishAndLogIn('Password changed. Log in with your new password.');
+    return renderResetPage(view, { token, onDone });
+  }
+  if (path === '/invite') {
+    const token = takeToken(path, query);
+    if (!token) return showLogin();
+    // Whoever is logged in here is not the invited person.
+    if (user) return showProblem(new Error('Log out first, then open the invitation link again.'));
+    const onDone = () => finishAndLogIn('Account created. You can log in now.');
+    return renderInvitePage(view, { token, onDone });
+  }
+
+  if (!user) return showLogin();
+  for (const [pattern, render] of PAGES) {
+    const match = pattern.exec(path);
+    if (match) return render(view, ...match.slice(1));
+  }
+  return renderAccountPage(view, { user, onUserChange: updateUser });
+}
+
+const navigate = () => route().catch(showProblem);
 
 logoutButton.addEventListener('click', async () => {
   try {
@@ -81,16 +140,14 @@ logoutButton.addEventListener('click', async () => {
 });
 
 window.addEventListener('session-ended', () => {
-  setUser(null);
-  replaceAddress('#/login');
-  // After the failed form has finished handling its own error.
-  setTimeout(() => showStart('You were logged out. Please log in again.'));
+  // After the failed page or form has finished handling its own error.
+  setTimeout(() => finishAndLogIn('You were logged out. Please log in again.'));
 });
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', navigate);
 
 try {
   setUser(await getSessionUser());
 } catch {
   // Server or database problem: the login form will show the message.
 }
-route();
+navigate();

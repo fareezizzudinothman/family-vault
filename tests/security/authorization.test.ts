@@ -1,0 +1,101 @@
+import request from 'supertest';
+import { describe, expect, it } from 'vitest';
+import { useFamilyFixture } from '../helpers/family.js';
+
+const f = useFamilyFixture();
+const SOME_ID = '00000000-0000-4000-8000-000000000000';
+
+/** Every protected route, with the permission it needs. Add new routes here. */
+const ROUTES: [method: 'get' | 'post' | 'patch' | 'put' | 'delete', path: string][] = [
+  ['get', '/api/users'],
+  ['get', `/api/users/${SOME_ID}`],
+  ['patch', `/api/users/${SOME_ID}`],
+  ['put', `/api/users/${SOME_ID}/permissions`],
+  ['post', `/api/users/${SOME_ID}/logout`],
+  ['post', `/api/users/${SOME_ID}/password-reset`],
+  ['patch', '/api/family'],
+  ['get', '/api/invitations'],
+  ['post', '/api/invitations'],
+  ['delete', `/api/invitations/${SOME_ID}`],
+  ['get', '/api/audit'],
+];
+
+describe('every protected route', () => {
+  it.each(ROUTES)('%s %s needs a login and a permission', async (method, path) => {
+    expect((await request(f.test.app)[method](path)).status).toBe(401);
+    const child = await f.person('child');
+    expect((await child.as[method](path)).status).toBe(403);
+  });
+});
+
+describe('family isolation', () => {
+  it('hides other families completely, even from a Super Admin', async () => {
+    const admin = await f.person('super_admin');
+    const familyId = await f.createFamily('Other');
+    const stranger = await f.person('viewer', { familyId });
+    const strangerAdmin = await f.person('super_admin', { familyId });
+    await strangerAdmin.as
+      .post('/api/invitations')
+      .send({ email: 'other-family@example.com', role: 'child' });
+    const { rows } = await f.db.owner.query<{ id: string }>(
+      'SELECT id FROM invitations WHERE family_id = $1',
+      [familyId],
+    );
+
+    const url = `/api/users/${stranger.id}`;
+    const responses = await Promise.all([
+      admin.as.get(url),
+      admin.as.patch(url).send({ role: 'child' }),
+      admin.as.put(`${url}/permissions`).send({ permissions: { 'users.view': true } }),
+      admin.as.post(`${url}/logout`),
+      admin.as.post(`${url}/password-reset`),
+      admin.as.delete(`/api/invitations/${rows[0]!.id}`),
+    ]);
+    expect(responses.map((response) => response.status)).toEqual([404, 404, 404, 404, 404, 404]);
+
+    for (const path of ['/api/users', '/api/invitations', '/api/audit']) {
+      const { text } = await admin.as.get(path);
+      expect(text).not.toContain(stranger.id);
+      expect(text).not.toContain('other-family@example.com');
+    }
+    expect((await stranger.as.get('/api/auth/session')).body).toMatchObject({
+      data: { user: { role: 'viewer' } },
+    });
+  });
+});
+
+describe('privilege escalation', () => {
+  it('blocks changes to equal or higher roles and to oneself', async () => {
+    const admin = await f.person('family_admin');
+    const equal = await f.person('family_admin');
+    const boss = await f.person('super_admin');
+    const change = async (id: string, body: object) =>
+      (await admin.as.patch(`/api/users/${id}`).send(body)).status;
+    expect(await change(equal.id, { isActive: false })).toBe(403);
+    expect(await change(boss.id, { role: 'child' })).toBe(403);
+    expect(await change(admin.id, { role: 'super_admin' })).toBe(409);
+    const child = await f.person('child');
+    expect(await change(child.id, { role: 'family_admin' })).toBe(403);
+  });
+
+  it('does not let anyone grant a permission they lack', async () => {
+    const admin = await f.person('family_admin', { deny: ['audit.view'] });
+    const child = await f.person('child');
+    const response = await admin.as
+      .put(`/api/users/${child.id}/permissions`)
+      .send({ permissions: { 'users.view': true, 'audit.view': true } });
+    expect(response.status).toBe(403);
+    // Nothing is half-applied.
+    expect((await child.as.get('/api/users')).status).toBe(403);
+  });
+
+  it('rejects unknown fields and permissions', async () => {
+    const admin = await f.person('super_admin');
+    const child = await f.person('child');
+    const url = `/api/users/${child.id}`;
+    expect((await admin.as.patch(url).send({ family_id: SOME_ID })).status).toBe(400);
+    const permissions = { 'system.everything': true };
+    expect((await admin.as.put(`${url}/permissions`).send({ permissions })).status).toBe(400);
+    expect((await admin.as.get('/api/users/not-an-id')).status).toBe(404);
+  });
+});

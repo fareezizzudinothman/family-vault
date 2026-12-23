@@ -2,6 +2,16 @@
 
 Newest first. "Applied" refers to the owner's development database.
 
+## 0003_user_management (Phase 03)
+
+- Status: **pending**, not yet applied by the owner.
+- Creates `families`, `user_permissions`, `invitations` and `audit_log`.
+- Adds `family_id` and `role` to `users`. Accounts that already exist join one family, "My Family"; the oldest active one becomes Super Admin.
+- The app can add and read `audit_log` rows, but not change or delete them.
+- Depends on: `0002_authentication`.
+- Rollback: **deletes families, roles, invitations and the activity log**. Accounts stay.
+- Tested: applied to an empty database and to one with existing accounts, and rolled back.
+
 ## 0002_authentication (Phase 02)
 
 - Status: **pending**, not yet applied by the owner.

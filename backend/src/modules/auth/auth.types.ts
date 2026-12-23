@@ -1,8 +1,14 @@
+import type { Permission, PermissionOverrides, Role } from '../users/permissions.js';
+
 export interface UserRecord {
   id: string;
   email: string;
   displayName: string;
   passwordHash: string;
+  familyId: string;
+  familyName: string;
+  role: Role;
+  overrides: PermissionOverrides;
   isActive: boolean;
   mfaEnabled: boolean;
 }
@@ -13,6 +19,19 @@ export interface PublicUser {
   email: string;
   displayName: string;
   mfaEnabled: boolean;
+  familyId: string;
+  familyName: string;
+  role: Role;
+  permissions: Permission[];
+}
+
+export interface SessionInfo {
+  id: string;
+  device: string | null;
+  ip: string | null;
+  createdAt: Date;
+  lastSeenAt: Date;
+  current: boolean;
 }
 
 export interface AuthContext {

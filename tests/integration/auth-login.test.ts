@@ -11,12 +11,19 @@ describe('login and logout', () => {
   it('logs in, keeps the session, and logs out for good', async () => {
     const agent = f.newAgent();
     const response = await f.login(agent);
-    expect(response.body).toEqual({
+    expect(response.body).toMatchObject({
       data: {
         mfaRequired: false,
-        user: { id: f.userId, email: f.email, displayName: 'Aminah', mfaEnabled: false },
+        user: {
+          id: f.userId,
+          email: f.email,
+          displayName: 'Aminah',
+          mfaEnabled: false,
+          role: 'super_admin',
+        },
       },
     });
+    expect(response.text).not.toMatch(/argon2|passwordHash|overrides/);
     const cookie = response.headers['set-cookie']![0]!;
     expect(cookie).toMatch(/^fv_session=[\w-]{43};/);
     expect(cookie).toContain('HttpOnly');

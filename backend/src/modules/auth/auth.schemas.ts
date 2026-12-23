@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { PASSWORD_MAX } from './password.js';
 
-const email = z
+export const emailSchema = z
   .string('Enter your email address.')
   .trim()
   .toLowerCase()
@@ -15,12 +15,12 @@ const password = z
 const code = z.string('Enter the code.').trim().min(6, 'Enter the full code.').max(40);
 
 export const newUserSchema = z.object({
-  email,
+  email: emailSchema,
   displayName: z.string().trim().min(1, 'Enter a name.').max(100, 'Use at most 100 characters.'),
 });
-export const loginSchema = z.object({ email, password });
+export const loginSchema = z.object({ email: emailSchema, password });
 export const codeSchema = z.object({ code });
-export const forgotSchema = z.object({ email });
+export const forgotSchema = z.object({ email: emailSchema });
 export const resetSchema = z.object({ token: z.string().min(1).max(100), password });
 export const changePasswordSchema = z.object({ currentPassword: password, newPassword: password });
 export const passwordSchema = z.object({ password });

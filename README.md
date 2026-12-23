@@ -2,7 +2,7 @@
 
 A private web application for one family's records: people, documents, photos, insurance, vehicles and more.
 
-**Status:** Phase 01 is verified. Phase 02 (login) is built and awaiting owner verification. There are no permissions or family data yet. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+**Status:** Phases 01 and 02 are verified. Phase 03 (users and roles) is built. There is no family data yet. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 
 ## Run it locally
 
@@ -14,7 +14,8 @@ npm run setup:env    # creates .env with random passwords; never overwrites
 npm run db:up        # starts PostgreSQL 17 on 127.0.0.1:55417
 npm run db:apply -- 0001_core_foundation
 npm run db:apply -- 0002_authentication
-npm run user:create  # your own login
+npm run db:apply -- 0003_user_management
+npm run user:create  # your own login; invite others from the People page
 npm run dev          # http://localhost:3100
 ```
 
@@ -41,6 +42,7 @@ To run the app in a container instead of `npm run dev`: `docker compose --profil
 - [Architecture](docs/ARCHITECTURE.md) and [coding conventions](docs/CODING_CONVENTIONS.md)
 - [Database](databases/DATABASE.md) and [database changelog](databases/DATABASE_CHANGELOG.md)
 - [Storage](docs/STORAGE_ARCHITECTURE.md), [security](docs/SECURITY.md), [testing](docs/TESTING_STRATEGY.md), [deployment](docs/DEPLOYMENT.md)
-- [Authentication](docs/modules/authentication.md)
-- API: [health](docs/api/health.md), [authentication](docs/api/auth.md)
+- Modules: [authentication](docs/modules/authentication.md), [user management](docs/modules/user-management.md)
+- API: [health](docs/api/health.md), [authentication](docs/api/auth.md), [users](docs/api/users.md)
+- `.claude/skills/`: one skill per function, used by Claude Code
 - [CLAUDE.md](CLAUDE.md): the owner's master instructions

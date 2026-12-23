@@ -1674,18 +1674,27 @@ Last updated: 2026-12-23
 
 ## Current State
 
-- Current phase: PHASE 02 - Authentication (built and tested, awaiting owner verification).
-- User verified phases: 01.
-- Next step: owner manually applies patches `0001_core_foundation` and `0002_authentication`, then verifies Phase 02.
+- Current phase: PHASE 04 - Family Members (starting).
+- User verified phases: 01, 02.
+- Built and tested, awaiting verification: 03.
+- Owner to do: apply the patches in `databases/patches/pending/` in order, then try the app.
 - Outstanding issues: System Settings and the Dashboard have no phase in the roadmap; owner to decide (see docs/PROJECT_STATUS.md).
+
+## Owner Decisions
+
+These came after the master information and take priority over it where they differ.
+
+- 2026-12-23: Start the next phase automatically when all tests of the current phase pass and there is no problem. This replaces the stop-and-wait rule in sections 15 to 17. A phase finished this way is marked `[x]`, not `[V]`, until the owner verifies it. Stop and ask when a test fails, a decision is needed, or something could affect existing data.
+- 2026-12-23: For every function built, add a skill named after it in `.claude/skills/<name>/SKILL.md`. Update the skill when the function changes.
+- Unchanged: SQL patches are applied to the development database only by the owner. No pushing or deploying.
 
 ## Phase Status
 
 Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, awaiting verification, `[V]` USER VERIFIED.
 
 - [V] PHASE 01 - Foundation and Architecture
-- [x] PHASE 02 - Authentication
-- [ ] PHASE 03 - User Management and RBAC
+- [V] PHASE 02 - Authentication
+- [x] PHASE 03 - User Management and RBAC
 - [ ] PHASE 04 - Family Members
 - [ ] PHASE 05 - Family Tree
 - [ ] PHASE 06 - Document Vault
@@ -1706,6 +1715,8 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-23: Phase 03 built and tested on branch `feature/phase-03-user-management`. Continuing automatically, as the owner decided.
+- 2026-12-23: Phase 02 USER VERIFIED by the owner. Phase 03 started.
 - 2026-12-23: Phase 02 built and tested on branch `feature/phase-02-authentication`. Details in docs/PROJECT_STATUS.md.
 - 2026-12-23: Phase 01 USER VERIFIED by the owner. Phase 02 started.
 - 2026-12-23: Phase 01 built and tested on branch `feature/phase-01-foundation`. Details in docs/PROJECT_STATUS.md.

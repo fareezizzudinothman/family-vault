@@ -3,8 +3,11 @@ import {
   changePassword,
   confirmMfaSetup,
   disableMfa,
+  endSession,
+  listSessions,
   startMfaSetup,
 } from '../js/services/auth.service.js';
+import { formatDateTime, describeDevice } from '../js/utils/format.js';
 import { el } from '../js/utils/dom.js';
 
 const PASSWORD_FIELD = {
@@ -20,7 +23,48 @@ export function renderAccountPage(container, { user, onUserChange }) {
     el('p', { class: 'lead' }, user.email),
     passwordSection(),
     mfaSection(user, onUserChange),
+    devicesSection(),
   );
+}
+
+function devicesSection() {
+  const message = el('p', { class: 'form-error', role: 'alert' });
+  const list = el('ul', { class: 'list' });
+
+  async function refresh() {
+    try {
+      const sessions = await listSessions();
+      list.replaceChildren(...sessions.map(deviceRow));
+      message.textContent = '';
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  }
+
+  function deviceRow({ id, device, ip, lastSeenAt, current }) {
+    const seen = current ? 'This device' : `Last used ${formatDateTime(lastSeenAt)}`;
+    const logOut = async () => {
+      // If it was already gone, refreshing shows that.
+      await endSession(id).catch(() => {});
+      await refresh();
+    };
+    return el(
+      'li',
+      { class: 'row' },
+      el(
+        'div',
+        {},
+        describeDevice(device),
+        el('div', { class: 'muted' }, `${seen} · ${ip ?? 'unknown address'}`),
+      ),
+      ...(current
+        ? []
+        : [el('button', { type: 'button', class: 'secondary', onclick: logOut }, 'Log out')]),
+    );
+  }
+
+  refresh();
+  return el('section', { class: 'card' }, el('h2', {}, 'Logged-in devices'), message, list);
 }
 
 function passwordSection() {

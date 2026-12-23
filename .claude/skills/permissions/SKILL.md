@@ -1,0 +1,20 @@
+---
+name: permissions
+description: Add or change Family Vault permissions and protect API routes. Use whenever a new module or endpoint is added, or when someone should or should not see something.
+---
+
+# Permissions
+
+Code: `backend/src/modules/users/permissions.ts`, `requirePermission` in `backend/src/middleware/authentication.ts`.
+
+A person's permissions are the defaults of their role plus individual exceptions in `user_permissions`. A Super Admin has all of them. They are read on every request, so changes apply at once.
+
+## Add a permission
+
+1. Add `'module.action': 'Plain description'` to `PERMISSIONS`. The People page shows it automatically.
+2. Add it to the right roles in `ROLE_DEFAULTS`. Leave it out when unsure.
+3. Put `requirePermission('module.action')` on every route that needs it.
+4. Add each new route to `ROUTES` in `tests/security/authorization.test.ts`.
+5. Hide links in `frontend/src/js/main.js`. That is convenience only; the server decides.
+
+Tests: `npx vitest run tests/unit/permissions.test.ts tests/security/authorization.test.ts`.

@@ -1,0 +1,28 @@
+---
+name: database-patch
+description: Create, test, or explain a Family Vault SQL patch and its rollback. Use for any new table, column, index, grant or other database change, and when the owner asks how to apply or undo a patch.
+---
+
+# Database patch
+
+**Never apply a patch to the development database. The owner does that.**
+
+## Create
+
+1. Next number: look in `databases/patches/pending/` and `applied/`. Name: `NNNN_short_name`.
+2. Write `pending/NNNN_short_name.sql`, copying the header style of an existing patch: purpose, affects, depends on, rollback. Wrap in `BEGIN`/`COMMIT` and insert its row in `schema_patches`.
+3. Write `rollback/NNNN_short_name.sql`. State in capitals what data it deletes.
+4. Every table with family data has `family_id uuid NOT NULL REFERENCES families (id)`. Refer to people with a composite key such as `FOREIGN KEY (x_id, family_id) REFERENCES users (id, family_id)`, so records cannot cross families.
+5. Grant `family_vault_app` only what the code uses. History tables get no UPDATE or DELETE.
+6. If the patch changes existing rows, add a test that starts with old data.
+7. Add the name to `databases/connection/required-patches.ts`, a reference copy in `databases/schema/<module>/`, and an entry in `databases/DATABASE_CHANGELOG.md`.
+
+## Test
+
+`npm run test:db`, then `npx vitest run tests/integration/database.test.ts`. It applies and rolls back all patches in a temporary database.
+
+## What the owner runs
+
+`npm run db:backup`, then `npm run db:apply -- NNNN_short_name`. To undo: add `--rollback`.
+
+Move a file to `patches/applied/` only after the owner confirms it is applied.

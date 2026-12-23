@@ -4,7 +4,8 @@ let nextId = 0;
 
 /**
  * Builds a form with labels, error messages and a submit button.
- * `fields`: [{ name, label, hint, ...input attributes }]. `onSubmit(values)` may throw an
+ * `fields`: [{ name, label, hint, options, ...input attributes }]. `options` is a list of
+ * [value, text] pairs and makes the field a select. `onSubmit(values)` may throw an
  * ApiError; its field messages appear under the inputs and others above the button.
  */
 export function form({ fields, submitLabel, onSubmit }) {
@@ -12,15 +13,19 @@ export function form({ fields, submitLabel, onSubmit }) {
   const formError = el('p', { class: 'form-error', role: 'alert' });
   const button = el('button', { type: 'submit' }, submitLabel);
 
-  const rows = fields.map(({ name, label, hint, ...attributes }) => {
+  const rows = fields.map(({ name, label, hint, options, ...attributes }) => {
     const id = `field-${++nextId}`;
-    const input = el('input', {
-      id,
-      name,
-      required: '',
-      'aria-describedby': `${id}-hint ${id}-error`,
-      ...attributes,
-    });
+    const input = el(
+      options ? 'select' : 'input',
+      {
+        id,
+        name,
+        required: '',
+        'aria-describedby': `${id}-hint ${id}-error`,
+        ...attributes,
+      },
+      ...(options ?? []).map(([value, text]) => el('option', { value }, text)),
+    );
     const error = el('p', { class: 'field-error', id: `${id}-error` });
     inputs.set(name, { input, error });
     return el(

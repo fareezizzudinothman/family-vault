@@ -1,8 +1,11 @@
 import type pg from 'pg';
+import { effectivePermissions, type Role } from '../users/permissions.js';
 import type {
   AttemptOutcome,
   AuthContext,
+  PublicUser,
   ClientInfo,
+  SessionInfo,
   SessionStage,
   UserRecord,
 } from './auth.types.js';
@@ -11,20 +14,41 @@ type Db = pg.Pool | pg.PoolClient;
 
 const USER_COLUMNS = `
   u.id, u.email, u.display_name AS "displayName", u.password_hash AS "passwordHash",
-  u.is_active AS "isActive",
+  u.is_active AS "isActive", u.family_id AS "familyId", u.role,
+  (SELECT f.name FROM families f WHERE f.id = u.family_id) AS "familyName",
+  (SELECT coalesce(jsonb_object_agg(p.permission, p.allowed), '{}')
+     FROM user_permissions p WHERE p.user_id = u.id) AS overrides,
   EXISTS (SELECT 1 FROM user_totp t WHERE t.user_id = u.id AND t.confirmed_at IS NOT NULL)
     AS "mfaEnabled"`;
+
+export const toPublicUser = (user: UserRecord): PublicUser => ({
+  id: user.id,
+  email: user.email,
+  displayName: user.displayName,
+  mfaEnabled: user.mfaEnabled,
+  familyId: user.familyId,
+  familyName: user.familyName,
+  role: user.role,
+  permissions: effectivePermissions(user.role, user.overrides),
+});
 
 // Users
 
 export async function insertUser(
   db: Db,
-  user: { email: string; displayName: string; passwordHash: string },
+  user: {
+    email: string;
+    displayName: string;
+    passwordHash: string;
+    familyId: string;
+    role: Role;
+  },
 ): Promise<string | undefined> {
   const { rows } = await db.query<{ id: string }>(
-    `INSERT INTO users (email, display_name, password_hash) VALUES ($1, $2, $3)
+    `INSERT INTO users (email, display_name, password_hash, family_id, role)
+     VALUES ($1, $2, $3, $4, $5)
      ON CONFLICT (email) DO NOTHING RETURNING id`,
-    [user.email, user.displayName, user.passwordHash],
+    [user.email, user.displayName, user.passwordHash, user.familyId, user.role],
   );
   return rows[0]?.id;
 }
@@ -107,8 +131,7 @@ export async function useSession(
   // At most one write per minute, instead of one per request.
   if (row.stale)
     await db.query('UPDATE sessions SET last_seen_at = now() WHERE id = $1', [row.sessionId]);
-  const { sessionId, id, email, displayName, mfaEnabled } = row;
-  return { sessionId, user: { id, email, displayName, mfaEnabled } };
+  return { sessionId: row.sessionId, user: toPublicUser(row) };
 }
 
 export async function findPendingUser(db: Db, tokenHash: Buffer): Promise<UserRecord | undefined> {
@@ -131,6 +154,32 @@ export async function deleteUserSessions(db: Db, userId: string, exceptId?: stri
     userId,
     exceptId ?? null,
   ]);
+}
+
+export async function listSessions(
+  db: Db,
+  userId: string,
+  currentId: string,
+  idleMs: number,
+): Promise<SessionInfo[]> {
+  const { rows } = await db.query<SessionInfo>(
+    `SELECT id, user_agent AS device, host(ip_address) AS ip, created_at AS "createdAt",
+            last_seen_at AS "lastSeenAt", id = $2 AS current
+       FROM sessions
+      WHERE user_id = $1 AND stage = 'active' AND expires_at > now()
+        AND last_seen_at > now() - $3 * interval '1 millisecond'
+      ORDER BY last_seen_at DESC`,
+    [userId, currentId, idleMs],
+  );
+  return rows;
+}
+
+export async function deleteSession(db: Db, userId: string, id: string): Promise<boolean> {
+  const { rowCount } = await db.query('DELETE FROM sessions WHERE user_id = $1 AND id = $2', [
+    userId,
+    id,
+  ]);
+  return rowCount === 1;
 }
 
 // Login attempts

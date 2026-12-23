@@ -12,6 +12,11 @@ import { apiRateLimiter, noStore, securityHeaders } from './middleware/security.
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
 import { SessionCookie } from './modules/auth/session-cookie.js';
+import { auditRoutes } from './modules/audit/audit.routes.js';
+import { InvitationsService } from './modules/invitations/invitations.service.js';
+import { invitationsRoutes } from './modules/invitations/invitations.routes.js';
+import { familyRoutes, usersRoutes } from './modules/users/users.routes.js';
+import { UsersService } from './modules/users/users.service.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import type { Mailer } from './services/mail/mailer.js';
 import type { LocalStorageService } from './services/storage/local-storage.service.js';
@@ -40,6 +45,13 @@ export function createApp({ config, logger, pool, storage, mailer }: AppDependen
   const sessionCookie = new SessionCookie(config.auth.secureCookies);
   app.use('/api', rejectCrossSite, loadSession(authService, sessionCookie));
   app.use('/api/auth', authRoutes(authService, sessionCookie));
+
+  const usersService = new UsersService(pool);
+  app.use('/api/users', usersRoutes(usersService, authService));
+  app.use('/api/family', familyRoutes(usersService));
+  const invitations = new InvitationsService(pool, config.auth.appUrl, mailer, logger);
+  app.use('/api/invitations', invitationsRoutes(invitations));
+  app.use('/api/audit', auditRoutes(pool));
   app.use('/api', notFound);
 
   // Only these two folders are public. Private files are never served from here.

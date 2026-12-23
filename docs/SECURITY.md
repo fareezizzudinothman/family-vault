@@ -1,5 +1,13 @@
 # Security
 
+## Access control (Phase 03)
+
+- Every route with private data requires a permission, checked on the server on each request.
+- Every query is limited to the caller's family. Other families' records look nonexistent.
+- People can manage only lower roles, and cannot grant what they do not have or change their own access.
+- The activity log is append-only for the application.
+- `tests/security/authorization.test.ts` lists every protected route and checks each one without a login and without permission.
+
 ## Login (Phase 02)
 
 - Argon2id password hashes (64 MiB, 3 passes), upgraded at login if the settings change.
@@ -27,8 +35,5 @@
 
 ## Not in place yet
 
-- **No roles or family separation.** Phase 03 adds these. Do not expose the app before then.
 - Passwords are not checked against lists of leaked passwords.
-- Users cannot see or end individual sessions yet (Phase 03).
-- Audit log: Phase 03.
 - Encryption of stored files and backups is not planned in the master instructions; use disk encryption on the server.

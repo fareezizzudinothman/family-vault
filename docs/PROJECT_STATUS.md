@@ -2,25 +2,24 @@
 
 Last updated: 2026-12-23
 
-- Current phase: **02, Authentication**. Built and tested, awaiting owner verification.
-- User verified phases: 01.
-- Branch: `feature/phase-02-authentication`, local only.
-- Test results: 132 unit, integration and security tests and 14 browser tests pass.
+- User verified phases: 01, 02.
+- Built and tested, awaiting verification: **03, User Management and RBAC**.
+- Phases advance automatically while all tests pass (owner decision, 2026-12-23).
+- Test results: 167 unit, integration and security tests and 16 browser tests pass.
+- Branches are local only.
 
 ## Waiting on the owner
 
-- Apply `0001_core_foundation`, then `0002_authentication`, and confirm both. See [DATABASE.md](../databases/DATABASE.md).
-- Create an account with `npm run user:create`.
-- Verify Phase 02.
+- Apply the patches in `databases/patches/pending/` in number order. See [DATABASE.md](../databases/DATABASE.md). None is applied yet.
+- Create the first account with `npm run user:create`.
 
 ## Open questions
 
-- System Settings (section 8) and the Dashboard (module 1) have no phase in the roadmap. Suggestion: start System Settings in Phase 03, once administrators exist, and the Dashboard in Phase 04.
+- System Settings (section 8) and the Dashboard (module 1) have no phase in the roadmap.
 
 ## Known limitations
 
-- Every account is equal: roles, permissions and invitations are Phase 03.
-- Accounts are created on the command line only.
+- People cannot change their own display name; an administrator can.
 - Two-step setup shows a key to type or a link to tap, not a QR code.
 - Real email needs SMTP settings. In development, messages are files in `outbox/`.
 - Backups cover the local database only, are not scheduled, and do not copy files.
