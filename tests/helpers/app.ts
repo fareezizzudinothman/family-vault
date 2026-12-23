@@ -32,6 +32,7 @@ export async function createTestApp(
   const app = createApp({
     config: {
       trustProxyHops: 0,
+      storage: { root: directory, maxFileSize: 1024 * 1024 },
       apiRateLimit: overrides.apiRateLimit ?? 1_000,
       auth: {
         appUrl: 'https://vault.example',

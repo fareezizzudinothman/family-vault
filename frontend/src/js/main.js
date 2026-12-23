@@ -1,5 +1,11 @@
 import { renderAccountPage } from '../pages/account.page.js';
 import { renderActivityPage } from '../pages/activity.page.js';
+import {
+  renderDocumentAddPage,
+  renderDocumentEditPage,
+  renderDocumentPage,
+  renderDocumentsPage,
+} from '../pages/documents.page.js';
 import { renderInvitePage } from '../pages/invite.page.js';
 import { renderLoginPage } from '../pages/login.page.js';
 import { renderForgotPage, renderResetPage } from '../pages/password.page.js';
@@ -24,6 +30,7 @@ const NAV = [
   { path: '/', label: 'My account' },
   { path: '/members', label: 'Family', permission: 'members.view' },
   { path: '/tree', label: 'Family tree', permission: 'members.view' },
+  { path: '/documents', label: 'Documents', permission: 'documents.view' },
   { path: '/people', label: 'Accounts', permission: 'users.view' },
   { path: '/activity', label: 'Activity', permission: 'audit.view' },
 ];
@@ -36,6 +43,15 @@ const PAGES = [
   [/^\/members\/([\da-f-]{36})$/, (view, id) => renderMemberPage(view, { user, id })],
   [/^\/members\/([\da-f-]{36})\/edit$/, (view, id) => renderMemberEditPage(view, { user, id })],
   [/^\/tree$/, (view) => renderTreePage(view, { user })],
+  [/^\/documents$/, (view) => renderDocumentsPage(view, { user })],
+  [/^\/documents\/trash$/, (view) => renderDocumentsPage(view, { user, trashed: true })],
+  [/^\/documents\/new$/, (view) => renderDocumentAddPage(view, { user })],
+  [
+    /^\/documents\/member\/([\da-f-]{36})$/,
+    (view, member) => renderDocumentsPage(view, { user, member }),
+  ],
+  [/^\/documents\/([\da-f-]{36})$/, (view, id) => renderDocumentPage(view, { user, id })],
+  [/^\/documents\/([\da-f-]{36})\/edit$/, (view, id) => renderDocumentEditPage(view, { user, id })],
   [/^\/people$/, (view) => renderPeoplePage(view, { user, onUserChange: updateUser })],
   [/^\/people\/([\da-f-]{36})$/, (view, id) => renderPersonPage(view, { user, id })],
   [/^\/activity$/, (view) => renderActivityPage(view)],

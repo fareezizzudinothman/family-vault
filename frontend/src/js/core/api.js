@@ -8,17 +8,25 @@ export class ApiError extends Error {
 }
 
 /** The only place that calls the backend. Resolves for any HTTP status. */
-export async function request(path, { method = 'GET', body, file } = {}) {
+export async function request(path, { method = 'GET', body, file, fileName } = {}) {
   const response = await fetch(`/api${path}`, {
     method,
     credentials: 'same-origin',
-    signal: AbortSignal.timeout(file ? 120_000 : 20_000),
+    signal: AbortSignal.timeout(file ? 20 * 60_000 : 20_000),
     ...(body && {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     }),
-    // A file is sent as it is, with its own type.
-    ...(file && { headers: { 'Content-Type': file.type }, body: file }),
+    // A photo is sent with its own type; a document as plain bytes with its name.
+    ...(file && {
+      headers: fileName
+        ? {
+            'Content-Type': 'application/octet-stream',
+            'X-File-Name': encodeURIComponent(fileName),
+          }
+        : { 'Content-Type': file.type },
+      body: file,
+    }),
   });
   return { status: response.status, body: response.status === 204 ? null : await response.json() };
 }

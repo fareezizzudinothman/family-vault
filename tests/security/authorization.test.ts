@@ -32,6 +32,16 @@ const ROUTES: [method: 'get' | 'post' | 'patch' | 'put' | 'delete', path: string
   ['delete', `/api/members/${SOME_ID}/relationships/${SOME_ID}`],
   ['post', `/api/members/${SOME_ID}/events`],
   ['delete', `/api/members/${SOME_ID}/events/${SOME_ID}`],
+  ['get', '/api/documents'],
+  ['post', '/api/documents'],
+  ['post', '/api/documents/uploads'],
+  ['get', `/api/documents/${SOME_ID}`],
+  ['put', `/api/documents/${SOME_ID}`],
+  ['delete', `/api/documents/${SOME_ID}`],
+  ['get', `/api/documents/${SOME_ID}/content`],
+  ['post', `/api/documents/${SOME_ID}/versions`],
+  ['post', `/api/documents/${SOME_ID}/trash`],
+  ['post', `/api/documents/${SOME_ID}/restore`],
 ];
 
 describe('every protected route', () => {

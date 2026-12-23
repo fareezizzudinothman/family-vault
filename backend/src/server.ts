@@ -4,6 +4,7 @@ import { findMissingPatches } from '../../databases/connection/required-patches.
 import { createApp } from './app.js';
 import { loadAppConfig, type AppConfig } from './config/app.config.js';
 import { startCleanupJob } from './jobs/cleanup.job.js';
+import { DocumentsService } from './modules/documents/documents.service.js';
 import { createMailer } from './services/mail/mailer.js';
 import { LocalStorageService } from './services/storage/local-storage.service.js';
 import { createLogger } from './utils/logger.js';
@@ -54,7 +55,12 @@ const app = createApp({
   storage,
   mailer: createMailer(config.mail),
 });
-const stopCleanup = startCleanupJob(pool, config.auth.sessionIdleMs, logger);
+const stopCleanup = startCleanupJob(
+  pool,
+  new DocumentsService(pool, storage, config.storage.maxFileSize, logger),
+  config.auth.sessionIdleMs,
+  logger,
+);
 const server = app.listen(config.port, config.host, (error) => {
   if (error) {
     logger.fatal({ reason: error.message }, 'Could not start the web server');
@@ -62,6 +68,8 @@ const server = app.listen(config.port, config.host, (error) => {
   }
   logger.info(`Family Vault is running at http://${config.host}:${config.port}`);
 });
+// Large files over a slow mobile connection need more than the default five minutes.
+server.requestTimeout = 20 * 60_000;
 
 let stopping = false;
 function shutdown(signal: string): void {

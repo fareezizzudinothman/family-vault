@@ -1,5 +1,5 @@
-import { randomUUID } from 'node:crypto';
-import { constants, createReadStream, type ReadStream } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import { constants, createReadStream, createWriteStream, type ReadStream } from 'node:fs';
 import {
   access,
   mkdir,
@@ -12,6 +12,8 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import path from 'node:path';
+import { Transform, type Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { isInside } from '../../utils/path.js';
 
 export const STORAGE_DIRECTORIES = [
@@ -32,6 +34,15 @@ export const STORAGE_DIRECTORIES = [
 ] as const;
 
 export type StorageCheck = { ok: true; freeBytes: number } | { ok: false; reason: string };
+
+export interface ReceivedFile {
+  key: string;
+  size: number;
+  sha256: Buffer;
+}
+
+/** The stream was longer than allowed. */
+export class FileTooLargeError extends Error {}
 
 export type StorageDirectory = (typeof STORAGE_DIRECTORIES)[number];
 
@@ -71,6 +82,64 @@ export class LocalStorageService {
       throw error;
     }
     return key;
+  }
+
+  /**
+   * Writes a stream of any length to `temp` without holding it in memory, and calculates
+   * its checksum on the way. Nothing is left behind when it fails.
+   */
+  async receiveFile(source: Readable, maxBytes: number): Promise<ReceivedFile> {
+    const key = `temp/${randomUUID()}`;
+    const target = this.resolve(key);
+    const hash = createHash('sha256');
+    let size = 0;
+    const meter = new Transform({
+      transform(chunk: Buffer, _encoding, done) {
+        size += chunk.length;
+        if (size > maxBytes) {
+          done(new FileTooLargeError('File too large'));
+          return;
+        }
+        hash.update(chunk);
+        done(null, chunk);
+      },
+    });
+    try {
+      await pipeline(source, meter, createWriteStream(target, { flags: 'wx', mode: 0o640, flush: true }));
+    } catch (error) {
+      await rm(target, { force: true });
+      throw error;
+    }
+    return { key, size, sha256: hash.digest() };
+  }
+
+  /** The first and last bytes of a file, to check what it really is. */
+  async readEnds(key: string, bytes: number): Promise<{ head: Buffer; tail: Buffer }> {
+    const file = await open(this.resolve(key), 'r');
+    try {
+      const { size } = await file.stat();
+      const length = Math.min(bytes, size);
+      const head = Buffer.alloc(length);
+      const tail = Buffer.alloc(length);
+      await file.read(head, 0, length, 0);
+      await file.read(tail, 0, length, size - length);
+      return { head, tail };
+    } finally {
+      await file.close();
+    }
+  }
+
+  /** Moves a file under a new random name in another folder and returns the new key. */
+  async moveFile(key: string, directory: StorageDirectory, extension: string): Promise<string> {
+    if (!/^[a-z0-9]{1,8}$/.test(extension)) throw new Error('Invalid file extension');
+    const moved = `${directory}/${randomUUID()}.${extension}`;
+    await rename(this.resolve(key), this.resolve(moved));
+    return moved;
+  }
+
+  /** Moves a file back to where it was after a later step failed. */
+  async undoMove(movedKey: string, originalKey: string): Promise<void> {
+    await rename(this.resolve(movedKey), this.resolve(originalKey));
   }
 
   /** Opens a stored file. Rejects with ENOENT when it does not exist. */

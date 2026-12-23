@@ -1,5 +1,14 @@
 # Security
 
+## Documents (Phase 06)
+
+- Private documents are visible only to the person who added them, not even to administrators in the app. Someone with access to the server can still read the files.
+- Shared identity, medical, financial and legal documents need their own permission.
+- Files are stored under random names, are never public, and every view and download is logged without titles.
+- File contents must match the extension. HTML and SVG are refused.
+- Files opened directly in the browser are sandboxed and cannot run scripts.
+- Files are not scanned for viruses.
+
 ## Personal data (Phase 04)
 
 - ID and passport numbers need their own permission. They are stored as plain text in the database, so protect the server disk and backups.

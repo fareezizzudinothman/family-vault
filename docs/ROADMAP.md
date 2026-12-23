@@ -4,10 +4,10 @@ Scope of each phase is taken from section 15 of [CLAUDE.md](../CLAUDE.md).
 
 - Phase 01, Foundation and Architecture: **USER VERIFIED**
 - Phase 02, Authentication: **USER VERIFIED**
-- Phase 03, User Management and RBAC: built and tested, **awaiting owner verification**
-- Phase 04, Family Members: built and tested, **awaiting owner verification**
-- Phase 05, Family Tree: built and tested, **awaiting owner verification**
-- Phase 06, Document Vault: not started
+- Phase 03, User Management and RBAC: **USER VERIFIED**
+- Phase 04, Family Members: **USER VERIFIED**
+- Phase 05, Family Tree: **USER VERIFIED**
+- Phase 06, Document Vault: built and tested, **awaiting owner verification**
 - Phase 07, Photo and Video Gallery: not started
 - Phase 08, Children Management: not started
 - Phase 09, Insurance Management: not started

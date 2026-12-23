@@ -13,7 +13,8 @@ export default defineConfig({
   webServer: {
     command: 'node --env-file-if-exists=.env --import tsx tests/e2e/server.ts',
     url: `http://127.0.0.1:${port}/api/health/live`,
-    env: { PORT: String(port), LOG_LEVEL: 'warn' },
+    // All tests share one address, so together they exceed the normal request limit.
+    env: { PORT: String(port), LOG_LEVEL: 'warn', API_RATE_LIMIT: '5000' },
     reuseExistingServer: false,
     // Lets the server close and remove its temporary database.
     gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },

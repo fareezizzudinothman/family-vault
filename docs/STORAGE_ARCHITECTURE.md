@@ -19,7 +19,17 @@ The app refuses to start if the storage root overlaps the public `frontend/` fol
 - `getFile()` and `deleteFile()`.
 - Used for profile photos in `profiles/`.
 
+## Built in Phase 06
+
+- `receiveFile()`: streams an upload to `temp/` without holding it in memory, limits its size and calculates its SHA-256.
+- `readEnds()`: reads the start and end of a file, to check its real type.
+- `moveFile()` and `undoMove()`: move an upload to its folder, or back when saving fails.
+- Documents are stored in `documents/`. The folder follows the category at the time of upload; later category changes do not move files.
+- Versions are separate files. Trash is a mark in the database; files stay in place until someone deletes the document for good.
+- If the server stops in the moment between moving a file and saving its record, the file stays without a record. Nothing removes such files automatically.
+
 ## Not built yet
 
-- Trash, versions, duplicates and general file validation (Phase 06), thumbnails (Phase 07). `MAX_FILE_SIZE` is validated but unused until then; profile photos have their own 15 MB limit.
+- Thumbnails (Phase 07).
+- A check that compares files with their records (Phase 18).
 - Changing the storage root from System Settings, with verified copying. The roadmap does not assign System Settings to a phase; see [PROJECT_STATUS.md](PROJECT_STATUS.md).

@@ -2,6 +2,14 @@
 
 Newest first. "Applied" refers to the owner's development database.
 
+## 0005_documents (Phase 06)
+
+- Status: **pending**, not yet applied by the owner.
+- Creates `documents`, `document_versions`, `document_tags`, `document_members` and `uploads`.
+- Depends on: `0004_family_members`.
+- Rollback: **deletes every document record**. The files stay on disk, but without names or owners.
+- Tested: applied, used and rolled back in temporary databases.
+
 ## 0004_family_members (Phase 04)
 
 - Status: **pending**, not yet applied by the owner.

@@ -151,6 +151,9 @@ export async function renderMemberPage(container, { user, id }) {
       ...(editable
         ? [el('a', { class: 'button-link', href: `#/members/${id}/edit` }, 'Edit')]
         : []),
+      ...(can(user, 'documents.view')
+        ? [el('a', { class: 'button-link', href: `#/documents/member/${id}` }, 'Documents')]
+        : []),
       ...(manage ? [archiveButton(member, reload)] : []),
     ),
     section('About', factList(facts)),

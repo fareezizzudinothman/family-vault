@@ -13,4 +13,6 @@ function findProjectRoot(start: string): string {
 }
 
 export const PROJECT_ROOT = findProjectRoot(import.meta.dirname);
+/** PDF.js, served to the browser for previews. */
+export const PDFJS_ROOT = path.join(PROJECT_ROOT, 'node_modules/pdfjs-dist');
 export const FRONTEND_ROOT = path.join(PROJECT_ROOT, 'frontend');

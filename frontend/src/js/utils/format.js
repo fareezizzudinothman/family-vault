@@ -13,6 +13,18 @@ export function ageAt(birth, until = new Date().toLocaleDateString('sv')) {
   return until.slice(5) < birth.slice(5) ? years - 1 : years;
 }
 
+export function formatSize(bytes) {
+  if (bytes < 1024) return `${bytes} bytes`;
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let value = bytes / 1024;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return `${value.toFixed(value < 10 ? 1 : 0)} ${units[unit]}`;
+}
+
 export const ROLE_NAMES = {
   super_admin: 'Super Admin',
   family_admin: 'Family Admin',

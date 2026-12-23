@@ -11,6 +11,10 @@ export const PERMISSIONS = {
   'members.view': 'See family member profiles',
   'members.manage': 'Add and change family member profiles',
   'members.identity': 'See and change ID and passport numbers',
+  'documents.view': 'See shared documents',
+  'documents.sensitive': 'See shared identity, medical, financial and legal documents',
+  'documents.manage': 'Add and change documents',
+  'documents.delete': 'Delete shared documents in the trash for good',
 } as const;
 export type Permission = keyof typeof PERMISSIONS;
 export const ALL_PERMISSIONS = Object.keys(PERMISSIONS) as [Permission, ...Permission[]];
@@ -18,8 +22,15 @@ export const ALL_PERMISSIONS = Object.keys(PERMISSIONS) as [Permission, ...Permi
 const ROLE_DEFAULTS: Record<Role, readonly Permission[]> = {
   super_admin: ALL_PERMISSIONS,
   family_admin: ALL_PERMISSIONS,
-  adult: ['users.view', 'members.view', 'members.manage'],
-  viewer: ['members.view'],
+  adult: [
+    'users.view',
+    'members.view',
+    'members.manage',
+    'documents.view',
+    'documents.sensitive',
+    'documents.manage',
+  ],
+  viewer: ['members.view', 'documents.view'],
   child: ['members.view'],
 };
 

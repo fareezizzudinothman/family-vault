@@ -3,7 +3,7 @@ import express, { type Express } from 'express';
 import type pg from 'pg';
 import type { Logger } from 'pino';
 import type { AppConfig } from './config/app.config.js';
-import { FRONTEND_ROOT } from './config/paths.js';
+import { FRONTEND_ROOT, PDFJS_ROOT } from './config/paths.js';
 import { loadSession } from './middleware/authentication.js';
 import { rejectCrossSite } from './middleware/csrf.js';
 import { errorHandler, notFound } from './middleware/error-handler.js';
@@ -17,6 +17,8 @@ import { InvitationsService } from './modules/invitations/invitations.service.js
 import { invitationsRoutes } from './modules/invitations/invitations.routes.js';
 import { familyRoutes, usersRoutes } from './modules/users/users.routes.js';
 import { UsersService } from './modules/users/users.service.js';
+import { DocumentsService } from './modules/documents/documents.service.js';
+import { documentsRoutes } from './modules/documents/documents.routes.js';
 import { MembersService } from './modules/members/members.service.js';
 import { membersRoutes } from './modules/members/members.routes.js';
 import { healthRoutes } from './modules/health/health.routes.js';
@@ -24,7 +26,7 @@ import type { Mailer } from './services/mail/mailer.js';
 import type { LocalStorageService } from './services/storage/local-storage.service.js';
 
 export interface AppDependencies {
-  config: Pick<AppConfig, 'trustProxyHops' | 'apiRateLimit' | 'auth'>;
+  config: Pick<AppConfig, 'trustProxyHops' | 'apiRateLimit' | 'auth' | 'storage'>;
   logger: Logger;
   pool: pg.Pool;
   storage: LocalStorageService;
@@ -55,10 +57,15 @@ export function createApp({ config, logger, pool, storage, mailer }: AppDependen
   app.use('/api/invitations', invitationsRoutes(invitations));
   app.use('/api/audit', auditRoutes(pool));
   app.use('/api/members', membersRoutes(new MembersService(pool, storage, logger)));
+  const documents = new DocumentsService(pool, storage, config.storage.maxFileSize, logger);
+  app.use('/api/documents', documentsRoutes(documents));
   app.use('/api', notFound);
 
-  // Only these two folders are public. Private files are never served from here.
+  // Only these folders are public. Private files are never served from here.
   app.use('/src', express.static(path.join(FRONTEND_ROOT, 'src'), { index: false }));
+  for (const folder of ['build', 'cmaps', 'standard_fonts', 'wasm']) {
+    app.use(`/vendor/pdfjs/${folder}`, express.static(path.join(PDFJS_ROOT, folder)));
+  }
   app.use(express.static(path.join(FRONTEND_ROOT, 'public')));
 
   app.use(notFound);
