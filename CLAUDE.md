@@ -1679,6 +1679,17 @@ Last updated: 2026-12-23
 - Built and tested, awaiting verification: 06, System Settings and Dashboard, 07, 08, 09.
 - Owner to do: try the app at http://localhost:3100. The demo login comes from `npm run demo:add`.
 - Outstanding issues: none (limitations are in docs/PROJECT_STATUS.md).
+- Before Phase 10: the owner is looking at the new design first. Start Phase 10 when they say to continue.
+
+## Continuing on Another Computer
+
+The owner is moving to another laptop. On a new computer, before other work:
+
+1. Follow "Continue on another computer" and "Run it locally" in README.md. There is no Git remote and no `main` branch; the newest work is on `feature/phase-09-insurance`, and each phase branches from the one before.
+2. `.env`, the database and `storage/` are not in Git. If `.env` is missing, run `npm run setup:env`. Never ask for or write down the old passwords.
+3. On a new, empty database, apply all patches in `databases/patches/pending/` in order. "Applied to the local database" in the changelog means the old laptop.
+4. Run `npm test` and `npm run test:e2e`. Expected after Phase 09: 438 server tests and 32 browser tests pass.
+5. Start the app with `docker compose --profile app up -d --build --wait app`, then `npm run demo:add`.
 
 ## Owner Decisions
 
@@ -1720,6 +1731,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-23: Added instructions for continuing on another computer to README.md and this file.
 - 2026-12-23: Phase 09, demo data and a new animated design built and tested on branch `feature/phase-09-insurance`. New patch: `0009_insurance`, applied to the local database.
 - 2026-12-23: Phase 08 built and tested on branch `feature/phase-08-children`. New patch: `0008_children`, applied to the local database.
 - 2026-12-23: Phase 07 built and tested on branch `feature/phase-07-gallery`. New patch: `0007_gallery`, applied to the local database.

@@ -31,6 +31,34 @@ After updating the code, run `npm run setup:env` again. It adds new settings and
 
 To run the app in a container instead of `npm run dev`: `docker compose --profile app up -d --build --wait`.
 
+## Continue on another computer
+
+The project has no Git remote yet, so the code must be copied. On the old computer, with all work committed:
+
+```bash
+git bundle create ~/family-vault.bundle --all
+```
+
+Copy that file to the new computer (WSL Ubuntu), for example with a USB stick. Then:
+
+```bash
+mkdir -p ~/projects/mysystems/projects
+git clone ~/family-vault.bundle ~/projects/mysystems/projects/family-vault
+cd ~/projects/mysystems/projects/family-vault
+git remote remove origin                    # it only points to the copied file
+git log --oneline -3                        # should show the newest work
+npx playwright install --with-deps chromium # only for the browser tests
+```
+
+Continue with "Run it locally" above, then add demo data if you like.
+
+Git does not contain `.env`, the database, the files in `storage/` or the backups:
+
+- **Starting fresh** needs none of them. `npm run setup:env` makes new passwords, so logins from the old computer do not exist on the new one.
+- **To keep real data**, copy `.env`, a new backup from `npm run db:backup`, and the `storage/` folder privately. The same `.env` is needed, because it holds the key for two-step login. See [databases/DATABASE.md](databases/DATABASE.md) for restoring.
+
+Do not work on both computers at once: without a remote, the changes have to be combined by hand.
+
 ## Demo data
 
 With the app running, `npm run demo:add` creates a made-up family and prints its login. `npm run demo:remove` deletes it again, and nothing else.
