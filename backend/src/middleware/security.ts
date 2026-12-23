@@ -1,4 +1,4 @@
-import type { RequestHandler } from 'express';
+import type { Request, RequestHandler } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import { AppError } from '../utils/app-error.js';
@@ -10,6 +10,8 @@ export function securityHeaders(): RequestHandler {
       directives: {
         defaultSrc: ["'self'"],
         imgSrc: ["'self'", 'data:', 'blob:'],
+        // Reading one frame of a chosen video, before it is uploaded.
+        mediaSrc: ["'self'", 'blob:'],
         objectSrc: ["'none'"],
         baseUri: ["'none'"],
         formAction: ["'self'"],
@@ -20,11 +22,28 @@ export function securityHeaders(): RequestHandler {
   });
 }
 
-/** General limit per client IP. Login gets its own stricter limit in Phase 02. */
-export function apiRateLimiter(limitPerMinute: number): RequestHandler {
+/** One gallery page loads dozens of pictures, and adding photos sends one request each. */
+const isPicture = (req: Request) =>
+  (req.method === 'GET' && /^\/gallery\/[^/]+\/(thumbnail|preview|original)$/.test(req.path)) ||
+  (req.method === 'POST' && req.path === '/gallery');
+const PICTURE_FACTOR = 10;
+
+/**
+ * General limit per client IP. Pictures are counted separately, with a higher limit.
+ * Logging in has its own, stricter limits.
+ */
+export function apiRateLimiter(limitPerMinute: number): RequestHandler[] {
+  return [
+    limiter(limitPerMinute, isPicture),
+    limiter(limitPerMinute * PICTURE_FACTOR, (req) => !isPicture(req)),
+  ];
+}
+
+function limiter(limit: number, skip: (req: Request) => boolean): RequestHandler {
   return rateLimit({
     windowMs: 60_000,
-    limit: limitPerMinute,
+    limit,
+    skip,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     handler: (_req, _res, next) => {

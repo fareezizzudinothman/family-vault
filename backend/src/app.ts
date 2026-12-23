@@ -21,6 +21,8 @@ import { DocumentsService } from './modules/documents/documents.service.js';
 import { documentsRoutes } from './modules/documents/documents.routes.js';
 import { MembersService } from './modules/members/members.service.js';
 import { membersRoutes } from './modules/members/members.routes.js';
+import { galleryRoutes } from './modules/gallery/gallery.routes.js';
+import { GalleryService } from './modules/gallery/gallery.service.js';
 import { dashboardRoutes } from './modules/dashboard/dashboard.routes.js';
 import {
   publicSettingsRoutes,
@@ -100,7 +102,14 @@ export function createApp({
     requireModule(settings, 'documents'),
     documentsRoutes(documents),
   );
-  app.use('/api/dashboard', dashboardRoutes(pool, documents, settings));
+  const gallery = new GalleryService(pool, storage, settings, logger);
+  app.use(
+    '/api/gallery',
+    requireAuth,
+    requireModule(settings, 'gallery'),
+    galleryRoutes(gallery, storage),
+  );
+  app.use('/api/dashboard', dashboardRoutes(pool, documents, gallery, settings));
   const mover = new StorageMover(pool, storage, settings, logger);
   app.use('/api/settings', settingsRoutes(settings, mover, pool, storage));
   app.use('/api', notFound);

@@ -14,6 +14,18 @@ export const formatDateTime = (value) =>
 /** For dates without a time, such as birthdays: `YYYY-MM-DD`. */
 export const formatDate = (value) => format(new Date(`${value}T00:00:00Z`), { timeZone: 'UTC' });
 
+/** For the clock of a camera, which has no time zone: `YYYY-MM-DDTHH:MM:SS`. */
+export const formatClockTime = (value) =>
+  format(new Date(`${value}Z`), { timeStyle: 'short', timeZone: 'UTC' });
+
+/** `YYYY-MM` as "May 2024". */
+export const formatMonth = (value) =>
+  new Intl.DateTimeFormat(LOCALES[settings.dateFormat === 'ymd' ? 'auto' : settings.dateFormat], {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${value}-01T00:00:00Z`));
+
 /** Today where the family lives, or some days later: `YYYY-MM-DD`. */
 export const today = (plusDays = 0) =>
   new Date(Date.now() + plusDays * 86_400_000).toLocaleDateString('sv', {

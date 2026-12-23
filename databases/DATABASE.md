@@ -39,7 +39,7 @@ See what has been applied:
 docker compose exec postgres psql -U family_vault_owner -d pdb -c 'SELECT * FROM family_vault.schema_patches'
 ```
 
-After you confirm a patch is applied, its file moves from `patches/pending/` to `patches/applied/`.
+During development, Claude Code applies patches to the local database. Production is patched separately and by hand. A file moves from `patches/pending/` to `patches/applied/` after the owner confirms it is applied to production.
 
 ## Writing a patch
 

@@ -40,6 +40,17 @@ const ROUTES: [method: 'get' | 'post' | 'patch' | 'put' | 'delete', path: string
   ['get', '/api/settings/storage/move'],
   ['post', '/api/settings/storage/check'],
   ['post', '/api/settings/storage/move'],
+  ['post', '/api/gallery'],
+  ['put', `/api/gallery/${SOME_ID}`],
+  ['delete', `/api/gallery/${SOME_ID}`],
+  ['put', `/api/gallery/${SOME_ID}/poster`],
+  ['post', `/api/gallery/${SOME_ID}/trash`],
+  ['post', `/api/gallery/${SOME_ID}/restore`],
+  ['post', '/api/gallery/albums'],
+  ['put', `/api/gallery/albums/${SOME_ID}`],
+  ['delete', `/api/gallery/albums/${SOME_ID}`],
+  ['post', `/api/gallery/albums/${SOME_ID}/media`],
+  ['delete', `/api/gallery/albums/${SOME_ID}/media/${SOME_ID}`],
   ['get', '/api/documents'],
   ['post', '/api/documents'],
   ['post', '/api/documents/uploads'],
@@ -66,9 +77,16 @@ describe('routes every role may read by default', () => {
     '/api/members/tree',
     `/api/members/${SOME_ID}`,
     `/api/members/${SOME_ID}/photo`,
-  ])('%s needs a login and members.view', async (path) => {
+    '/api/gallery',
+    `/api/gallery/${SOME_ID}`,
+    `/api/gallery/${SOME_ID}/original`,
+    `/api/gallery/${SOME_ID}/preview`,
+    `/api/gallery/${SOME_ID}/thumbnail`,
+    '/api/gallery/albums',
+    `/api/gallery/albums/${SOME_ID}`,
+  ])('%s needs a login and the view permission', async (path) => {
     expect((await request(f.test.app).get(path)).status).toBe(401);
-    const child = await f.person('child', { deny: ['members.view'] });
+    const child = await f.person('child', { deny: ['members.view', 'gallery.view'] });
     expect((await child.as.get(path)).status).toBe(403);
   });
 });

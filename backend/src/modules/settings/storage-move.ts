@@ -38,6 +38,7 @@ const IGNORED = new Set(['lost+found']);
 const STORED_KEYS = `
   SELECT storage_key AS key FROM document_versions
   UNION ALL SELECT storage_key FROM uploads
+  UNION ALL SELECT unnest(ARRAY[storage_key, preview_key, thumbnail_key]) FROM media
   UNION ALL SELECT photo_key FROM family_members WHERE photo_key IS NOT NULL
   UNION ALL SELECT logo_key FROM system_settings WHERE logo_key IS NOT NULL`;
 
@@ -112,9 +113,9 @@ export class StorageMover {
         await copyVerified(this.storage.resolve(key), destination.resolve(key));
         this.state.copied++;
       }
-      const { rows } = await this.pool.query<{ key: string }>(STORED_KEYS);
+      const { rows } = await this.pool.query<{ key: string | null }>(STORED_KEYS);
       const copied = new Set(files.map(({ key }) => key));
-      const missing = rows.filter(({ key }) => !copied.has(key)).length;
+      const missing = rows.filter(({ key }) => key && !copied.has(key)).length;
       if (missing > 0) {
         throw new AppError(
           409,

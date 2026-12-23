@@ -4,6 +4,7 @@ import { getAuth, requireAuth } from '../../middleware/authentication.js';
 import { listAudit } from '../audit/audit.repository.js';
 import type { Permission } from '../users/permissions.js';
 import type { DocumentsService } from '../documents/documents.service.js';
+import type { GalleryService } from '../gallery/gallery.service.js';
 import type { SettingsService } from '../settings/settings.service.js';
 import { todayIn } from '../settings/settings.service.js';
 import * as repository from './dashboard.repository.js';
@@ -16,6 +17,7 @@ const ITEMS = 5;
 export function dashboardRoutes(
   pool: pg.Pool,
   documents: DocumentsService,
+  gallery: GalleryService,
   settings: SettingsService,
 ): Router {
   const router = Router();
@@ -27,7 +29,7 @@ export function dashboardRoutes(
     const today = todayIn(general.timezone);
     const soon = todayIn(general.timezone, EXPIRY_DAYS);
 
-    const [members, identifications, documentParts, activity] = await Promise.all([
+    const [members, identifications, documentParts, media, activity] = await Promise.all([
       may('members.view')
         ? repository.memberSummary(pool, familyId, today, BIRTHDAY_DAYS, ITEMS)
         : undefined,
@@ -35,9 +37,12 @@ export function dashboardRoutes(
         ? repository.expiringIdentifications(pool, familyId, soon, ITEMS)
         : undefined,
       may('documents.view') && modules.documents ? documents.summary(auth, soon, ITEMS) : undefined,
+      may('gallery.view') && modules.gallery ? gallery.summary(auth, 6) : undefined,
       may('audit.view') ? listAudit(pool, familyId, { limit: ITEMS }) : undefined,
     ]);
-    res.json({ data: { members, identifications, documents: documentParts, activity } });
+    res.json({
+      data: { members, identifications, documents: documentParts, gallery: media, activity },
+    });
   });
   return router;
 }

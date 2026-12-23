@@ -7,6 +7,13 @@
 - The Settings page shows the storage folder and database address, but never the password. The activity log does not contain folders.
 - Passwords can never be shorter than 12 characters, and activity logging cannot be turned off.
 
+## Photos and videos (Phase 07)
+
+- Private photos, videos and albums are visible only to the person who added them.
+- A private photo in a shared album stays hidden from others. Hidden items are never mentioned in counts, covers, tags or duplicates.
+- Photos are shown as redrawn copies without hidden data. The original keeps it, including the location, and anyone who can see the photo can download it.
+- Loading and adding pictures has its own limit of 3000 requests per minute per IP.
+
 ## Documents (Phase 06)
 
 - Private documents are visible only to the person who added them, not even to administrators in the app. Someone with access to the server can still read the files.

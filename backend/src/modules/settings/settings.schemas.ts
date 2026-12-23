@@ -6,6 +6,7 @@ import { PASSWORD_MIN } from '../auth/password.js';
 export const MODULES = {
   familyTree: 'Family tree',
   documents: 'Documents',
+  gallery: 'Photos and videos',
 } as const;
 export type ModuleName = keyof typeof MODULES;
 
@@ -30,9 +31,14 @@ export const settingsSchema = z.strictObject({
     currency: z.string().regex(/^[A-Z]{3}$/, 'Use a three-letter code, such as MYR.'),
     theme: z.enum(['system', 'light', 'dark']),
   }),
-  modules: z.strictObject({ familyTree: z.boolean(), documents: z.boolean() }),
+  modules: z.strictObject({
+    familyTree: z.boolean(),
+    documents: z.boolean(),
+    gallery: z.boolean(),
+  }),
   uploads: z.strictObject({
     maxFileSizeMb: whole(1, 2048),
+    maxVideoSizeMb: whole(1, 10_240),
     extensions: z
       .array(
         z.enum(Object.keys(FILE_TYPES) as [string, ...string[]], 'One of these is not supported.'),

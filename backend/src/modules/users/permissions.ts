@@ -16,6 +16,9 @@ export const PERMISSIONS = {
   'documents.sensitive': 'See shared identity, medical, financial and legal documents',
   'documents.manage': 'Add and change documents',
   'documents.delete': 'Delete shared documents in the trash for good',
+  'gallery.view': 'See shared photos and videos',
+  'gallery.manage': 'Add and change photos, videos and albums',
+  'gallery.delete': 'Delete shared photos and videos in the trash for good',
 } as const;
 export type Permission = keyof typeof PERMISSIONS;
 export const ALL_PERMISSIONS = Object.keys(PERMISSIONS) as [Permission, ...Permission[]];
@@ -31,9 +34,11 @@ const ROLE_DEFAULTS: Record<Role, readonly Permission[]> = {
     'documents.view',
     'documents.sensitive',
     'documents.manage',
+    'gallery.view',
+    'gallery.manage',
   ],
-  viewer: ['members.view', 'documents.view'],
-  child: ['members.view'],
+  viewer: ['members.view', 'documents.view', 'gallery.view'],
+  child: ['members.view', 'gallery.view'],
 };
 
 export type PermissionOverrides = Partial<Record<Permission, boolean>>;

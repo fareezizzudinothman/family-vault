@@ -13,7 +13,7 @@ async function add(person: Person, fullName: string, more: object = {}): Promise
 it('shows each person only what they may see', async () => {
   const admin = await f.person('super_admin');
   const viewer = await f.person('viewer');
-  const nobody = await f.person('child', { deny: ['members.view'] });
+  const nobody = await f.person('child', { deny: ['members.view', 'gallery.view'] });
   const stranger = await f.person('super_admin', { familyId: await f.createFamily() });
   const id = await add(admin, 'Aminah');
   const items = [{ type: 'passport', number: 'A12345678', expiresOn: '2020-01-01' }];
@@ -52,6 +52,7 @@ it('shows each person only what they may see', async () => {
   expect((limited.body as { data: object }).data).toEqual({
     members: { count: 1, birthdays: [] },
     documents: { count: 0, recent: [], expiring: [] },
+    gallery: { photos: 0, videos: 0, newest: [] },
   });
   expect((await nobody.as.get('/api/dashboard')).body).toEqual({ data: {} });
   expect((await stranger.as.get('/api/dashboard')).body).toMatchObject({

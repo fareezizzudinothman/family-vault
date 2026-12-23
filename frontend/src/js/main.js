@@ -6,6 +6,14 @@ import {
   renderDocumentPage,
   renderDocumentsPage,
 } from '../pages/documents.page.js';
+import {
+  renderAlbumEditPage,
+  renderAlbumsPage,
+  renderGalleryPage,
+  renderMediaAddPage,
+  renderMediaEditPage,
+  renderMediaPage,
+} from '../pages/gallery.page.js';
 import { renderInvitePage } from '../pages/invite.page.js';
 import { renderLoginPage } from '../pages/login.page.js';
 import { renderForgotPage, renderResetPage } from '../pages/password.page.js';
@@ -34,6 +42,7 @@ const NAV = [
   { path: '/members', label: 'Family', permission: 'members.view' },
   { path: '/tree', label: 'Family tree', permission: 'members.view', module: 'familyTree' },
   { path: '/documents', label: 'Documents', permission: 'documents.view', module: 'documents' },
+  { path: '/gallery', label: 'Photos', permission: 'gallery.view', module: 'gallery' },
   { path: '/people', label: 'Accounts', permission: 'users.view' },
   { path: '/activity', label: 'Activity', permission: 'audit.view' },
   { path: '/settings', label: 'Settings', permission: 'settings.manage' },
@@ -59,6 +68,26 @@ const PAGES = [
   ],
   [/^\/documents\/([\da-f-]{36})$/, (view, id) => renderDocumentPage(view, { user, id })],
   [/^\/documents\/([\da-f-]{36})\/edit$/, (view, id) => renderDocumentEditPage(view, { user, id })],
+  [/^\/gallery$/, (view) => renderGalleryPage(view, { user })],
+  [/^\/gallery\/trash$/, (view) => renderGalleryPage(view, { user, trashed: true })],
+  [/^\/gallery\/new$/, (view) => renderMediaAddPage(view, {})],
+  [
+    /^\/gallery\/member\/([\da-f-]{36})$/,
+    (view, member) => renderGalleryPage(view, { user, member }),
+  ],
+  [/^\/gallery\/albums$/, (view) => renderAlbumsPage(view, { user })],
+  [/^\/gallery\/albums\/new$/, (view) => renderAlbumEditPage(view, {})],
+  [
+    /^\/gallery\/albums\/([\da-f-]{36})$/,
+    (view, albumId) => renderGalleryPage(view, { user, albumId }),
+  ],
+  [
+    /^\/gallery\/albums\/([\da-f-]{36})\/add$/,
+    (view, albumId) => renderMediaAddPage(view, { albumId }),
+  ],
+  [/^\/gallery\/albums\/([\da-f-]{36})\/edit$/, (view, id) => renderAlbumEditPage(view, { id })],
+  [/^\/gallery\/([\da-f-]{36})$/, (view, id) => renderMediaPage(view, { user, id })],
+  [/^\/gallery\/([\da-f-]{36})\/edit$/, (view, id) => renderMediaEditPage(view, { user, id })],
   [/^\/people$/, (view) => renderPeoplePage(view, { user, onUserChange: updateUser })],
   [/^\/people\/([\da-f-]{36})$/, (view, id) => renderPersonPage(view, { user, id })],
   [/^\/activity$/, (view) => renderActivityPage(view)],

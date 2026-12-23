@@ -137,8 +137,16 @@ describe('changing settings', () => {
 describe('effects', () => {
   it('turns modules off for everyone, keeps their data, and back on', async () => {
     const id = await addDocument(admin, 'kept');
-    await change((s) => ({ ...s, modules: { familyTree: false, documents: false } }));
-    for (const url of ['/api/documents', `/api/documents/${id}/content`, '/api/members/tree']) {
+    await change((s) => ({
+      ...s,
+      modules: { familyTree: false, documents: false, gallery: false },
+    }));
+    for (const url of [
+      '/api/documents',
+      `/api/documents/${id}/content`,
+      '/api/members/tree',
+      '/api/gallery',
+    ]) {
       const response = await admin.as.get(url);
       expect(response.body).toMatchObject({ error: { code: 'MODULE_OFF' } });
     }
@@ -149,9 +157,15 @@ describe('effects', () => {
   });
 
   it('limits uploads by type and size', async () => {
-    await change((s) => ({ ...s, uploads: { maxFileSizeMb: 1, extensions: ['pdf'] } }));
+    await change((s) => ({
+      ...s,
+      uploads: { ...s.uploads, maxFileSizeMb: 1, extensions: ['pdf'] },
+    }));
     expect((await upload(admin)).status).toBe(415);
-    await change((s) => ({ ...s, uploads: { maxFileSizeMb: 2, extensions: ['txt'] } }));
+    await change((s) => ({
+      ...s,
+      uploads: { ...s.uploads, maxFileSizeMb: 2, extensions: ['txt'] },
+    }));
     expect((await upload(admin, 'a.txt', 'a'.repeat(1.5 * 1024 * 1024))).status).toBe(201);
   });
 

@@ -2,6 +2,7 @@ import { settings } from '../js/core/settings.js';
 import { getDashboard } from '../js/services/settings.service.js';
 import { el } from '../js/utils/dom.js';
 import { formatDate, formatDateTime, ID_TYPES, today } from '../js/utils/format.js';
+import { thumbnail } from './gallery.page.js';
 import { describeAction } from './activity.page.js';
 
 const card = (title, rows, empty, link) =>
@@ -24,15 +25,19 @@ const tile = (href, number, label) =>
 const expiry = (date) => `${date < today() ? 'Expired' : 'Expires'} ${formatDate(date)}`;
 
 export async function renderDashboardPage(container, { user }) {
-  const { members, identifications, documents, activity } = await getDashboard();
+  const { members, identifications, documents, gallery, activity } = await getDashboard();
   const can = (permission) => user.permissions.includes(permission);
 
   const tiles = [
     ...(members ? [tile('#/members', members.count, 'Family members')] : []),
     ...(documents ? [tile('#/documents', documents.count, 'Documents')] : []),
+    ...(gallery
+      ? [tile('#/gallery', gallery.photos, 'Photos'), tile('#/gallery', gallery.videos, 'Videos')]
+      : []),
   ];
   const actions = [
     [can('documents.manage') && documents, '#/documents/new', 'Add documents'],
+    [can('gallery.manage') && gallery, '#/gallery/new', 'Add photos'],
     [can('members.manage'), '#/members/new', 'Add a person'],
     [can('users.manage'), '#/people', 'Invite someone'],
   ].filter(([allowed]) => allowed);
@@ -59,6 +64,30 @@ export async function renderDashboardPage(container, { user }) {
             'p',
             { class: 'actions quick' },
             ...actions.map(([, href, label]) => el('a', { class: 'button-link', href }, label)),
+          ),
+        ]
+      : []),
+    ...(gallery?.newest.length
+      ? [
+          el(
+            'section',
+            { class: 'card' },
+            el('h2', {}, 'Newest photos and videos'),
+            el(
+              'div',
+              { class: 'photos' },
+              ...gallery.newest.map((item) =>
+                el(
+                  'a',
+                  {
+                    class: 'photo',
+                    href: `#/gallery/${item.id}`,
+                    'aria-label': item.caption ?? 'Without a caption',
+                  },
+                  thumbnail(item),
+                ),
+              ),
+            ),
           ),
         ]
       : []),

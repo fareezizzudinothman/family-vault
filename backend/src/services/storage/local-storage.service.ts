@@ -208,11 +208,18 @@ export class LocalStorageService {
     await rename(this.resolve(movedKey), this.resolve(originalKey));
   }
 
-  /** Opens a stored file. Rejects with ENOENT when it does not exist. */
-  async getFile(key: string): Promise<{ stream: ReadStream; size: number }> {
+  async sizeOf(key: string): Promise<number> {
+    return (await stat(this.resolve(key))).size;
+  }
+
+  /** Opens a stored file, or a part of it. Rejects with ENOENT when it does not exist. */
+  async getFile(
+    key: string,
+    range?: { start: number; end: number },
+  ): Promise<{ stream: ReadStream; size: number }> {
     const target = this.resolve(key);
     const { size } = await stat(target);
-    return { stream: createReadStream(target), size };
+    return { stream: createReadStream(target, range), size };
   }
 
   async deleteFile(key: string): Promise<void> {

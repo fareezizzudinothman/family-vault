@@ -28,9 +28,14 @@ The app refuses to start if the storage root overlaps the public `frontend/` fol
 - Versions are separate files. Trash is a mark in the database; files stay in place until someone deletes the document for good.
 - If the server stops in the moment between moving a file and saving its record, the file stays without a record. Nothing removes such files automatically.
 
+## Built in Phase 07
+
+- Photos: the unchanged original and a smaller WebP copy in `media/photos/`, a square thumbnail in `media/thumbnails/`.
+- Videos: the original in `media/videos/`. The browser draws the thumbnail, because the server cannot decode videos.
+- `getFile()` can read part of a file, which video players need.
+
 ## Not built yet
 
-- Thumbnails (Phase 07).
 - A check that compares files with their records (Phase 18).
 
 ## Moving the storage folder

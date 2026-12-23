@@ -166,12 +166,13 @@ export function defaultSettings(config: Pick<AppConfig, 'auth' | 'storage'>): Se
       currency: 'MYR',
       theme: 'system',
     },
-    modules: { familyTree: true, documents: true },
+    modules: { familyTree: true, documents: true, gallery: true },
     uploads: {
       maxFileSizeMb: Math.min(
         2048,
         Math.max(1, Math.floor(config.storage.maxFileSize / 1024 / 1024)),
       ),
+      maxVideoSizeMb: 1024,
       extensions: Object.keys(FILE_TYPES).sort(),
     },
     security: {

@@ -1,9 +1,8 @@
-import path from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { Router, type Request } from 'express';
 import { clientOf, getAuth, requirePermission } from '../../middleware/authentication.js';
 import { isInline } from '../../services/storage/file-type.js';
-import { AppError } from '../../utils/app-error.js';
+import { readUpload } from '../../utils/upload.js';
 import { idParam, validate } from '../../utils/validate.js';
 import * as schemas from './documents.schemas.js';
 import type { DocumentsService } from './documents.service.js';
@@ -20,15 +19,8 @@ export function documentsRoutes(documents: DocumentsService): Router {
 
   // The request body is the file itself. Its name is in a header, not in the address.
   router.post('/uploads', view, manage, async (req: Request, res) => {
-    if (!req.is('application/octet-stream')) {
-      throw new AppError(415, 'INVALID_REQUEST', 'Send the file as application/octet-stream.');
-    }
-    // Refusing by announced size gives a clear answer; stopping halfway breaks the connection.
-    const size = Number(req.get('Content-Length') ?? NaN);
-    if (!Number.isSafeInteger(size)) {
-      throw new AppError(411, 'LENGTH_REQUIRED', 'The size of the file is missing.');
-    }
-    const upload = await documents.receive(getAuth(req), req, fileName(req), size);
+    const { name, size } = readUpload(req);
+    const upload = await documents.receive(getAuth(req), req, name, size);
     res.status(201).json({ data: { upload } });
   });
 
@@ -84,20 +76,4 @@ export function documentsRoutes(documents: DocumentsService): Router {
   });
 
   return router;
-}
-
-/** The original name from the X-File-Name header, without folders or control characters. */
-function fileName(req: Request): string {
-  const invalid = new AppError(400, 'INVALID_NAME', 'The file name is missing or not valid.');
-  let name: string;
-  try {
-    name = decodeURIComponent(req.get('X-File-Name') ?? '');
-  } catch {
-    throw invalid;
-  }
-  // eslint-disable-next-line no-control-regex
-  name = path.posix.basename(name.replaceAll('\\', '/')).replace(/[\u0000-\u001f\u007f]/g, '');
-  name = name.normalize('NFC').trim();
-  if (!name || name.length > 255) throw invalid;
-  return name;
 }

@@ -1,5 +1,6 @@
 import { filePreview } from '../js/components/file-preview.js';
 import { form } from '../js/components/form.js';
+import { addPeopleChoice, splitTags } from '../js/components/people-choice.js';
 import * as api from '../js/services/documents.service.js';
 import { listMembers } from '../js/services/members.service.js';
 import { el } from '../js/utils/dom.js';
@@ -340,40 +341,6 @@ function detailFields(item) {
   ];
 }
 
-/** Adds check boxes for people to a form and returns a function that reads them. */
-function addPeopleChoice(editor, members, chosen = []) {
-  // People archived since then stay linked, although the list no longer offers them.
-  const listed = new Set(members.map(({ id }) => id));
-  const people = [
-    ...members.map(({ id, fullName }) => ({ id, name: fullName })),
-    ...chosen.filter(({ id }) => !listed.has(id)),
-  ];
-  const selected = new Set(chosen.map(({ id }) => id));
-  const boxes = people.map(({ id, name }) => {
-    const box = el('input', { type: 'checkbox', value: id });
-    box.checked = selected.has(id);
-    return { box, row: el('label', {}, box, name) };
-  });
-  if (boxes.length) {
-    editor
-      .querySelector('.form-error')
-      .before(
-        el(
-          'fieldset',
-          { class: 'choices' },
-          el('legend', {}, 'Who it is about'),
-          ...boxes.map(({ row }) => row),
-        ),
-      );
-  }
-  return () => boxes.filter(({ box }) => box.checked).map(({ box }) => box.value);
-}
-
-const splitTags = (text) =>
-  text
-    .split(',')
-    .map((tag) => tag.trim())
-    .filter(Boolean);
 const withoutExtension = (name) => name.replace(/\.[^.]+$/, '').slice(0, 200) || name;
 
 export async function renderDocumentAddPage(container, { user }) {

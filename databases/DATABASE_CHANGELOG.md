@@ -1,10 +1,18 @@
 # Database Changelog
 
-Newest first. "Applied" refers to the owner's development database.
+Newest first. Production is patched separately and by hand.
+
+## 0007_gallery (Phase 07)
+
+- Status: applied to the local database on 2026-12-23. **Pending** for production.
+- Creates `media`, `albums`, `album_media`, `media_tags`, `media_members` and `media_favourites`.
+- Depends on: `0004_family_members`.
+- Rollback: **deletes every photo, video and album record**. The files stay on disk, but without names, dates or owners.
+- Tested: applied, used and rolled back in temporary databases.
 
 ## 0006_system_settings (System Settings)
 
-- Status: **pending**, not yet applied by the owner.
+- Status: applied to the local database on 2026-12-23. **Pending** for production.
 - Creates `system_settings` with its only row. The app can change the row, but not add or delete rows.
 - Depends on: `0001_core_foundation`.
 - Rollback: deletes all settings. If files were moved in the app, read the note in the rollback file first.
@@ -12,7 +20,7 @@ Newest first. "Applied" refers to the owner's development database.
 
 ## 0005_documents (Phase 06)
 
-- Status: **pending**, not yet applied by the owner.
+- Status: applied to the local database on 2026-12-23. **Pending** for production.
 - Creates `documents`, `document_versions`, `document_tags`, `document_members` and `uploads`.
 - Depends on: `0004_family_members`.
 - Rollback: **deletes every document record**. The files stay on disk, but without names or owners.
@@ -20,7 +28,7 @@ Newest first. "Applied" refers to the owner's development database.
 
 ## 0004_family_members (Phase 04)
 
-- Status: **pending**, not yet applied by the owner.
+- Status: applied to the local database on 2026-12-23. **Pending** for production.
 - Creates `family_members`, `member_phones`, `member_addresses`, `member_emergency_contacts`, `member_identifications`, `member_relationships` and `member_events`.
 - The app cannot delete rows from `family_members`; people are archived.
 - Links between tables include the family, so records of two families can never be connected.
@@ -30,7 +38,7 @@ Newest first. "Applied" refers to the owner's development database.
 
 ## 0003_user_management (Phase 03)
 
-- Status: **pending**, not yet applied by the owner.
+- Status: applied to the local database on 2026-12-23. **Pending** for production.
 - Creates `families`, `user_permissions`, `invitations` and `audit_log`.
 - Adds `family_id` and `role` to `users`. Accounts that already exist join one family, "My Family"; the oldest active one becomes Super Admin.
 - The app can add and read `audit_log` rows, but not change or delete them.
@@ -40,7 +48,7 @@ Newest first. "Applied" refers to the owner's development database.
 
 ## 0002_authentication (Phase 02)
 
-- Status: **pending**, not yet applied by the owner.
+- Status: applied to the local database on 2026-12-23. **Pending** for production.
 - Creates `users`, `sessions`, `password_reset_tokens`, `login_attempts`, `user_totp` and `user_recovery_codes`.
 - The app can read and write rows, but cannot delete rows from `users`.
 - Depends on: `0001_core_foundation`.
@@ -50,7 +58,7 @@ Newest first. "Applied" refers to the owner's development database.
 
 ## 0001_core_foundation (Phase 01)
 
-- Status: **pending**, not yet applied by the owner.
+- Status: applied to the local database on 2026-12-23. **Pending** for production.
 - Creates the schema `family_vault`, which holds everything.
 - Creates `schema_patches`, a record of applied patches. The app can read it but not change it.
 - Creates `set_updated_at()`, a trigger function later tables will use.

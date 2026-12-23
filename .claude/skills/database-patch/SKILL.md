@@ -5,7 +5,7 @@ description: Create, test, or explain a Family Vault SQL patch and its rollback.
 
 # Database patch
 
-**Never apply a patch to the development database. The owner does that.**
+Claude Code may apply patches to the local development database (owner decision, 2026-12-23). Never touch production: the owner patches it separately. The app itself never runs patches.
 
 ## Create
 
@@ -21,8 +21,8 @@ description: Create, test, or explain a Family Vault SQL patch and its rollback.
 
 `npm run test:db`, then `npx vitest run tests/integration/database.test.ts`. It applies and rolls back all patches in a temporary database.
 
-## What the owner runs
+## Apply to the local database
 
-`npm run db:backup`, then `npm run db:apply -- NNNN_short_name`. To undo: add `--rollback`.
+Once the tests pass: `npm run db:backup`, then `echo NNNN_short_name | npm run -s db:apply -- NNNN_short_name`. To undo, add `--rollback`; a rollback can delete data, so ask the owner first.
 
-Move a file to `patches/applied/` only after the owner confirms it is applied.
+Files stay in `patches/pending/` until the owner confirms they are applied to production.

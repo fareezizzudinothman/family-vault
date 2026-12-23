@@ -1674,10 +1674,10 @@ Last updated: 2026-12-23
 
 ## Current State
 
-- Current phase: System Settings and Dashboard (built and tested). Next: PHASE 07.
+- Current phase: PHASE 07 (built and tested). Next: PHASE 08.
 - User verified phases: 01, 02, 03, 04, 05.
-- Built and tested, awaiting verification: 06, System Settings and Dashboard.
-- Owner to do: apply the patches in `databases/patches/pending/` in order, then try the app.
+- Built and tested, awaiting verification: 06, System Settings and Dashboard, 07.
+- Owner to do: create the first account with `npm run user:create`, then try the app at http://localhost:3100.
 - Outstanding issues: none (limitations are in docs/PROJECT_STATUS.md).
 
 ## Owner Decisions
@@ -1688,7 +1688,8 @@ These came after the master information and take priority over it where they dif
 - 2026-12-23: For every function built, add a skill named after it in `.claude/skills/<name>/SKILL.md`. Update the skill when the function changes.
 - 2026-12-23: Database `pdb`, schema `family_vault`, application user `iprfamily_vault`. The password is temporary and only in `.env`.
 - 2026-12-23: Build System Settings and the Dashboard between Phase 06 and 07. Leave the app container running after development, so the owner can see it.
-- Unchanged: SQL patches are applied to the development database only by the owner. No pushing or deploying.
+- 2026-12-23: Claude Code may apply SQL patches to the local development database itself. Production is patched separately and manually during migration, so patches stay in `pending/` until then. The app itself still never runs patches.
+- Unchanged: no pushing or deploying.
 
 ## Phase Status
 
@@ -1701,7 +1702,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 - [V] PHASE 05 - Family Tree
 - [x] PHASE 06 - Document Vault
 - [x] System Settings and Dashboard (added by the owner)
-- [ ] PHASE 07 - Photo and Video Gallery
+- [x] PHASE 07 - Photo and Video Gallery
 - [ ] PHASE 08 - Children Management
 - [ ] PHASE 09 - Insurance Management
 - [ ] PHASE 10 - Vehicle Management
@@ -1718,6 +1719,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-23: Phase 07 built and tested on branch `feature/phase-07-gallery`. New patch: `0007_gallery`, applied to the local database.
 - 2026-12-23: System Settings and Dashboard built and tested on branch `feature/system-settings-dashboard`. New patch: `0006_system_settings`.
 - 2026-12-23: Phase 06 built and tested on branch `feature/phase-06-document-vault`. New patch: `0005_documents`.
 - 2026-12-23: Phases 03, 04 and 05 USER VERIFIED by the owner. Switched to database `pdb`. Phase 06 started.

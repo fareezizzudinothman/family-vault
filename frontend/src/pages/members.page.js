@@ -148,6 +148,9 @@ export async function renderMemberPage(container, { user, id }) {
       ...(can(user, 'documents.view') && settings.modules.documents
         ? [el('a', { class: 'button-link', href: `#/documents/member/${id}` }, 'Documents')]
         : []),
+      ...(can(user, 'gallery.view') && settings.modules.gallery
+        ? [el('a', { class: 'button-link', href: `#/gallery/member/${id}` }, 'Photos')]
+        : []),
       ...(manage ? [archiveButton(member, reload)] : []),
     ),
     section('About', factList(facts)),

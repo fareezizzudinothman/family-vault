@@ -4,7 +4,11 @@ import * as api from '../js/services/settings.service.js';
 import { el } from '../js/utils/dom.js';
 import { formatSize } from '../js/utils/format.js';
 
-const MODULE_NAMES = { familyTree: 'Family tree', documents: 'Documents' };
+const MODULE_NAMES = {
+  familyTree: 'Family tree',
+  documents: 'Documents',
+  gallery: 'Photos and videos',
+};
 const ON_OFF = [
   ['on', 'On'],
   ['off', 'Off'],
@@ -119,14 +123,21 @@ export async function renderSettingsPage(container, { onChange }) {
       [
         { name: 'maxFileSizeMb', label: 'Largest file, in MB', type: 'number', min: 1, max: 2048 },
         {
+          name: 'maxVideoSizeMb',
+          label: 'Largest video, in MB',
+          type: 'number',
+          min: 1,
+          max: 10240,
+        },
+        {
           name: 'extensions',
-          label: 'Allowed file types',
+          label: 'Allowed document types',
           value: settings.uploads.extensions.join(', '),
           hint: `Possible: ${loaded.supportedExtensions.join(', ')}`,
         },
       ],
-      ({ maxFileSizeMb, extensions }) => ({
-        maxFileSizeMb,
+      ({ extensions, ...sizes }) => ({
+        ...sizes,
         extensions: extensions
           .toLowerCase()
           .split(/[\s,.]+/)

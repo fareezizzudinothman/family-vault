@@ -15,6 +15,7 @@ const SCENARIOS = [
   'tree',
   'documents',
   'settings',
+  'gallery',
 ] as const;
 /** Each test has its own account, so tests can run at the same time. */
 export const accountFor = (scenario: (typeof SCENARIOS)[number], project: string) =>
