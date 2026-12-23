@@ -1674,9 +1674,9 @@ Last updated: 2026-12-23
 
 ## Current State
 
-- Current phase: PHASE 07 (built and tested). Next: PHASE 08.
+- Current phase: PHASE 08 (built and tested). Next: PHASE 09.
 - User verified phases: 01, 02, 03, 04, 05.
-- Built and tested, awaiting verification: 06, System Settings and Dashboard, 07.
+- Built and tested, awaiting verification: 06, System Settings and Dashboard, 07, 08.
 - Owner to do: create the first account with `npm run user:create`, then try the app at http://localhost:3100.
 - Outstanding issues: none (limitations are in docs/PROJECT_STATUS.md).
 
@@ -1703,7 +1703,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 - [x] PHASE 06 - Document Vault
 - [x] System Settings and Dashboard (added by the owner)
 - [x] PHASE 07 - Photo and Video Gallery
-- [ ] PHASE 08 - Children Management
+- [x] PHASE 08 - Children Management
 - [ ] PHASE 09 - Insurance Management
 - [ ] PHASE 10 - Vehicle Management
 - [ ] PHASE 11 - Property and Assets
@@ -1719,6 +1719,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-23: Phase 08 built and tested on branch `feature/phase-08-children`. New patch: `0008_children`, applied to the local database.
 - 2026-12-23: Phase 07 built and tested on branch `feature/phase-07-gallery`. New patch: `0007_gallery`, applied to the local database.
 - 2026-12-23: System Settings and Dashboard built and tested on branch `feature/system-settings-dashboard`. New patch: `0006_system_settings`.
 - 2026-12-23: Phase 06 built and tested on branch `feature/phase-06-document-vault`. New patch: `0005_documents`.

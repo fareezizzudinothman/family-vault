@@ -14,6 +14,11 @@ import {
   renderMediaEditPage,
   renderMediaPage,
 } from '../pages/gallery.page.js';
+import {
+  renderChildEditPage,
+  renderChildPage,
+  renderChildrenPage,
+} from '../pages/children.page.js';
 import { renderInvitePage } from '../pages/invite.page.js';
 import { renderLoginPage } from '../pages/login.page.js';
 import { renderForgotPage, renderResetPage } from '../pages/password.page.js';
@@ -43,6 +48,7 @@ const NAV = [
   { path: '/tree', label: 'Family tree', permission: 'members.view', module: 'familyTree' },
   { path: '/documents', label: 'Documents', permission: 'documents.view', module: 'documents' },
   { path: '/gallery', label: 'Photos', permission: 'gallery.view', module: 'gallery' },
+  { path: '/children', label: 'Children', permission: 'children.view', module: 'children' },
   { path: '/people', label: 'Accounts', permission: 'users.view' },
   { path: '/activity', label: 'Activity', permission: 'audit.view' },
   { path: '/settings', label: 'Settings', permission: 'settings.manage' },
@@ -88,6 +94,13 @@ const PAGES = [
   [/^\/gallery\/albums\/([\da-f-]{36})\/edit$/, (view, id) => renderAlbumEditPage(view, { id })],
   [/^\/gallery\/([\da-f-]{36})$/, (view, id) => renderMediaPage(view, { user, id })],
   [/^\/gallery\/([\da-f-]{36})\/edit$/, (view, id) => renderMediaEditPage(view, { user, id })],
+  [/^\/children$/, (view) => renderChildrenPage(view, { user })],
+  [/^\/children\/archived$/, (view) => renderChildrenPage(view, { user, archived: true })],
+  [/^\/children\/([\da-f-]{36})\/edit$/, (view, id) => renderChildEditPage(view, { id })],
+  [
+    /^\/children\/([\da-f-]{36})(?:\/(growth|health|school))?$/,
+    (view, id, tab) => renderChildPage(view, { user, id, tab }),
+  ],
   [/^\/people$/, (view) => renderPeoplePage(view, { user, onUserChange: updateUser })],
   [/^\/people\/([\da-f-]{36})$/, (view, id) => renderPersonPage(view, { user, id })],
   [/^\/activity$/, (view) => renderActivityPage(view)],

@@ -7,7 +7,7 @@ export const settings = {
   dateFormat: 'auto',
   currency: 'MYR',
   theme: 'system',
-  modules: { familyTree: true, documents: true, gallery: true },
+  modules: { familyTree: true, documents: true, gallery: true, children: true },
   passwordMin: 12,
   logo: null,
 };

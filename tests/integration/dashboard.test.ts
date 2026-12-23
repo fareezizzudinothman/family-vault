@@ -53,6 +53,7 @@ it('shows each person only what they may see', async () => {
     members: { count: 1, birthdays: [] },
     documents: { count: 0, recent: [], expiring: [] },
     gallery: { photos: 0, videos: 0, newest: [] },
+    children: {},
   });
   expect((await nobody.as.get('/api/dashboard')).body).toEqual({ data: {} });
   expect((await stranger.as.get('/api/dashboard')).body).toMatchObject({

@@ -55,7 +55,7 @@ export async function listAudit(
        FROM audit_log a
        LEFT JOIN users actor ON actor.id = a.actor_id
        LEFT JOIN users target ON a.target_type = 'user' AND target.id = a.target_id
-       LEFT JOIN family_members member ON a.target_type = 'member' AND member.id = a.target_id
+       LEFT JOIN family_members member ON a.target_type IN ('member', 'child') AND member.id = a.target_id
       WHERE a.family_id = $1
         AND ($2::bigint IS NULL OR a.id < $2)
         AND ($3::text IS NULL OR split_part(a.action, '.', 1) = $3)

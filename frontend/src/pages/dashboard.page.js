@@ -25,7 +25,7 @@ const tile = (href, number, label) =>
 const expiry = (date) => `${date < today() ? 'Expired' : 'Expires'} ${formatDate(date)}`;
 
 export async function renderDashboardPage(container, { user }) {
-  const { members, identifications, documents, gallery, activity } = await getDashboard();
+  const { members, identifications, documents, gallery, children, activity } = await getDashboard();
   const can = (permission) => user.permissions.includes(permission);
 
   const tiles = [
@@ -53,6 +53,11 @@ export async function renderDashboardPage(container, { user }) {
       expiresOn,
     })),
   ].sort((a, b) => a.expiresOn.localeCompare(b.expiresOn));
+
+  const due = [
+    ...(children?.vaccinations ?? []).map((item) => ({ ...item, tab: 'health' })),
+    ...(children?.fees ?? []).map((item) => ({ ...item, tab: 'school' })),
+  ].sort((a, b) => a.dueOn.localeCompare(b.dueOn));
 
   container.replaceChildren(
     el('h1', {}, `Hello, ${user.displayName}`),
@@ -97,6 +102,21 @@ export async function renderDashboardPage(container, { user }) {
             'Expired or expiring soon',
             expiring.map((item) => row(item.href, item.title, expiry(item.expiresOn), true)),
             'Nothing expires in the next 90 days.',
+          ),
+        ]
+      : []),
+    ...(due.length
+      ? [
+          card(
+            "Children's vaccinations and school fees",
+            due.map(({ childId, childName, title, dueOn, tab }) =>
+              row(
+                `#/children/${childId}/${tab}`,
+                `${childName}: ${title}`,
+                `${dueOn < today() ? 'Overdue since' : 'Due'} ${formatDate(dueOn)}`,
+                dueOn < today(),
+              ),
+            ),
           ),
         ]
       : []),

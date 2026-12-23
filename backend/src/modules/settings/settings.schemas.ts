@@ -7,6 +7,7 @@ export const MODULES = {
   familyTree: 'Family tree',
   documents: 'Documents',
   gallery: 'Photos and videos',
+  children: 'Children',
 } as const;
 export type ModuleName = keyof typeof MODULES;
 
@@ -35,6 +36,7 @@ export const settingsSchema = z.strictObject({
     familyTree: z.boolean(),
     documents: z.boolean(),
     gallery: z.boolean(),
+    children: z.boolean(),
   }),
   uploads: z.strictObject({
     maxFileSizeMb: whole(1, 2048),

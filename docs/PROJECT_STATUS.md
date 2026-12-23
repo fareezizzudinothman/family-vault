@@ -3,9 +3,9 @@
 Last updated: 2026-12-23
 
 - User verified phases: 01, 02, 03, 04, 05.
-- Built and tested, awaiting verification: **06, Document Vault**, **System Settings and Dashboard**, and **07, Photo and Video Gallery**.
+- Built and tested, awaiting verification: **06, Document Vault**, **System Settings and Dashboard**, **07, Photo and Video Gallery**, and **08, Children Management**.
 - Phases advance automatically while all tests pass (owner decision, 2026-12-23).
-- Test results: 336 unit, integration and security tests and 26 browser tests pass.
+- Test results: 406 unit, integration and security tests and 28 browser tests pass.
 - Branches are local only.
 
 ## Waiting on the owner
@@ -23,6 +23,9 @@ Last updated: 2026-12-23
 - The family tree does not tell half, step or adopted relatives apart.
 - Text inside documents is not searched until OCR in Phase 16. HEIC photos can be stored but not previewed.
 - Expiring documents are shown in the list; notifications come in Phase 14.
+- Growth charts show the child's own measurements, without comparison curves for other children.
+- Records about children are deleted at once, without a trash. The app asks first.
+- Children's records have no file attachments. Store letters and results under Documents and choose the child there.
 - Insurance does not appear on profiles until its phase is built.
 - HEIC photos cannot be used as a profile photo or in the gallery. iPhones normally convert them to JPEG when uploading from Safari.
 - Videos are not converted. Some, such as HEVC from iPhones, do not play in every browser and then also have no thumbnail. They can be downloaded.

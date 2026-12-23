@@ -2,6 +2,14 @@
 
 Newest first. Production is patched separately and by hand.
 
+## 0008_children (Phase 08)
+
+- Status: applied to the local database on 2026-12-23. **Pending** for production.
+- Creates `children` and nine tables for its records: `child_growth`, `child_vaccinations`, `child_allergies`, `child_medications`, `child_medical_records`, `child_doctors`, `child_schools`, `child_school_fees` and `child_milestones`.
+- Depends on: `0004_family_members`, `0007_gallery`.
+- Rollback: **deletes every record about children**. Family profiles and photos stay.
+- Tested: applied, used and rolled back in temporary databases.
+
 ## 0007_gallery (Phase 07)
 
 - Status: applied to the local database on 2026-12-23. **Pending** for production.

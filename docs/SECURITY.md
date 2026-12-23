@@ -7,6 +7,14 @@
 - The Settings page shows the storage folder and database address, but never the password. The activity log does not contain folders.
 - Passwords can never be shorter than 12 characters, and activity logging cannot be turned off.
 
+## Children (Phase 08)
+
+- Health records need the permission `children.medical`. Without it the answer leaves them out completely. School fees need `children.manage`.
+- By default, viewers see growth, schools and milestones, and people with the role Child see nothing here.
+- Health records are stored as plain text in the database, so protect the server disk and backups.
+- The activity log says that a child's records changed, but not which kind or what they contain.
+- A private photo on a milestone stays invisible to others.
+
 ## Photos and videos (Phase 07)
 
 - Private photos, videos and albums are visible only to the person who added them.

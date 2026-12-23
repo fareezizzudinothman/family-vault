@@ -86,3 +86,9 @@ export function describeDevice(userAgent) {
   if (!browser && !system) return 'Unknown device';
   return [browser ?? 'Browser', system && `on ${system}`].filter(Boolean).join(' ');
 }
+
+/** An amount in the family's currency. */
+export const formatMoney = (amount) =>
+  new Intl.NumberFormat(undefined, { style: 'currency', currency: settings.currency }).format(
+    amount,
+  );

@@ -8,6 +8,7 @@ const MODULE_NAMES = {
   familyTree: 'Family tree',
   documents: 'Documents',
   gallery: 'Photos and videos',
+  children: 'Children',
 };
 const ON_OFF = [
   ['on', 'On'],

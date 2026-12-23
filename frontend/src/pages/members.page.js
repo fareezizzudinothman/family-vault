@@ -1,5 +1,6 @@
 import { form, listEditor } from '../js/components/form.js';
 import * as api from '../js/services/members.service.js';
+import { listChildren } from '../js/services/children.service.js';
 import { listPeople } from '../js/services/people.service.js';
 import { el } from '../js/utils/dom.js';
 import { settings } from '../js/core/settings.js';
@@ -21,7 +22,7 @@ const can = (user, permission) => user.permissions.includes(permission);
 const section = (title, ...content) =>
   el('section', { class: 'card' }, el('h2', {}, title), ...content);
 
-function avatar(member, large = false) {
+export function avatar(member, large = false) {
   const className = large ? 'avatar large' : 'avatar';
   if (member.hasPhoto) {
     // The version makes the browser fetch a new photo after it was replaced.
@@ -104,6 +105,10 @@ export async function renderMembersPage(container, { user, archived = false }) {
 export async function renderMemberPage(container, { user, id }) {
   const member = await api.getMember(id);
   const manage = can(user, 'members.manage');
+  const isChild =
+    can(user, 'children.view') &&
+    settings.modules.children &&
+    (await listChildren()).some((child) => child.id === id);
   const editable = manage || can(user, 'members.identity');
   const reload = () => renderMemberPage(container, { user, id });
 
@@ -150,6 +155,9 @@ export async function renderMemberPage(container, { user, id }) {
         : []),
       ...(can(user, 'gallery.view') && settings.modules.gallery
         ? [el('a', { class: 'button-link', href: `#/gallery/member/${id}` }, 'Photos')]
+        : []),
+      ...(isChild
+        ? [el('a', { class: 'button-link', href: `#/children/${id}` }, 'Growing up')]
         : []),
       ...(manage ? [archiveButton(member, reload)] : []),
     ),

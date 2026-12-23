@@ -3,6 +3,7 @@ import type pg from 'pg';
 import { getAuth, requireAuth } from '../../middleware/authentication.js';
 import { listAudit } from '../audit/audit.repository.js';
 import type { Permission } from '../users/permissions.js';
+import type { ChildrenService } from '../children/children.service.js';
 import type { DocumentsService } from '../documents/documents.service.js';
 import type { GalleryService } from '../gallery/gallery.service.js';
 import type { SettingsService } from '../settings/settings.service.js';
@@ -18,6 +19,7 @@ export function dashboardRoutes(
   pool: pg.Pool,
   documents: DocumentsService,
   gallery: GalleryService,
+  children: ChildrenService,
   settings: SettingsService,
 ): Router {
   const router = Router();
@@ -29,19 +31,30 @@ export function dashboardRoutes(
     const today = todayIn(general.timezone);
     const soon = todayIn(general.timezone, EXPIRY_DAYS);
 
-    const [members, identifications, documentParts, media, activity] = await Promise.all([
-      may('members.view')
-        ? repository.memberSummary(pool, familyId, today, BIRTHDAY_DAYS, ITEMS)
-        : undefined,
-      may('members.view') && may('members.identity')
-        ? repository.expiringIdentifications(pool, familyId, soon, ITEMS)
-        : undefined,
-      may('documents.view') && modules.documents ? documents.summary(auth, soon, ITEMS) : undefined,
-      may('gallery.view') && modules.gallery ? gallery.summary(auth, 6) : undefined,
-      may('audit.view') ? listAudit(pool, familyId, { limit: ITEMS }) : undefined,
-    ]);
+    const [members, identifications, documentParts, media, childParts, activity] =
+      await Promise.all([
+        may('members.view')
+          ? repository.memberSummary(pool, familyId, today, BIRTHDAY_DAYS, ITEMS)
+          : undefined,
+        may('members.view') && may('members.identity')
+          ? repository.expiringIdentifications(pool, familyId, soon, ITEMS)
+          : undefined,
+        may('documents.view') && modules.documents
+          ? documents.summary(auth, soon, ITEMS)
+          : undefined,
+        may('gallery.view') && modules.gallery ? gallery.summary(auth, 6) : undefined,
+        may('children.view') && modules.children ? children.summary(auth, soon, ITEMS) : undefined,
+        may('audit.view') ? listAudit(pool, familyId, { limit: ITEMS }) : undefined,
+      ]);
     res.json({
-      data: { members, identifications, documents: documentParts, gallery: media, activity },
+      data: {
+        members,
+        identifications,
+        documents: documentParts,
+        gallery: media,
+        children: childParts,
+        activity,
+      },
     });
   });
   return router;

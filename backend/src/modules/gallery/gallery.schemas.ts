@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { text } from '../../utils/fields.js';
 
 export const CATEGORIES = [
   'everyday',
@@ -15,14 +16,6 @@ const tag = z
   .toLowerCase()
   .min(1, 'A tag cannot be empty.')
   .max(40, 'Use at most 40 characters per tag.');
-const text = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max, `Use at most ${max} characters.`)
-    .transform((value) => value || null)
-    .nullable()
-    .default(null);
 const ids = (max: number) =>
   z
     .array(z.uuid())
