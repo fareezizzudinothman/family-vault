@@ -1,4 +1,5 @@
 import { form } from '../js/components/form.js';
+import { recordSection } from '../js/components/record-list.js';
 import { lineChart } from '../js/components/line-chart.js';
 import { settings } from '../js/core/settings.js';
 import * as api from '../js/services/children.service.js';
@@ -364,7 +365,7 @@ export async function renderChildPage(container, { user, id, tab = '' }) {
       : []),
     ...kinds
       .filter((kind) => child.records[kind])
-      .map((kind) => recordSection(kind, child, { user, manage, reload })),
+      .map((kind) => childRecords(kind, child, { user, manage, reload })),
     ...(tab === ''
       ? [
           el(
@@ -463,109 +464,19 @@ function growthCharts(child) {
   );
 }
 
-function recordSection(kind, child, { user, manage, reload }) {
-  const { title, item, lines, warn } = KINDS[kind];
-  const records = child.records[kind];
-  const adding = el('div');
-  const add = secondary(`Add ${item}`, async () => {
-    add.hidden = true;
-    const close = () => {
-      adding.replaceChildren();
-      add.hidden = false;
-    };
-    adding.replaceChildren(await recordForm(kind, child, null, { user, reload, close }));
-    adding.querySelector('input, select').focus();
+function childRecords(kind, child, { user, manage, reload }) {
+  const choosesPhoto = KINDS[kind].photo && settings.modules.gallery && can(user, 'gallery.view');
+  return recordSection({
+    kind: KINDS[kind],
+    records: child.records[kind],
+    context: child,
+    manage,
+    reload,
+    extra: choosesPhoto ? (record) => photoChoice(child, record?.mediaId) : null,
+    onAdd: (values) => api.addRecord(child.id, kind, values),
+    onSave: (record, values) => api.updateRecord(child.id, kind, record.id, values),
+    onDelete: (record) => api.deleteRecord(child.id, kind, record.id),
   });
-
-  const row = (record) => {
-    const [heading, ...details] = lines(record, child);
-    const warning = warn?.(record);
-    const view = el('li', { class: 'row' });
-    const edit = async () => {
-      const close = () => view.replaceChildren(...content);
-      view.replaceChildren(await recordForm(kind, child, record, { user, reload, close }));
-    };
-    const remove = async () => {
-      if (!window.confirm(`Delete "${heading}"? This cannot be undone.`)) return;
-      try {
-        await api.deleteRecord(child.id, kind, record.id);
-      } catch (error) {
-        window.alert(error.message);
-      }
-      await reload();
-    };
-    const content = [
-      el(
-        'div',
-        { class: 'record' },
-        ...(record.mediaId
-          ? [
-              el(
-                'a',
-                { href: `#/gallery/${record.mediaId}`, 'aria-label': `Photo: ${heading}` },
-                el('img', {
-                  class: 'record-photo',
-                  src: mediaUrl(record.mediaId, 'thumbnail'),
-                  alt: '',
-                  loading: 'lazy',
-                }),
-              ),
-            ]
-          : []),
-        el(
-          'div',
-          {},
-          el('strong', {}, heading),
-          ...(warning ? [' ', el('span', { class: 'warn' }, warning)] : []),
-          ...details.filter(Boolean).map((detail) => el('div', { class: 'muted' }, detail)),
-          ...(record.note ? [el('div', { class: 'record-note' }, record.note)] : []),
-        ),
-      ),
-      ...(manage
-        ? [
-            el(
-              'div',
-              { class: 'actions' },
-              secondary('Edit', edit, `Edit ${heading}`),
-              secondary('Delete', remove, `Delete ${heading}`),
-            ),
-          ]
-        : []),
-    ];
-    view.append(...content);
-    return view;
-  };
-
-  return section(
-    title,
-    records.length
-      ? el('ul', { class: 'list' }, ...records.map(row))
-      : el('p', { class: 'muted' }, 'Nothing added yet.'),
-    ...(manage ? [adding, add] : []),
-  );
-}
-
-async function recordForm(kind, child, record, { user, reload, close }) {
-  const { fields, item, photo } = KINDS[kind];
-  const choosePhoto =
-    photo && settings.modules.gallery && can(user, 'gallery.view')
-      ? await photoChoice(child, record?.mediaId)
-      : null;
-  const editor = form({
-    submitLabel: record ? 'Save' : `Save ${item}`,
-    fields: fields.map((field) => ({ ...field, value: record?.[field.name] })),
-    onSubmit: async (values) => {
-      const input = choosePhoto ? { ...values, mediaId: choosePhoto.read() } : values;
-      if (record) {
-        await api.updateRecord(child.id, kind, record.id, { ...input, version: record.version });
-      } else {
-        await api.addRecord(child.id, kind, input);
-      }
-      await reload();
-    },
-  });
-  if (choosePhoto) editor.querySelector('.form-error').before(choosePhoto.element);
-  return el('div', { class: 'record-form' }, editor, secondary('Cancel', close));
 }
 
 /** Offers photos in which this child is marked. */
@@ -604,7 +515,10 @@ async function photoChoice(child, current) {
           ),
         ]),
   );
-  return { element, read: () => element.querySelector('input:checked')?.value ?? '' };
+  return {
+    element,
+    read: () => ({ mediaId: element.querySelector('input:checked')?.value ?? '' }),
+  };
 }
 
 export async function renderChildEditPage(container, { id }) {

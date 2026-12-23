@@ -1674,10 +1674,10 @@ Last updated: 2026-12-23
 
 ## Current State
 
-- Current phase: PHASE 08 (built and tested). Next: PHASE 09.
+- Current phase: PHASE 09 (built and tested). Next: PHASE 10.
 - User verified phases: 01, 02, 03, 04, 05.
-- Built and tested, awaiting verification: 06, System Settings and Dashboard, 07, 08.
-- Owner to do: create the first account with `npm run user:create`, then try the app at http://localhost:3100.
+- Built and tested, awaiting verification: 06, System Settings and Dashboard, 07, 08, 09.
+- Owner to do: try the app at http://localhost:3100. The demo login comes from `npm run demo:add`.
 - Outstanding issues: none (limitations are in docs/PROJECT_STATUS.md).
 
 ## Owner Decisions
@@ -1688,6 +1688,7 @@ These came after the master information and take priority over it where they dif
 - 2026-12-23: For every function built, add a skill named after it in `.claude/skills/<name>/SKILL.md`. Update the skill when the function changes.
 - 2026-12-23: Database `pdb`, schema `family_vault`, application user `iprfamily_vault`. The password is temporary and only in `.env`.
 - 2026-12-23: Build System Settings and the Dashboard between Phase 06 and 07. Leave the app container running after development, so the owner can see it.
+- 2026-12-23: Keep made-up demo data for trying the app (`npm run demo:add`), and add samples for each new module. The interface should be lively and animated.
 - 2026-12-23: Claude Code may apply SQL patches to the local development database itself. Production is patched separately and manually during migration, so patches stay in `pending/` until then. The app itself still never runs patches.
 - Unchanged: no pushing or deploying.
 
@@ -1704,7 +1705,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 - [x] System Settings and Dashboard (added by the owner)
 - [x] PHASE 07 - Photo and Video Gallery
 - [x] PHASE 08 - Children Management
-- [ ] PHASE 09 - Insurance Management
+- [x] PHASE 09 - Insurance Management
 - [ ] PHASE 10 - Vehicle Management
 - [ ] PHASE 11 - Property and Assets
 - [ ] PHASE 12 - Financial Management
@@ -1719,6 +1720,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-23: Phase 09, demo data and a new animated design built and tested on branch `feature/phase-09-insurance`. New patch: `0009_insurance`, applied to the local database.
 - 2026-12-23: Phase 08 built and tested on branch `feature/phase-08-children`. New patch: `0008_children`, applied to the local database.
 - 2026-12-23: Phase 07 built and tested on branch `feature/phase-07-gallery`. New patch: `0007_gallery`, applied to the local database.
 - 2026-12-23: System Settings and Dashboard built and tested on branch `feature/system-settings-dashboard`. New patch: `0006_system_settings`.

@@ -6,6 +6,7 @@ import type { Permission } from '../users/permissions.js';
 import type { ChildrenService } from '../children/children.service.js';
 import type { DocumentsService } from '../documents/documents.service.js';
 import type { GalleryService } from '../gallery/gallery.service.js';
+import type { InsuranceService } from '../insurance/insurance.service.js';
 import type { SettingsService } from '../settings/settings.service.js';
 import { todayIn } from '../settings/settings.service.js';
 import * as repository from './dashboard.repository.js';
@@ -20,6 +21,7 @@ export function dashboardRoutes(
   documents: DocumentsService,
   gallery: GalleryService,
   children: ChildrenService,
+  insurance: InsuranceService,
   settings: SettingsService,
 ): Router {
   const router = Router();
@@ -31,7 +33,7 @@ export function dashboardRoutes(
     const today = todayIn(general.timezone);
     const soon = todayIn(general.timezone, EXPIRY_DAYS);
 
-    const [members, identifications, documentParts, media, childParts, activity] =
+    const [members, identifications, documentParts, media, childParts, insuranceParts, activity] =
       await Promise.all([
         may('members.view')
           ? repository.memberSummary(pool, familyId, today, BIRTHDAY_DAYS, ITEMS)
@@ -44,6 +46,9 @@ export function dashboardRoutes(
           : undefined,
         may('gallery.view') && modules.gallery ? gallery.summary(auth, 6) : undefined,
         may('children.view') && modules.children ? children.summary(auth, soon, ITEMS) : undefined,
+        may('insurance.view') && modules.insurance
+          ? insurance.summary(auth, soon, ITEMS)
+          : undefined,
         may('audit.view') ? listAudit(pool, familyId, { limit: ITEMS }) : undefined,
       ]);
     res.json({
@@ -53,6 +58,7 @@ export function dashboardRoutes(
         documents: documentParts,
         gallery: media,
         children: childParts,
+        insurance: insuranceParts,
         activity,
       },
     });

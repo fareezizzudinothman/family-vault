@@ -1,0 +1,598 @@
+/**
+ * Made-up data to try the app with. Local development only.
+ *
+ *   npm run demo:add      creates the demo family and prints its login
+ *   npm run demo:remove   deletes that family completely, and nothing else
+ *
+ * Everything is added through the running app, so it follows the same rules as real use.
+ */
+import { randomInt } from 'node:crypto';
+import { unlink } from 'node:fs/promises';
+import path from 'node:path';
+import type pg from 'pg';
+import { createAccount } from '../../backend/src/modules/auth/account-admin.js';
+import { todayIn } from '../../backend/src/modules/settings/settings.service.js';
+import { loadDatabaseConfig } from '../connection/database.config.js';
+import { createDatabasePool, withTransaction } from '../connection/database.pool.js';
+import { findMissingPatches } from '../connection/required-patches.js';
+import { drawFace, drawPdf, drawScene, type Face } from './demo-pictures.js';
+
+const EMAIL = 'demo@example.com';
+const APP = (process.env.APP_URL ?? 'http://localhost:3100').replace(/\/$/, '');
+const day = (offset: number) => todayIn('Asia/Kuala_Lumpur', offset);
+/** The same day as `offset` days from now, but `years` ago. */
+const yearsAgo = (years: number, offset: number) => {
+  const [year, ...rest] = day(offset).split('-');
+  return [Number(year) - years, ...rest].join('-').replace('-02-29', '-02-28');
+};
+
+const isLocal = (host: string | undefined) =>
+  ['127.0.0.1', 'localhost', '::1'].includes(host ?? '');
+if (!isLocal(process.env.DB_HOST) || !isLocal(new URL(APP).hostname)) {
+  throw new Error('Demo data is only for a local database and a local app.');
+}
+
+let cookie = '';
+async function call<T = { id: string }>(
+  method: string,
+  address: string,
+  body?: object,
+  headers: Record<string, string> = {},
+): Promise<T> {
+  const isFile = Buffer.isBuffer(body);
+  const response = await fetch(`${APP}/api${address}`, {
+    method,
+    headers: {
+      Origin: APP,
+      Cookie: cookie,
+      ...(body && !isFile && { 'Content-Type': 'application/json' }),
+      ...headers,
+    },
+    ...(body && { body: isFile ? new Uint8Array(body) : JSON.stringify(body) }),
+  });
+  const text = await response.text();
+  if (!response.ok) throw new Error(`${method} ${address}: ${response.status} ${text}`);
+  cookie = response.headers.getSetCookie()[0]?.split(';')[0] ?? cookie;
+  return text ? (JSON.parse(text) as { data: T }).data : (undefined as T);
+}
+const upload = <T>(address: string, name: string, data: Buffer) =>
+  call<T>('POST', address, data, {
+    'Content-Type': 'application/octet-stream',
+    'X-File-Name': encodeURIComponent(name),
+  });
+
+async function add(pool: pg.Pool): Promise<void> {
+  const missing = await findMissingPatches(pool);
+  if (missing.length) throw new Error(`Apply these patches first: ${missing.join(', ')}`);
+  // Random, because a password written in the code would be known to everyone who reads it.
+  const word = () =>
+    ['mango', 'river', 'kite', 'lamp', 'cloud', 'tiger', 'pearl', 'comet'][randomInt(8)]!;
+  const password = `${word()}-${word()}-${randomInt(100_000, 1_000_000)}`;
+  await createAccount(pool, {
+    email: EMAIL,
+    displayName: 'Aisyah',
+    familyName: 'Keluarga Demo',
+    password,
+  });
+  // Printed first, so the login is known even if a later step fails.
+  process.stdout.write(`Demo login: ${EMAIL}  ${password}\n`);
+  await call('POST', '/auth/login', { email: EMAIL, password });
+
+  // People
+  const person = async (input: Record<string, unknown>, face?: Face) => {
+    const { id } = await call('POST', '/members', input);
+    if (face) {
+      await call('PUT', `/members/${id}/photo`, await drawFace(face), {
+        'Content-Type': 'image/jpeg',
+      });
+    }
+    return id;
+  };
+  const skin = '#d9a077';
+  const grandfather = await person(
+    {
+      fullName: 'Hassan bin Omar',
+      nickname: 'Tok Wan',
+      gender: 'male',
+      dateOfBirth: yearsAgo(71, 25),
+      birthplace: 'Alor Setar',
+      occupation: 'Retired teacher',
+      bloodGroup: 'O+',
+    },
+    {
+      skin: '#c98f68',
+      cloth: '#4b6b57',
+      background: '#dfe9d3',
+      hair: 'short',
+      grey: true,
+      glasses: true,
+    },
+  );
+  const grandmother = await person(
+    {
+      fullName: 'Zainab binti Yusof',
+      nickname: 'Tok Mak',
+      gender: 'female',
+      dateOfBirth: yearsAgo(68, 140),
+      birthplace: 'Kota Bharu',
+    },
+    { skin, cloth: '#a1486d', background: '#f6dfe6', hair: 'scarf', glasses: true },
+  );
+  const father = await person(
+    {
+      fullName: 'Faizal bin Hassan',
+      nickname: 'Abah',
+      gender: 'male',
+      dateOfBirth: yearsAgo(39, 200),
+      birthplace: 'Kuala Lumpur',
+      occupation: 'Civil engineer',
+      bloodGroup: 'A+',
+      email: 'faizal@example.com',
+    },
+    { skin, cloth: '#2f6d91', background: '#d6e8f3', hair: 'short' },
+  );
+  const mother = await person(
+    {
+      fullName: 'Aisyah binti Rahman',
+      nickname: 'Ibu',
+      gender: 'female',
+      dateOfBirth: yearsAgo(37, 9),
+      birthplace: 'Ipoh',
+      occupation: 'Pharmacist',
+      bloodGroup: 'B+',
+      email: 'aisyah@example.com',
+    },
+    { skin: '#e3b08a', cloth: '#1f7a72', background: '#d3ece6', hair: 'scarf' },
+  );
+  const son = await person(
+    {
+      fullName: 'Adam bin Faizal',
+      nickname: 'Along',
+      gender: 'male',
+      dateOfBirth: yearsAgo(8, 41),
+      birthplace: 'Kuala Lumpur',
+    },
+    { skin, cloth: '#e0a024', background: '#fdf0cf', hair: 'curly' },
+  );
+  const daughter = await person(
+    {
+      fullName: 'Hana binti Faizal',
+      nickname: 'Adik',
+      gender: 'female',
+      dateOfBirth: yearsAgo(2, 0),
+      birthplace: 'Shah Alam',
+    },
+    { skin: '#e3b08a', cloth: '#c9566f', background: '#fbe0dc', hair: 'curly' },
+  );
+  await person({
+    fullName: 'Farah binti Hassan',
+    nickname: 'Mak Su',
+    gender: 'female',
+    dateOfBirth: yearsAgo(33, 55),
+    occupation: 'Graphic designer',
+  });
+  const relate = (id: string, type: string, relatedId: string) =>
+    call('POST', `/members/${id}/relationships`, { type, relatedId });
+  await relate(grandfather, 'spouse', grandmother);
+  await relate(father, 'spouse', mother);
+  for (const parent of [grandfather, grandmother]) await relate(father, 'parent', parent);
+  for (const child of [son, daughter]) {
+    await relate(child, 'parent', father);
+    await relate(child, 'parent', mother);
+  }
+  const aunt = (
+    await call<{ members: { id: string; nickname: string }[] }>('GET', '/members')
+  ).members.find(({ nickname }) => nickname === 'Mak Su')!.id;
+  await relate(aunt, 'parent', grandfather);
+  await relate(aunt, 'parent', grandmother);
+
+  const version = async (id: string) =>
+    (await call<{ member: { version: number } }>('GET', `/members/${id}`)).member.version;
+  const setList = async (id: string, name: string, items: object[]) =>
+    call('PUT', `/members/${id}/${name}`, { version: await version(id), items });
+  await setList(mother, 'phones', [{ label: 'Mobile', number: '+60 10-000 0001' }]);
+  await setList(father, 'phones', [{ label: 'Mobile', number: '+60 10-000 0002' }]);
+  await setList(mother, 'addresses', [
+    {
+      label: 'Home',
+      street: '1 Jalan Contoh',
+      postcode: '40000',
+      city: 'Shah Alam',
+      state: 'Selangor',
+      country: 'Malaysia',
+    },
+  ]);
+  await setList(mother, 'identifications', [
+    { type: 'passport', number: 'DEMO-0001', country: 'Malaysia', expiresOn: day(48) },
+  ]);
+  await setList(father, 'identifications', [
+    { type: 'driving_licence', number: 'DEMO-0002', country: 'Malaysia', expiresOn: day(-6) },
+  ]);
+
+  // Documents
+  const document = async (
+    title: string,
+    input: Record<string, unknown>,
+    lines: string[] = [],
+  ): Promise<string> => {
+    const file = drawPdf(title, ['SAMPLE - not a real document', ...lines]);
+    const { upload: received } = await upload<{ upload: { id: string } }>(
+      '/documents/uploads',
+      `${title}.pdf`,
+      file,
+    );
+    return (await call('POST', '/documents', { title, uploadId: received.id, ...input })).id;
+  };
+  await document('Marriage certificate', {
+    category: 'family',
+    memberIds: [father, mother],
+    tags: ['original in safe'],
+  });
+  await document('Birth certificate Hana', { category: 'identity', memberIds: [daughter] });
+  await document('House loan agreement', { category: 'financial', tags: ['house'] });
+  await document('School report Adam', {
+    category: 'education',
+    memberIds: [son],
+    tags: ['school'],
+  });
+  await document('Road tax', { category: 'vehicle', expiresOn: day(19), memberIds: [father] });
+  const medicalCard = await document('Medical card booklet', {
+    category: 'insurance',
+    memberIds: [mother],
+  });
+  const lifePolicy = await document('Life policy schedule', {
+    category: 'insurance',
+    memberIds: [father],
+  });
+
+  // Photos
+  const photo = async (scene: string, taken: string, input: Record<string, unknown>) => {
+    const { id } = await upload<{ id: string }>(
+      `/gallery?date=${taken}`,
+      `${scene}.jpg`,
+      await drawScene(scene),
+    );
+    await call('PUT', `/gallery/${id}`, {
+      version: 1,
+      takenAt: taken,
+      visibility: 'family',
+      ...input,
+    });
+    return id;
+  };
+  const at = (offset: number, time = '10:30:00') => `${day(offset)}T${time}`;
+  const holiday = [
+    await photo('beach', at(-34), {
+      caption: 'Morning at the beach',
+      category: 'holiday',
+      tags: ['beach', 'langkawi'],
+      memberIds: [son, daughter],
+    }),
+    await photo('sunset', at(-34, '19:10:00'), {
+      caption: 'Sunset from the balcony',
+      category: 'holiday',
+      tags: ['langkawi'],
+    }),
+    await photo('hills', at(-32), {
+      caption: 'Cable car view',
+      category: 'holiday',
+      tags: ['langkawi'],
+      memberIds: [father, mother],
+    }),
+  ];
+  const lights = await photo('lanterns', at(-250, '20:15:00'), {
+    caption: 'Raya lanterns',
+    category: 'celebration',
+    tags: ['raya'],
+  });
+  await photo('cake', yearsAgo(1, 41) + 'T16:00:00', {
+    caption: 'Adam turns seven',
+    category: 'celebration',
+    tags: ['birthday'],
+    memberIds: [son],
+  });
+  const kite = await photo('kite', at(-12, '17:20:00'), {
+    caption: 'Kite day with Tok Wan',
+    category: 'everyday',
+    memberIds: [son, grandfather],
+  });
+  await photo('city', at(-5, '20:40:00'), {
+    caption: 'Dinner in the city',
+    category: 'everyday',
+    memberIds: [father, mother],
+  });
+  await photo('garden', at(-2), {
+    caption: "Tok Mak's garden",
+    category: 'everyday',
+    memberIds: [grandmother, daughter],
+  });
+  for (const id of [holiday[0]!, kite]) await call('PUT', `/gallery/${id}/favourite`);
+  const album = async (title: string, description: string, mediaIds: string[]) => {
+    const { id } = await call('POST', '/gallery/albums', { title, description });
+    await call('POST', `/gallery/albums/${id}/media`, { mediaIds });
+  };
+  await album('Langkawi', 'Four days by the sea.', holiday);
+  await album('Raya', 'Lanterns, food and family.', [lights]);
+
+  // Children
+  const record = (id: string, kind: string, input: object) =>
+    call('POST', `/children/${id}/${kind}`, input);
+  for (const id of [son, daughter]) await call('POST', '/children', { memberId: id });
+  await call('PUT', `/children/${daughter}`, {
+    version: 1,
+    birthTime: '06:42',
+    birthPlace: 'Demo Hospital, Shah Alam',
+    birthWeightKg: 3.1,
+    birthLengthCm: 49,
+    birthHeadCm: 34,
+    birthWeeks: 39,
+  });
+  await call('PUT', `/children/${son}`, {
+    version: 1,
+    birthWeightKg: 3.4,
+    birthLengthCm: 51,
+    birthWeeks: 40,
+  });
+  for (const [days, heightCm, weightKg, headCm] of [
+    [670, 57, 5.1, 38.5],
+    [610, 62, 6.4, 40.8],
+    [520, 68, 7.9, 43.2],
+    [400, 74, 9.0, 45],
+    [280, 79.5, 10.1, 46.3],
+    [150, 83, 11, 47.1],
+    [20, 86.5, 11.9, 47.8],
+  ] as const) {
+    await record(daughter, 'growth', { measuredOn: day(-days), heightCm, weightKg, headCm });
+  }
+  for (const [years, heightCm, weightKg] of [
+    [6, 87, 12.1],
+    [5, 95, 14],
+    [4, 103, 16.2],
+    [3, 109, 18.5],
+    [2, 115.5, 20.6],
+    [1, 121, 23.1],
+    [0, 126.5, 25.4],
+  ] as const) {
+    await record(son, 'growth', { measuredOn: yearsAgo(years, -40), heightCm, weightKg });
+  }
+  for (const [kind, title, days, more] of [
+    ['first_tooth', 'First tooth', 540, {}],
+    ['first_words', 'Said "kucing"', 390, { note: "Pointing at the neighbour's cat." }],
+    ['first_steps', 'Three steps to Tok Mak', 340, {}],
+    ['social', 'First beach trip', 34, { mediaId: holiday[0] }],
+  ] as const) {
+    await record(daughter, 'milestones', { kind, title, happenedOn: day(-days), ...more });
+  }
+  await record(son, 'milestones', {
+    kind: 'learning',
+    title: 'Flew a kite without help',
+    happenedOn: day(-12),
+    mediaId: kite,
+  });
+  await record(daughter, 'vaccinations', {
+    vaccine: 'MMR',
+    dose: '1st dose',
+    givenOn: day(-450),
+    clinic: 'Klinik Contoh',
+  });
+  await record(daughter, 'vaccinations', {
+    vaccine: 'Sample booster',
+    dose: '2nd dose',
+    dueOn: day(12),
+    clinic: 'Klinik Contoh',
+  });
+  await record(son, 'allergies', {
+    allergen: 'Peanuts',
+    severity: 'severe',
+    reaction: 'Swelling and hives',
+  });
+  await record(son, 'doctors', {
+    name: 'Dr Demo',
+    specialty: 'Paediatrics',
+    clinic: 'Klinik Contoh',
+    phone: '+60 3-0000 0000',
+  });
+  await record(son, 'medicalRecords', {
+    kind: 'dental',
+    title: 'Dental check',
+    happenedOn: day(-75),
+    place: 'Klinik Gigi Contoh',
+  });
+  await record(son, 'schools', {
+    school: 'SK Contoh',
+    level: 'Year 2',
+    teacher: 'Cikgu Demo',
+    teacherEmail: 'cikgu@example.com',
+    startedOn: yearsAgo(1, -340),
+  });
+  await record(son, 'fees', { description: 'Next school year', amount: 420, dueOn: day(16) });
+  await record(son, 'fees', {
+    description: 'School trip',
+    amount: 85,
+    dueOn: day(-40),
+    paidOn: day(-44),
+  });
+
+  // Insurance
+  const policy = async (input: Record<string, unknown>, payments: number[] = []) => {
+    const { id } = await call('POST', '/insurance', input);
+    for (const days of payments) {
+      await call('POST', `/insurance/${id}/payments`, {
+        paidOn: day(-days),
+        amount: input.premiumAmount,
+      });
+    }
+    return id;
+  };
+  const agent = {
+    agentName: 'Agent Demo',
+    agentPhone: '+60 10-000 0009',
+    agentEmail: 'agent@example.com',
+  };
+  await policy(
+    {
+      category: 'life',
+      provider: 'Contoh Life',
+      plan: 'Family Protect',
+      policyNumber: 'DEMO-L-100',
+      holderId: father,
+      insuredIds: [father],
+      coverageAmount: 500_000,
+      premiumAmount: 280,
+      frequency: 'monthly',
+      startsOn: yearsAgo(6, 0),
+      documentIds: [lifePolicy],
+      ...agent,
+    },
+    [8, 38, 69],
+  );
+  const medical = await policy(
+    {
+      category: 'medical',
+      provider: 'Contoh Health',
+      plan: 'Medical Card Plus',
+      policyNumber: 'DEMO-M-200',
+      holderId: mother,
+      insuredIds: [father, mother, son, daughter],
+      coverageAmount: 150_000,
+      premiumAmount: 390,
+      frequency: 'monthly',
+      startsOn: yearsAgo(4, 27),
+      renewsOn: day(27),
+      documentIds: [medicalCard],
+      ...agent,
+    },
+    [5, 35],
+  );
+  await policy(
+    {
+      category: 'education',
+      provider: 'Contoh Life',
+      plan: 'Future Scholar',
+      policyNumber: 'DEMO-E-300',
+      holderId: mother,
+      insuredIds: [son],
+      coverageAmount: 80_000,
+      premiumAmount: 600,
+      frequency: 'quarterly',
+      startsOn: yearsAgo(3, 0),
+    },
+    [60],
+  );
+  await policy({
+    category: 'home',
+    provider: 'Rumah General',
+    plan: 'House owner',
+    policyNumber: 'DEMO-H-400',
+    holderId: father,
+    coverageAmount: 350_000,
+    premiumAmount: 410,
+    frequency: 'yearly',
+    expiresOn: day(74),
+  });
+  await policy({
+    category: 'vehicle',
+    provider: 'Rumah General',
+    plan: 'Car comprehensive',
+    policyNumber: 'DEMO-V-500',
+    holderId: father,
+    coverageAmount: 62_000,
+    premiumAmount: 1450,
+    frequency: 'yearly',
+    expiresOn: day(19),
+  });
+  await call('POST', `/insurance/${medical}/claims`, {
+    title: 'Hospital stay, two nights',
+    status: 'paid',
+    claimedOn: day(-160),
+    amount: 4200,
+    paidAmount: 3950,
+    reference: 'DEMO-C-1',
+  });
+  await call('POST', `/insurance/${medical}/claims`, {
+    title: 'Specialist visit',
+    status: 'submitted',
+    claimedOn: day(-9),
+    amount: 380,
+    reference: 'DEMO-C-2',
+  });
+  process.stdout.write('Demo family added.\n');
+}
+
+/** Deletes every row of the demo family, whatever tables later phases add. */
+async function remove(pool: pg.Pool): Promise<void> {
+  const { rows } = await pool.query<{ id: string }>(
+    'SELECT family_id AS id FROM users WHERE email = $1',
+    [EMAIL],
+  );
+  const familyId = rows[0]?.id;
+  if (!familyId) {
+    process.stdout.write('There is no demo family.\n');
+    return;
+  }
+  const files = await pool.query<{ key: string }>(
+    `SELECT v.storage_key AS key FROM document_versions v
+       JOIN documents d ON d.id = v.document_id WHERE d.family_id = $1
+     UNION SELECT storage_key FROM uploads WHERE family_id = $1
+     UNION SELECT unnest(ARRAY[storage_key, preview_key, thumbnail_key]) FROM media WHERE family_id = $1
+     UNION SELECT photo_key FROM family_members WHERE family_id = $1`,
+    [familyId],
+  );
+  const settings = await pool.query<{ root: string | null }>(
+    'SELECT storage_root AS root FROM system_settings',
+  );
+  const tables = await pool.query<{ name: string }>(
+    `SELECT quote_ident(table_name) AS name FROM information_schema.columns
+      WHERE table_schema = current_schema() AND column_name = 'family_id'`,
+  );
+  await withTransaction(pool, async (db) => {
+    let waiting = tables.rows.map(({ name }) => name);
+    // Tables that others still refer to are refused at first, and tried again.
+    while (waiting.length) {
+      const refused: string[] = [];
+      for (const name of waiting) {
+        await db.query('SAVEPOINT attempt');
+        try {
+          await db.query(`DELETE FROM ${name} WHERE family_id = $1`, [familyId]);
+        } catch (error) {
+          if ((error as { code?: string }).code !== '23503') throw error;
+          await db.query('ROLLBACK TO SAVEPOINT attempt');
+          refused.push(name);
+        }
+      }
+      if (refused.length === waiting.length) {
+        throw new Error(`Could not delete from: ${refused.join(', ')}. Nothing was changed.`);
+      }
+      waiting = refused;
+    }
+    await db.query('DELETE FROM families WHERE id = $1', [familyId]);
+  });
+  // Inside the container the folder has another name, so a moved folder is left alone.
+  if (settings.rows[0]?.root) {
+    process.stdout.write('The storage folder was moved, so the demo files were not deleted.\n');
+  } else {
+    const root = path.resolve(process.env.STORAGE_ROOT ?? './storage');
+    for (const { key } of files.rows) if (key) await unlink(path.join(root, key)).catch(() => {});
+  }
+  process.stdout.write('Demo family removed.\n');
+}
+
+const [command] = process.argv.slice(2);
+const removing = command === 'remove';
+const config = loadDatabaseConfig({
+  ...process.env,
+  // The app's own login may not delete people or the activity log.
+  ...(removing && {
+    DB_USER: process.env.DB_OWNER_USER,
+    DB_PASSWORD: process.env.DB_OWNER_PASSWORD,
+  }),
+});
+const pool = createDatabasePool(config, () => undefined);
+try {
+  await (removing ? remove(pool) : add(pool));
+} catch (error) {
+  process.stderr.write(`${(error as Error).message}\n`);
+  process.exitCode = 1;
+} finally {
+  await pool.end();
+}

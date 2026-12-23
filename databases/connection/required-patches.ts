@@ -10,6 +10,7 @@ export const REQUIRED_PATCHES = [
   '0006_system_settings',
   '0007_gallery',
   '0008_children',
+  '0009_insurance',
 ] as const;
 
 /** Returns the required patches that are missing. Only reads; never changes the schema. */

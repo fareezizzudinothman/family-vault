@@ -370,7 +370,7 @@ export class DocumentsService {
   }
 }
 
-function viewerOf({ user }: AuthContext): Viewer {
+export function viewerOf({ user }: AuthContext): Viewer {
   return {
     familyId: user.familyId,
     userId: user.id,

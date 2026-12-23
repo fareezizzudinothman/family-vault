@@ -11,5 +11,7 @@ Code: `backend/src/modules/dashboard/`, `frontend/src/pages/dashboard.page.js`.
 - Reuse the module's own queries, so its privacy rules apply here too.
 - "Today" is the date in the time zone from the settings: `todayIn()`.
 - Never return ID numbers.
+- Anything with a date to act on goes into `collectDue()`, so there is one list, soonest first.
+- Colours and layout: `docs/modules/look-and-feel.md`.
 
 Tests: `npx vitest run tests/integration/dashboard.test.ts`.

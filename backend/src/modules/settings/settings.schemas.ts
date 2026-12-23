@@ -8,6 +8,7 @@ export const MODULES = {
   documents: 'Documents',
   gallery: 'Photos and videos',
   children: 'Children',
+  insurance: 'Insurance',
 } as const;
 export type ModuleName = keyof typeof MODULES;
 
@@ -37,6 +38,7 @@ export const settingsSchema = z.strictObject({
     documents: z.boolean(),
     gallery: z.boolean(),
     children: z.boolean(),
+    insurance: z.boolean(),
   }),
   uploads: z.strictObject({
     maxFileSizeMb: whole(1, 2048),

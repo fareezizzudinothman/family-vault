@@ -366,3 +366,17 @@ export async function deleteStaleUploads(db: Db): Promise<string[]> {
   );
   return rows.map((row) => row.key);
 }
+
+/** Which of these documents this person can see, without those in the trash. */
+export async function visibleDocuments(
+  db: Db,
+  viewer: Viewer,
+  ids: string[],
+): Promise<{ id: string; title: string }[]> {
+  const { rows } = await db.query<{ id: string; title: string }>(
+    `SELECT d.id, d.title FROM documents d
+      WHERE ${VISIBLE} AND d.trashed_at IS NULL AND d.id = ANY($4::uuid[]) ORDER BY d.title`,
+    [...viewerValues(viewer), ids],
+  );
+  return rows;
+}

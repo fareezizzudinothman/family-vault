@@ -1,0 +1,181 @@
+/* The frame around every page: header, menu and content. */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0.75rem;
+}
+
+.app-name {
+  font-family: var(--display);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+#logout {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1rem 1rem calc(6.5rem + env(safe-area-inset-bottom));
+}
+
+main:has(.bento, .tree, .photos, .albums, .policies) {
+  max-width: 76rem;
+}
+
+body:has(#nav[hidden]) main {
+  max-width: 28rem;
+}
+
+.app-nav a,
+.nav-more {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 0.875rem;
+  color: var(--muted);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nav-more {
+  background: transparent;
+}
+
+.app-nav a .icon {
+  color: var(--tone);
+}
+
+.app-nav a[aria-current] {
+  background: color-mix(in oklab, var(--tone) 15%, var(--surface));
+  color: var(--text);
+  font-weight: 650;
+}
+
+/* Phones: a bar at the bottom. Opening the menu shows all pages above it. */
+@media (width < 60rem) {
+  .app-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 5;
+    display: flex;
+    padding: 0.375rem 0.5rem calc(0.375rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .nav-links {
+    display: grid;
+    flex: 4;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .app-nav a,
+  .nav-more {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.125rem;
+    min-height: 3.25rem;
+    padding: 0.25rem;
+    font-size: 0.75rem;
+  }
+
+  .nav-more {
+    flex: 1;
+  }
+
+  .nav-more.current {
+    color: var(--text);
+    font-weight: 650;
+  }
+
+  .app-nav:not([data-open]) a:not(.in-bar) {
+    display: none;
+  }
+
+  .app-nav[data-open] {
+    top: 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    border: 0;
+    background: rgb(10 20 20 / 55%);
+  }
+
+  .app-nav[data-open] .nav-links {
+    flex: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    max-height: 75dvh;
+    padding: 1rem;
+    overflow-y: auto;
+    border-radius: 1.25rem;
+    background: var(--surface);
+  }
+
+  .app-nav[data-open] a {
+    min-height: 5rem;
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  .app-nav[data-open] .nav-more {
+    flex: none;
+    margin-top: 0.5rem;
+    background: var(--surface);
+    color: var(--text);
+  }
+}
+
+@media (width >= 60rem) {
+  body:not(:has(#nav[hidden])) {
+    display: grid;
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .app-header {
+    padding: 1.25rem 1rem 1rem 1.25rem;
+  }
+
+  .app-nav {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    grid-row: 2;
+    max-height: 100dvh;
+    padding: 0 0.75rem 1.25rem;
+    overflow-y: auto;
+  }
+
+  .nav-links {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .app-nav a {
+    padding: 0.625rem 0.75rem;
+  }
+
+  .nav-more {
+    display: none;
+  }
+
+  body:not(:has(#nav[hidden])) main {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    width: 100%;
+    padding: 1.5rem 2rem 3rem;
+  }
+
+  .app-header #logout {
+    min-height: 2.25rem;
+    padding: 0 0.625rem;
+    font-size: 0.8125rem;
+  }
+}

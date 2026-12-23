@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { accountFor, E2E_PASSWORD } from './accounts.js';
+import { openPage } from './navigation.js';
 
 // Settings apply to the whole server, so this test must leave shared ones as they were.
 test('see the start page and change settings', async ({ page }, info) => {
@@ -15,7 +16,7 @@ test('see the start page and change settings', async ({ page }, info) => {
   await expect(page.getByText('Logged in').first()).toBeVisible();
   await page.screenshot({ path: info.outputPath('dashboard.png'), fullPage: true });
 
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await openPage(page, 'Settings');
   const general = page.locator('section', { has: page.getByRole('heading', { name: 'General' }) });
   await general.getByLabel('Name of the app').fill('Rumah Kita');
   await general.getByRole('button').click();

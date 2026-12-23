@@ -14,6 +14,8 @@
     "setup:env": "bash scripts/setup-env.sh",
     "user:create": "tsx --env-file-if-exists=.env backend/src/cli/user.ts create",
     "user:recover": "tsx --env-file-if-exists=.env backend/src/cli/user.ts recover",
+    "demo:add": "tsx --env-file-if-exists=.env databases/seeds/demo.ts add",
+    "demo:remove": "tsx --env-file-if-exists=.env databases/seeds/demo.ts remove",
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose stop postgres",
     "db:apply": "bash databases/scripts/apply-patch.sh",

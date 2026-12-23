@@ -9,6 +9,7 @@ const MODULE_NAMES = {
   documents: 'Documents',
   gallery: 'Photos and videos',
   children: 'Children',
+  insurance: 'Insurance',
 };
 const ON_OFF = [
   ['on', 'On'],

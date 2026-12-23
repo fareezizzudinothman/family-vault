@@ -2,7 +2,7 @@
 
 A private web application for one family's records: people, documents, photos, insurance, vehicles and more.
 
-**Status:** Phases 01 to 05 are verified. Phase 06 (documents), the settings, the start page, Phase 07 (photos and videos) and Phase 08 (children) are built and awaiting owner verification. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+**Status:** Phases 01 to 05 are verified. Phase 06 (documents), the settings, the start page, Phase 07 (photos and videos), Phase 08 (children) and Phase 09 (insurance) are built and awaiting owner verification. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 
 ## Run it locally
 
@@ -20,6 +20,7 @@ npm run db:apply -- 0005_documents
 npm run db:apply -- 0006_system_settings
 npm run db:apply -- 0007_gallery
 npm run db:apply -- 0008_children
+npm run db:apply -- 0009_insurance
 npm run user:create  # your own login; invite others from the Accounts page
 npm run dev          # http://localhost:3100
 ```
@@ -29,6 +30,10 @@ Database tables are never created automatically: `db:apply` is a manual step. Se
 After updating the code, run `npm run setup:env` again. It adds new settings and keeps existing values.
 
 To run the app in a container instead of `npm run dev`: `docker compose --profile app up -d --build --wait`.
+
+## Demo data
+
+With the app running, `npm run demo:add` creates a made-up family and prints its login. `npm run demo:remove` deletes it again, and nothing else.
 
 ## Commands
 
@@ -47,7 +52,7 @@ To run the app in a container instead of `npm run dev`: `docker compose --profil
 - [Architecture](docs/ARCHITECTURE.md) and [coding conventions](docs/CODING_CONVENTIONS.md)
 - [Database](databases/DATABASE.md) and [database changelog](databases/DATABASE_CHANGELOG.md)
 - [Storage](docs/STORAGE_ARCHITECTURE.md), [security](docs/SECURITY.md), [testing](docs/TESTING_STRATEGY.md), [deployment](docs/DEPLOYMENT.md)
-- Modules: [authentication](docs/modules/authentication.md), [user management](docs/modules/user-management.md), [family members](docs/modules/family-members.md), [family tree](docs/modules/family-tree.md), [documents](docs/modules/documents.md), [photos and videos](docs/modules/gallery.md), [children](docs/modules/children.md), [settings and start page](docs/modules/settings.md)
-- API: [health](docs/api/health.md), [authentication](docs/api/auth.md), [users](docs/api/users.md), [members](docs/api/members.md), [documents](docs/api/documents.md), [gallery](docs/api/gallery.md), [children](docs/api/children.md), [settings](docs/api/settings.md)
+- Modules: [authentication](docs/modules/authentication.md), [user management](docs/modules/user-management.md), [family members](docs/modules/family-members.md), [family tree](docs/modules/family-tree.md), [documents](docs/modules/documents.md), [photos and videos](docs/modules/gallery.md), [children](docs/modules/children.md), [insurance](docs/modules/insurance.md), [look and feel](docs/modules/look-and-feel.md), [settings and start page](docs/modules/settings.md)
+- API: [health](docs/api/health.md), [authentication](docs/api/auth.md), [users](docs/api/users.md), [members](docs/api/members.md), [documents](docs/api/documents.md), [gallery](docs/api/gallery.md), [children](docs/api/children.md), [insurance](docs/api/insurance.md), [settings](docs/api/settings.md)
 - `.claude/skills/`: one skill per function, used by Claude Code
 - [CLAUDE.md](CLAUDE.md): the owner's master instructions

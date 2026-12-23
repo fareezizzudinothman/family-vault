@@ -94,6 +94,8 @@ export function lineChart({ title, points, xTitle, inMonths = false }) {
     guide,
     svg('polyline', {
       class: 'chart-line',
+      // Lets motion.css draw the line without knowing its length.
+      pathLength: 1,
       points: points.map(({ x, y }) => `${toX(x)},${toY(y)}`).join(' '),
     }),
     ...dots,

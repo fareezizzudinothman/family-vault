@@ -139,7 +139,13 @@ describe('effects', () => {
     const id = await addDocument(admin, 'kept');
     await change((s) => ({
       ...s,
-      modules: { familyTree: false, documents: false, gallery: false, children: false },
+      modules: {
+        familyTree: false,
+        documents: false,
+        gallery: false,
+        children: false,
+        insurance: false,
+      },
     }));
     for (const url of [
       '/api/documents',
@@ -147,6 +153,7 @@ describe('effects', () => {
       '/api/members/tree',
       '/api/gallery',
       '/api/children',
+      '/api/insurance',
     ]) {
       const response = await admin.as.get(url);
       expect(response.body).toMatchObject({ error: { code: 'MODULE_OFF' } });

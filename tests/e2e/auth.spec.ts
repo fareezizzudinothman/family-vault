@@ -3,6 +3,7 @@ import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { codeFromKey } from '../helpers/totp.js';
 import { accountFor, E2E_PASSWORD, OUTBOX } from './accounts.js';
+import { openPage } from './navigation.js';
 
 async function logIn(page: Page, email: string, password = E2E_PASSWORD) {
   await page.getByLabel('Email').fill(email);
@@ -10,7 +11,7 @@ async function logIn(page: Page, email: string, password = E2E_PASSWORD) {
   await page.getByRole('button', { name: 'Log in' }).click();
 }
 const greeting = (page: Page) => page.getByRole('heading', { name: 'Hello, Aminah' });
-const openAccount = (page: Page) => page.getByRole('link', { name: 'My account' }).click();
+const openAccount = (page: Page) => openPage(page, 'My account');
 const noSidewaysScroll = async (page: Page) =>
   expect(
     await page.evaluate<boolean>('document.documentElement.scrollWidth <= window.innerWidth'),

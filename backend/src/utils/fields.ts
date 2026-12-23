@@ -25,3 +25,23 @@ export const date = z.iso
 export const pastDate = date.refine(notInFuture, 'This date is in the future.');
 export const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess(emptyToNull, schema.nullable().default(null));
+
+export const number = (min: number, max: number) =>
+  z.coerce
+    .number('Enter a number.')
+    .min(min, `Enter at least ${min}.`)
+    .max(max, `Enter at most ${max}.`);
+
+/** Money, up to two decimals. */
+const money = number(0, 9_999_999_999).transform((value) => Math.round(value * 100) / 100);
+export const amount = optional(money);
+export const requiredAmount = z.preprocess(
+  // Otherwise an empty field would count as 0.
+  (value) => (value === '' || value === null ? undefined : value),
+  money,
+);
+
+/** For `refine`: both dates are optional, but the end cannot be before the start. */
+export const inOrder = (value: { startedOn: string | null; endedOn: string | null }) =>
+  !value.startedOn || !value.endedOn || value.endedOn >= value.startedOn;
+export const orderMessage = { path: ['endedOn'], message: 'This is before the start.' };

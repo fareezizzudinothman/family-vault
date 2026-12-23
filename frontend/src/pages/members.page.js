@@ -1,10 +1,11 @@
 import { form, listEditor } from '../js/components/form.js';
 import * as api from '../js/services/members.service.js';
 import { listChildren } from '../js/services/children.service.js';
+import { getOverview } from '../js/services/insurance.service.js';
 import { listPeople } from '../js/services/people.service.js';
 import { el } from '../js/utils/dom.js';
 import { settings } from '../js/core/settings.js';
-import { ageAt, formatDate, ID_TYPES } from '../js/utils/format.js';
+import { ageAt, formatDate, formatMoney, ID_TYPES } from '../js/utils/format.js';
 
 const GENDERS = [
   ['', 'Not given'],
@@ -34,7 +35,10 @@ export function avatar(member, large = false) {
     .slice(0, 2)
     .map((word) => [...word][0])
     .join('');
-  return el('span', { class: className, 'aria-hidden': 'true' }, initials.toUpperCase());
+  // The same person always has the same colour.
+  const tint = parseInt(member.id.slice(0, 4), 16) % 6;
+  const props = { class: `${className} tint-${tint}`, 'aria-hidden': 'true' };
+  return el('span', props, initials.toUpperCase());
 }
 
 function lifeSummary({ dateOfBirth, dateOfDeath }) {
@@ -186,6 +190,7 @@ export async function renderMemberPage(container, { user, id }) {
           ),
         ]
       : []),
+    ...(await insuranceSection(member, user)),
     await relativesSection(member, manage, reload),
     timelineSection(member, manage, reload),
   );
@@ -228,6 +233,32 @@ function removeButton(description, work, reload) {
   };
   const props = { type: 'button', class: 'secondary', 'aria-label': `Remove ${description}` };
   return el('button', { ...props, onclick: remove }, 'Remove');
+}
+
+async function insuranceSection(member, user) {
+  if (!can(user, 'insurance.view') || !settings.modules.insurance) return [];
+  const { policies } = await getOverview();
+  const own = policies.filter(
+    ({ active, insured }) => active && insured.some(({ id }) => id === member.id),
+  );
+  if (own.length === 0) return [];
+  return [
+    section(
+      'Insurance',
+      el(
+        'ul',
+        { class: 'list' },
+        ...own.map(({ id, plan, provider, coverageAmount }) =>
+          el(
+            'li',
+            { class: 'row' },
+            el('a', { href: `#/insurance/${id}` }, plan ?? provider),
+            el('span', { class: 'muted' }, coverageAmount ? formatMoney(coverageAmount, 0) : ''),
+          ),
+        ),
+      ),
+    ),
+  ];
 }
 
 async function relativesSection(member, manage, reload) {

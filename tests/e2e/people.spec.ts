@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { accountFor, E2E_PASSWORD } from './accounts.js';
+import { openPage } from './navigation.js';
 
 async function logIn(page: Page, email: string) {
   await page.goto('/');
@@ -12,7 +13,7 @@ async function logIn(page: Page, email: string) {
 test('invite someone, give them access, then deactivate them', async ({ page, browser }, info) => {
   const guestEmail = `guest.${info.project.name}@example.com`;
   await logIn(page, accountFor('people', info.project.name));
-  await page.getByRole('link', { name: 'Accounts' }).click();
+  await openPage(page, 'Accounts');
   await page.getByLabel('Email').fill(guestEmail);
   await expect(page.getByLabel('Role')).toHaveValue('viewer');
   await page.getByRole('button', { name: 'Invite' }).click();
@@ -28,14 +29,15 @@ test('invite someone, give them access, then deactivate them', async ({ page, br
   await guest.getByRole('button', { name: 'Create account' }).click();
   await expect(guest.getByRole('status')).toHaveText('Account created. You can log in now.');
   await logIn(guest, guestEmail);
-  await expect(guest.getByRole('link', { name: 'Accounts' })).toBeHidden();
+  // Not even behind the Menu button.
+  await expect(guest.locator('#nav a', { hasText: 'Accounts' })).toHaveCount(0);
 
   await page.reload();
   await page.getByRole('link', { name: 'Siti' }).click();
   await page.getByLabel('See who has an account').selectOption('yes');
   await expect(page.getByRole('status')).toHaveText('Saved.');
   await guest.reload();
-  await guest.getByRole('link', { name: 'Accounts' }).click();
+  await openPage(guest, 'Accounts');
   await expect(guest.getByRole('heading', { name: 'Who can log in' })).toBeVisible();
   await expect(guest.getByRole('heading', { name: 'Invite someone' })).toBeHidden();
 
@@ -43,10 +45,10 @@ test('invite someone, give them access, then deactivate them', async ({ page, br
   await page.getByRole('button', { name: 'Deactivate account' }).click();
   await expect(page.getByRole('status')).toHaveText('Account deactivated.');
   // The next thing the guest does ends their visit.
-  await guest.getByRole('link', { name: 'My account' }).click();
+  await openPage(guest, 'My account');
   await expect(guest.getByRole('status')).toContainText('You were logged out');
 
-  await page.getByRole('link', { name: 'Activity' }).click();
+  await openPage(page, 'Activity');
   await expect(page.getByText('Changed permissions').first()).toBeVisible();
   const fits = await page.evaluate<boolean>(
     'document.documentElement.scrollWidth <= window.innerWidth',

@@ -11,7 +11,7 @@ Scope of each phase is taken from section 15 of [CLAUDE.md](../CLAUDE.md).
 - System Settings and Dashboard (added by the owner between Phase 06 and 07): built and tested, **awaiting owner verification**
 - Phase 07, Photo and Video Gallery: built and tested, **awaiting owner verification**
 - Phase 08, Children Management: built and tested, **awaiting owner verification**
-- Phase 09, Insurance Management: not started
+- Phase 09, Insurance Management: built and tested, **awaiting owner verification**
 - Phase 10, Vehicle Management: not started
 - Phase 11, Property and Assets: not started
 - Phase 12, Financial Management: not started

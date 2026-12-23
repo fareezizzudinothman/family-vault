@@ -2,6 +2,7 @@ import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 import { accountFor, E2E_PASSWORD } from './accounts.js';
+import { openPage } from './navigation.js';
 
 test('add photos and a video, sort them into albums and watch them', async ({ page }, info) => {
   const problems: string[] = [];
@@ -23,7 +24,7 @@ test('add photos and a video, sort them into albums and watch them', async ({ pa
   await page.getByLabel('Email').fill(accountFor('gallery', info.project.name));
   await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD);
   await page.getByRole('button', { name: 'Log in' }).click();
-  await page.getByRole('link', { name: 'Photos', exact: true }).first().click();
+  await openPage(page, 'Photos');
 
   const title = `Holiday ${info.project.name}`;
   await page.getByRole('link', { name: 'Albums' }).click();

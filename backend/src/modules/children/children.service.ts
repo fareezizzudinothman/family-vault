@@ -1,12 +1,14 @@
 import type pg from 'pg';
 import { withTransaction } from '../../../../databases/connection/database.pool.js';
 import { AppError } from '../../utils/app-error.js';
+import * as records from '../../utils/records.js';
+import type { StoredRecord } from '../../utils/records.js';
 import { recordAudit } from '../audit/audit.repository.js';
 import type { AuthContext } from '../auth/auth.types.js';
 import { visibleMedia } from '../gallery/gallery.repository.js';
 import type { SettingsService } from '../settings/settings.service.js';
 import * as repository from './children.repository.js';
-import type { Child, ChildRecord, ChildSummary } from './children.repository.js';
+import type { Child, ChildSummary } from './children.repository.js';
 import {
   RECORD_TYPE_NAMES,
   recordType,
@@ -41,14 +43,14 @@ export class ChildrenService {
   async get(
     auth: AuthContext,
     id: string,
-  ): Promise<Child & { records: Partial<Record<RecordTypeName, ChildRecord[]>> }> {
+  ): Promise<Child & { records: Partial<Record<RecordTypeName, StoredRecord[]>> }> {
     const child = await this.find(this.pool, auth, id);
     const names = RECORD_TYPE_NAMES.filter((name) =>
       auth.user.permissions.includes(recordType(name).permission),
     );
     const lists = await Promise.all(
       names.map(async (name) => {
-        const list = await repository.listRecords(this.pool, auth.user.familyId, id, name);
+        const list = await records.listRecords(this.pool, listOf(auth, id, name));
         return [name, name === 'milestones' ? await this.hideMedia(auth, list) : list] as const;
       }),
     );
@@ -111,8 +113,7 @@ export class ChildrenService {
     assertAfterBirth(child, name, input);
     if (name === 'milestones') await this.assertMediaVisible(auth, input);
     return withTransaction(this.pool, async (db) => {
-      const { familyId } = auth.user;
-      const recordId = await repository.insertRecord(db, familyId, id, name, input);
+      const recordId = await records.insertRecord(db, listOf(auth, id, name), input);
       await this.audit(db, auth, 'children.record_added', id, ip);
       return recordId;
     });
@@ -127,17 +128,14 @@ export class ChildrenService {
     input: Input,
     ip: string,
   ): Promise<void> {
-    const { familyId } = auth.user;
     const child = await this.find(this.pool, auth, id);
     assertAfterBirth(child, name, input);
     const changes =
       name === 'milestones' ? await this.keepHiddenMedia(auth, id, recordId, input) : input;
     await withTransaction(this.pool, async (db) => {
-      const saved = await repository.updateRecord(
+      const saved = await records.updateRecord(
         db,
-        familyId,
-        id,
-        name,
+        listOf(auth, id, name),
         recordId,
         version,
         changes,
@@ -156,7 +154,7 @@ export class ChildrenService {
   ): Promise<void> {
     await this.find(this.pool, auth, id);
     await withTransaction(this.pool, async (db) => {
-      if (!(await repository.deleteRecord(db, auth.user.familyId, id, name, recordId))) {
+      if (!(await records.deleteRecord(db, listOf(auth, id, name), recordId))) {
         throw new AppError(404, 'NOT_FOUND', 'This record was not found.');
       }
       await this.audit(db, auth, 'children.record_deleted', id, ip);
@@ -173,7 +171,7 @@ export class ChildrenService {
     return visibleMedia(this.pool, { familyId, userId }, wanted);
   }
 
-  private async hideMedia(auth: AuthContext, list: ChildRecord[]): Promise<ChildRecord[]> {
+  private async hideMedia(auth: AuthContext, list: StoredRecord[]): Promise<StoredRecord[]> {
     const visible = await this.visibleMedia(
       auth,
       list.map(({ mediaId }) => mediaId),
@@ -198,7 +196,7 @@ export class ChildrenService {
   ): Promise<Input> {
     await this.assertMediaVisible(auth, input);
     if (input.mediaId !== null) return input;
-    const list = await repository.listRecords(this.pool, auth.user.familyId, id, 'milestones');
+    const list = await records.listRecords(this.pool, listOf(auth, id, 'milestones'));
     const current = list.find((item) => item.id === recordId)?.mediaId;
     if (!current || (await this.visibleMedia(auth, [current])).size) return input;
     return { ...input, mediaId: current };
@@ -216,6 +214,12 @@ export class ChildrenService {
     return recordAudit(db, { familyId, actorId, action, target: { type: 'child', id }, ip });
   }
 }
+
+const listOf = ({ user }: AuthContext, ownerId: string, name: RecordTypeName) => ({
+  type: recordType(name),
+  familyId: user.familyId,
+  ownerId,
+});
 
 function assertAfterBirth({ dateOfBirth }: Child, name: RecordTypeName, input: Input): void {
   if (!dateOfBirth) return;

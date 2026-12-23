@@ -1,0 +1,205 @@
+/*
+ * All movement is in this file and inside this condition, so the app stands still for people
+ * who ask their device for less motion. Animations only say where something comes from: the
+ * normal styles are always the final state.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --glide: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* Opening a page: its parts arrive one after the other. */
+  .entering > *,
+  .entering > .bento > *,
+  .entering :is(.tile, .policy, .album) {
+    animation: arrive 0.5s var(--glide) backwards;
+  }
+
+  .entering > .bento {
+    animation: none;
+  }
+
+  .entering > :nth-child(2),
+  .bento > :nth-child(2),
+  :is(.tile, .policy, .album):nth-child(2) {
+    animation-delay: 0.05s;
+  }
+
+  .entering > :nth-child(3),
+  .bento > :nth-child(3),
+  :is(.tile, .policy, .album):nth-child(3) {
+    animation-delay: 0.1s;
+  }
+
+  .entering > :nth-child(4),
+  .bento > :nth-child(4),
+  :is(.tile, .policy, .album):nth-child(4) {
+    animation-delay: 0.15s;
+  }
+
+  .entering > :nth-child(5),
+  .bento > :nth-child(5),
+  :is(.tile, .policy, .album):nth-child(5) {
+    animation-delay: 0.2s;
+  }
+
+  .entering > :nth-child(n + 6),
+  .bento > :nth-child(n + 6),
+  :is(.tile, .policy, .album):nth-child(n + 6) {
+    animation-delay: 0.25s;
+  }
+
+  .entering .bar {
+    transform-origin: left;
+    animation: grow 0.7s 0.25s var(--glide) backwards;
+  }
+
+  .entering .chart-line {
+    animation: draw 0.9s 0.1s ease-out backwards;
+  }
+
+  .entering .chart-dot {
+    animation: appear 0.3s 0.6s backwards;
+  }
+
+  /* Only visible when loading takes a moment. */
+  .view:empty::before {
+    content: '';
+    display: block;
+    height: 12rem;
+    border-radius: 1rem;
+    background: var(--border);
+    animation: wait 1.2s 0.25s ease-in-out infinite alternate backwards;
+  }
+
+  /* Things that can be opened lift a little, and buttons give way. */
+  :is(.tile, .policy, .button-link, button, .album img, .photo img, .app-nav a, .icon, .chip) {
+    transition:
+      transform 0.25s var(--glide),
+      background-color 0.2s,
+      border-color 0.2s,
+      box-shadow 0.25s;
+  }
+
+  @media (hover: hover) {
+    :is(.tile, .policy):hover {
+      border-color: var(--tone);
+      box-shadow: 0 0.5rem 1.25rem -0.75rem color-mix(in oklab, var(--tone) 60%, transparent);
+      transform: translateY(-3px);
+    }
+
+    .tile:hover .icon,
+    .policy:hover .icon {
+      transform: scale(1.12) rotate(-6deg);
+    }
+
+    :is(.photo, .album):hover img {
+      transform: scale(1.05);
+    }
+
+    .app-nav a:not([aria-current]):hover {
+      background: color-mix(in oklab, var(--tone) 8%, transparent);
+    }
+
+    .app-nav a:hover .icon {
+      transform: scale(1.12);
+    }
+  }
+
+  :is(button, .button-link, .tile, .policy, .app-nav a):active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .app-nav[data-open] .nav-links {
+    animation: arrive 0.3s var(--glide);
+  }
+
+  .record-form,
+  .select-bar {
+    animation: arrive 0.3s var(--glide);
+  }
+
+  dialog.slideshow img {
+    animation: appear 0.4s;
+  }
+
+  /* The house: a calm scene, slow enough not to distract. */
+  .scene-cloud-near {
+    animation: drift 40s ease-in-out infinite alternate;
+  }
+
+  .scene-cloud-far {
+    animation: drift 65s ease-in-out infinite alternate-reverse;
+  }
+
+  .scene-sun {
+    animation: climb 1.2s var(--glide) backwards;
+  }
+
+  .scene-tree {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: sway 7s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes wait {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 0.6;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-26px);
+  }
+
+  to {
+    transform: translateX(26px);
+  }
+}
+
+@keyframes climb {
+  from {
+    transform: translateY(70px);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-1.2deg);
+  }
+
+  to {
+    transform: rotate(1.2deg);
+  }
+}

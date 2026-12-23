@@ -3,6 +3,7 @@ import type pg from 'pg';
 export interface Birthday {
   id: string;
   fullName: string;
+  hasPhoto: boolean;
   date: string;
   turns: number;
 }
@@ -22,7 +23,8 @@ export async function memberSummary(
       [familyId],
     ),
     pool.query<Birthday>(
-      `SELECT m.id, m.full_name AS "fullName", next.date, next.turns
+      `SELECT m.id, m.full_name AS "fullName", m.photo_key IS NOT NULL AS "hasPhoto",
+              next.date, next.turns
          FROM family_members m
         CROSS JOIN LATERAL extract(year FROM age($2::date, m.date_of_birth)) AS years
         CROSS JOIN LATERAL (

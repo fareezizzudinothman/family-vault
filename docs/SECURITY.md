@@ -7,6 +7,12 @@
 - The Settings page shows the storage folder and database address, but never the password. The activity log does not contain folders.
 - Passwords can never be shorter than 12 characters, and activity logging cannot be turned off.
 
+## Insurance (Phase 09)
+
+- Policies need `insurance.view`, which viewers and children do not have.
+- Linked documents follow their own privacy. Someone who cannot see a document is not told that it is linked, and cannot remove the link.
+- The demo data tool uses a random password, refuses anything but a local database and app, and removes only the demo family.
+
 ## Children (Phase 08)
 
 - Health records need the permission `children.medical`. Without it the answer leaves them out completely. School fees need `children.manage`.

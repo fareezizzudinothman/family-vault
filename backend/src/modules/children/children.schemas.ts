@@ -1,12 +1,17 @@
 import { z } from 'zod';
-import { date, optional, pastDate, phone, requiredText, text } from '../../utils/fields.js';
-import type { Permission } from '../users/permissions.js';
-
-const number = (min: number, max: number) =>
-  z.coerce
-    .number('Enter a number.')
-    .min(min, `Enter at least ${min}.`)
-    .max(max, `Enter at most ${max}.`);
+import {
+  date,
+  inOrder,
+  number,
+  optional,
+  orderMessage,
+  pastDate,
+  phone,
+  requiredAmount,
+  requiredText,
+  text,
+} from '../../utils/fields.js';
+import type { RecordType } from '../../utils/records.js';
 
 export const childSchema = z.object({
   birthTime: optional(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d(:\d\d)?$/, 'Enter a valid time.')),
@@ -21,28 +26,16 @@ export type ChildInput = z.infer<typeof childSchema>;
 export const addSchema = z.object({ memberId: z.uuid('Choose a person.') });
 export const versionSchema = z.object({ version: z.number().int().min(1) });
 
-const inOrder = (value: { startedOn: string | null; endedOn: string | null }) =>
-  !value.startedOn || !value.endedOn || value.endedOn >= value.startedOn;
-const orderMessage = { path: ['endedOn'], message: 'This is before the start.' };
-
-interface RecordType {
-  table: string;
-  /** Who can see these. Changing them also needs children.manage. */
-  permission: Permission;
-  /** Field names and their columns. Nothing here comes from user input. */
-  columns: Record<string, string>;
-  /** Columns PostgreSQL would otherwise return as text. */
-  numeric?: readonly string[];
-  order: string;
+interface ChildRecordType extends RecordType {
   /** Cannot be before the child was born. */
   afterBirth?: readonly string[];
-  item: z.ZodType<Record<string, unknown>>;
 }
 
 /** The kinds of records. Adding one needs an entry here, a table, and one in the page. */
 export const RECORD_TYPES = {
   growth: {
     table: 'child_growth',
+    owner: 'child_id',
     permission: 'children.view',
     columns: {
       measuredOn: 'measured_on',
@@ -69,6 +62,7 @@ export const RECORD_TYPES = {
   },
   vaccinations: {
     table: 'child_vaccinations',
+    owner: 'child_id',
     permission: 'children.medical',
     columns: {
       vaccine: 'vaccine',
@@ -99,6 +93,7 @@ export const RECORD_TYPES = {
   },
   allergies: {
     table: 'child_allergies',
+    owner: 'child_id',
     permission: 'children.medical',
     columns: {
       allergen: 'allergen',
@@ -119,6 +114,7 @@ export const RECORD_TYPES = {
   },
   medications: {
     table: 'child_medications',
+    owner: 'child_id',
     permission: 'children.medical',
     columns: {
       name: 'name',
@@ -143,6 +139,7 @@ export const RECORD_TYPES = {
   },
   medicalRecords: {
     table: 'child_medical_records',
+    owner: 'child_id',
     permission: 'children.medical',
     columns: {
       kind: 'kind',
@@ -165,6 +162,7 @@ export const RECORD_TYPES = {
   },
   doctors: {
     table: 'child_doctors',
+    owner: 'child_id',
     permission: 'children.medical',
     columns: {
       name: 'name',
@@ -184,6 +182,7 @@ export const RECORD_TYPES = {
   },
   schools: {
     table: 'child_schools',
+    owner: 'child_id',
     permission: 'children.view',
     columns: {
       school: 'school',
@@ -212,6 +211,7 @@ export const RECORD_TYPES = {
   },
   fees: {
     table: 'child_school_fees',
+    owner: 'child_id',
     permission: 'children.manage',
     columns: {
       description: 'description',
@@ -225,11 +225,7 @@ export const RECORD_TYPES = {
     afterBirth: ['dueOn', 'paidOn'],
     item: z.object({
       description: requiredText(150, 'Enter what it is for.'),
-      amount: z.preprocess(
-        // Otherwise an empty field would count as 0.
-        (value) => (value === '' || value === null ? undefined : value),
-        number(0, 9_999_999_999),
-      ),
+      amount: requiredAmount,
       dueOn: optional(date),
       paidOn: optional(pastDate),
       note: text(2000),
@@ -237,6 +233,7 @@ export const RECORD_TYPES = {
   },
   milestones: {
     table: 'child_milestones',
+    owner: 'child_id',
     permission: 'children.view',
     columns: {
       kind: 'kind',
@@ -263,7 +260,7 @@ export const RECORD_TYPES = {
       note: text(2000),
     }),
   },
-} as const satisfies Record<string, RecordType>;
+} as const satisfies Record<string, ChildRecordType>;
 export type RecordTypeName = keyof typeof RECORD_TYPES;
 export const RECORD_TYPE_NAMES = Object.keys(RECORD_TYPES) as RecordTypeName[];
-export const recordType = (name: RecordTypeName): RecordType => RECORD_TYPES[name];
+export const recordType = (name: RecordTypeName): ChildRecordType => RECORD_TYPES[name];

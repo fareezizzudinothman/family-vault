@@ -2,6 +2,14 @@
 
 Newest first. Production is patched separately and by hand.
 
+## 0009_insurance (Phase 09)
+
+- Status: applied to the local database on 2026-12-23. **Pending** for production.
+- Creates `insurance_policies`, `insurance_insured`, `insurance_documents`, `insurance_claims` and `insurance_payments`.
+- Depends on: `0004_family_members`, `0005_documents`.
+- Rollback: **deletes every insurance policy, claim and payment**. Family profiles and documents stay.
+- Tested: applied, used and rolled back in temporary databases.
+
 ## 0008_children (Phase 08)
 
 - Status: applied to the local database on 2026-12-23. **Pending** for production.

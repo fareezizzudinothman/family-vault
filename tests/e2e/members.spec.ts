@@ -1,13 +1,14 @@
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 import { accountFor, E2E_PASSWORD } from './accounts.js';
+import { openPage } from './navigation.js';
 
 test('add people, details, a photo and a relationship', async ({ page }, info) => {
   await page.goto('/');
   await page.getByLabel('Email').fill(accountFor('members', info.project.name));
   await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD);
   await page.getByRole('button', { name: 'Log in' }).click();
-  await page.getByRole('link', { name: 'Family', exact: true }).click();
+  await openPage(page, 'Family');
 
   for (const [name, born] of [
     ['Ahmad bin Ali', '1960-03-04'],

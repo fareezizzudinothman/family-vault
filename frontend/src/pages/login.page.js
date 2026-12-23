@@ -1,9 +1,11 @@
+import { houseScene, timeOfDay } from '../js/components/house-scene.js';
 import { form } from '../js/components/form.js';
 import { login, loginWithCode } from '../js/services/auth.service.js';
 import { el } from '../js/utils/dom.js';
 
 export function renderLoginPage(container, { onLogin, notice }) {
   container.replaceChildren(
+    el('div', { class: `welcome sky-${timeOfDay()}` }, houseScene()),
     el('h1', {}, 'Log in'),
     el('p', { class: 'lead', role: 'status' }, notice ?? 'Welcome back.'),
     form({

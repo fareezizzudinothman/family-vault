@@ -19,6 +19,11 @@ import {
   renderChildPage,
   renderChildrenPage,
 } from '../pages/children.page.js';
+import {
+  renderInsurancePage,
+  renderPolicyEditPage,
+  renderPolicyPage,
+} from '../pages/insurance.page.js';
 import { renderInvitePage } from '../pages/invite.page.js';
 import { renderLoginPage } from '../pages/login.page.js';
 import { renderForgotPage, renderResetPage } from '../pages/password.page.js';
@@ -32,6 +37,7 @@ import { renderStatusPage } from '../pages/status.page.js';
 import { renderTreePage } from '../pages/tree.page.js';
 import { renderDashboardPage } from '../pages/dashboard.page.js';
 import { renderSettingsPage } from '../pages/settings.page.js';
+import { drawNavigation } from './components/navigation.js';
 import { loadSettings, settings } from './core/settings.js';
 import { getSessionUser, logout } from './services/auth.service.js';
 import { el } from './utils/dom.js';
@@ -40,19 +46,69 @@ const main = document.getElementById('main');
 const nav = document.getElementById('nav');
 const logoutButton = document.getElementById('logout');
 let user = null;
+/** At least as long as the slowest entrance in motion.css. */
+const ENTER_MS = 1000;
 
 /** Hiding links is only convenience. The server checks every request itself. */
 const NAV = [
-  { path: '/', label: 'Home' },
-  { path: '/members', label: 'Family', permission: 'members.view' },
-  { path: '/tree', label: 'Family tree', permission: 'members.view', module: 'familyTree' },
-  { path: '/documents', label: 'Documents', permission: 'documents.view', module: 'documents' },
-  { path: '/gallery', label: 'Photos', permission: 'gallery.view', module: 'gallery' },
-  { path: '/children', label: 'Children', permission: 'children.view', module: 'children' },
-  { path: '/people', label: 'Accounts', permission: 'users.view' },
-  { path: '/activity', label: 'Activity', permission: 'audit.view' },
-  { path: '/settings', label: 'Settings', permission: 'settings.manage' },
-  { path: '/account', label: 'My account' },
+  { path: '/', label: 'Home', icon: 'home', tone: 'home' },
+  { path: '/members', label: 'Family', permission: 'members.view', icon: 'family', tone: 'family' },
+  {
+    path: '/gallery',
+    label: 'Photos',
+    permission: 'gallery.view',
+    module: 'gallery',
+    icon: 'photos',
+    tone: 'photos',
+  },
+  {
+    path: '/documents',
+    label: 'Documents',
+    permission: 'documents.view',
+    module: 'documents',
+    icon: 'documents',
+    tone: 'documents',
+  },
+  {
+    path: '/tree',
+    label: 'Family tree',
+    permission: 'members.view',
+    module: 'familyTree',
+    icon: 'tree',
+    tone: 'tree',
+  },
+  {
+    path: '/children',
+    label: 'Children',
+    permission: 'children.view',
+    module: 'children',
+    icon: 'children',
+    tone: 'children',
+  },
+  {
+    path: '/insurance',
+    label: 'Insurance',
+    permission: 'insurance.view',
+    module: 'insurance',
+    icon: 'insurance',
+    tone: 'insurance',
+  },
+  { path: '/people', label: 'Accounts', permission: 'users.view', icon: 'accounts', tone: 'plain' },
+  {
+    path: '/activity',
+    label: 'Activity',
+    permission: 'audit.view',
+    icon: 'activity',
+    tone: 'plain',
+  },
+  {
+    path: '/settings',
+    label: 'Settings',
+    permission: 'settings.manage',
+    icon: 'settings',
+    tone: 'plain',
+  },
+  { path: '/account', label: 'My account', icon: 'account', tone: 'plain' },
 ];
 
 /** Pages for signed-in people. */
@@ -101,6 +157,11 @@ const PAGES = [
     /^\/children\/([\da-f-]{36})(?:\/(growth|health|school))?$/,
     (view, id, tab) => renderChildPage(view, { user, id, tab }),
   ],
+  [/^\/insurance$/, (view) => renderInsurancePage(view, { user })],
+  [/^\/insurance\/ended$/, (view) => renderInsurancePage(view, { user, ended: true })],
+  [/^\/insurance\/new$/, (view) => renderPolicyEditPage(view, { user })],
+  [/^\/insurance\/([\da-f-]{36})$/, (view, id) => renderPolicyPage(view, { user, id })],
+  [/^\/insurance\/([\da-f-]{36})\/edit$/, (view, id) => renderPolicyEditPage(view, { user, id })],
   [/^\/people$/, (view) => renderPeoplePage(view, { user, onUserChange: updateUser })],
   [/^\/people\/([\da-f-]{36})$/, (view, id) => renderPersonPage(view, { user, id })],
   [/^\/activity$/, (view) => renderActivityPage(view)],
@@ -111,9 +172,15 @@ const PAGES = [
  * on then draws into a detached element instead of over the new page.
  */
 function newView() {
-  const view = el('div');
+  const view = el('div', { class: 'view entering' });
   main.replaceChildren(view);
   return view;
+}
+
+/** Only opening a page is animated, not redrawing it after a change. */
+function settle() {
+  const view = main.firstElementChild;
+  setTimeout(() => view?.classList.remove('entering'), ENTER_MS);
 }
 
 function setUser(next) {
@@ -134,17 +201,12 @@ function showNav(path) {
       (!permission || user.permissions.includes(permission)) &&
       (!module || settings.modules[module]),
   );
-  nav.replaceChildren(
-    ...links.map((link) => {
-      const current =
-        link.path === '/' ? ['/', '/login'].includes(path) : path.startsWith(link.path);
-      return el(
-        'a',
-        { href: `#${link.path}`, ...(current && { 'aria-current': 'page' }) },
-        link.label,
-      );
-    }),
-  );
+  const isCurrent = (link) =>
+    link.path === '/' ? ['/', '/login'].includes(path) : path.startsWith(link.path);
+  const shown = links.map((link) => ({ ...link, current: isCurrent(link) }));
+  drawNavigation(nav, shown);
+  // Each section has its own colour.
+  main.className = `tone-${shown.find(({ current }) => current)?.tone ?? 'home'}`;
 }
 
 function showLogin(notice) {
@@ -206,7 +268,7 @@ async function route() {
   return renderDashboardPage(view, { user });
 }
 
-const navigate = () => route().catch(showProblem);
+const navigate = () => route().catch(showProblem).finally(settle);
 
 logoutButton.addEventListener('click', async () => {
   try {

@@ -1,5 +1,5 @@
 import type pg from 'pg';
-import { recordType, type ChildInput, type RecordTypeName } from './children.schemas.js';
+import type { ChildInput } from './children.schemas.js';
 
 type Db = pg.Pool | pg.PoolClient;
 
@@ -15,7 +15,6 @@ export interface Child extends ChildSummary, ChildInput {
   version: number;
   archived: boolean;
 }
-export type ChildRecord = Record<string, unknown> & { id: string; version: number };
 export interface DueItem {
   childId: string;
   childName: string;
@@ -108,78 +107,6 @@ export async function setArchived(
       WHERE family_id = $1 AND member_id = $2`,
     [familyId, id, archived],
   );
-}
-
-// Records. Table and column names come from RECORD_TYPES, never from a request.
-
-export async function listRecords(
-  db: Db,
-  familyId: string,
-  childId: string,
-  name: RecordTypeName,
-): Promise<ChildRecord[]> {
-  const { table, columns, numeric = [], order } = recordType(name);
-  const selected = Object.entries(columns).map(
-    ([field, column]) => `${column}${numeric.includes(field) ? '::float8' : ''} AS "${field}"`,
-  );
-  const { rows } = await db.query<ChildRecord>(
-    `SELECT id, version, ${selected.join(', ')} FROM ${table}
-      WHERE family_id = $1 AND child_id = $2 ORDER BY ${order}, created_at DESC, id`,
-    [familyId, childId],
-  );
-  return rows;
-}
-
-export async function insertRecord(
-  db: Db,
-  familyId: string,
-  childId: string,
-  name: RecordTypeName,
-  input: Record<string, unknown>,
-): Promise<string> {
-  const { table, columns } = recordType(name);
-  const fields = Object.keys(columns);
-  const { rows } = await db.query<{ id: string }>(
-    `INSERT INTO ${table} (family_id, child_id, ${Object.values(columns).join(', ')})
-     VALUES ($1, $2, ${fields.map((_, index) => `$${index + 3}`).join(', ')}) RETURNING id`,
-    [familyId, childId, ...fields.map((field) => input[field])],
-  );
-  return rows[0]!.id;
-}
-
-/** False if it is gone or was changed since `version` was loaded. */
-export async function updateRecord(
-  db: Db,
-  familyId: string,
-  childId: string,
-  name: RecordTypeName,
-  recordId: string,
-  version: number,
-  input: Record<string, unknown>,
-): Promise<boolean> {
-  const { table, columns } = recordType(name);
-  const entries = Object.entries(columns);
-  const { rowCount } = await db.query(
-    `UPDATE ${table} SET version = version + 1,
-            ${entries.map(([, column], index) => `${column} = $${index + 5}`).join(', ')}
-      WHERE family_id = $1 AND child_id = $2 AND id = $3 AND version = $4`,
-    [familyId, childId, recordId, version, ...entries.map(([field]) => input[field])],
-  );
-  return rowCount === 1;
-}
-
-export async function deleteRecord(
-  db: Db,
-  familyId: string,
-  childId: string,
-  name: RecordTypeName,
-  recordId: string,
-): Promise<boolean> {
-  const { rowCount } = await db.query(
-    `DELETE FROM ${recordType(name).table} WHERE family_id = $1 AND child_id = $2 AND id = $3`,
-    [familyId, childId, recordId],
-  );
-  return rowCount === 1;
 }
 
 /** For the start page: not yet given or paid, and due by `until`. Overdue ones come first. */

@@ -21,6 +21,8 @@ import { DocumentsService } from './modules/documents/documents.service.js';
 import { documentsRoutes } from './modules/documents/documents.routes.js';
 import { MembersService } from './modules/members/members.service.js';
 import { membersRoutes } from './modules/members/members.routes.js';
+import { insuranceRoutes } from './modules/insurance/insurance.routes.js';
+import { InsuranceService } from './modules/insurance/insurance.service.js';
 import { childrenRoutes } from './modules/children/children.routes.js';
 import { ChildrenService } from './modules/children/children.service.js';
 import { galleryRoutes } from './modules/gallery/gallery.routes.js';
@@ -112,13 +114,23 @@ export function createApp({
     galleryRoutes(gallery, storage),
   );
   const children = new ChildrenService(pool, settings);
+  const insurance = new InsuranceService(pool, settings);
+  app.use(
+    '/api/insurance',
+    requireAuth,
+    requireModule(settings, 'insurance'),
+    insuranceRoutes(insurance),
+  );
   app.use(
     '/api/children',
     requireAuth,
     requireModule(settings, 'children'),
     childrenRoutes(children),
   );
-  app.use('/api/dashboard', dashboardRoutes(pool, documents, gallery, children, settings));
+  app.use(
+    '/api/dashboard',
+    dashboardRoutes(pool, documents, gallery, children, insurance, settings),
+  );
   const mover = new StorageMover(pool, storage, settings, logger);
   app.use('/api/settings', settingsRoutes(settings, mover, pool, storage));
   app.use('/api', notFound);

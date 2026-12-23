@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 import { accountFor, E2E_PASSWORD } from './accounts.js';
+import { openPage } from './navigation.js';
 
 test("record a child's birth, growth, health, school and milestones", async ({ page }, info) => {
   const problems: string[] = [];
@@ -21,7 +22,7 @@ test("record a child's birth, growth, health, school and milestones", async ({ p
   await page.getByRole('button', { name: 'Add person' }).click();
   await expect(page.getByRole('heading', { name: `Edit ${name}` })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Children', exact: true }).click();
+  await openPage(page, 'Children');
   await page.getByLabel('Family member').selectOption({ label: name });
   await page.getByRole('button', { name: 'Add child' }).click();
   await page.getByRole('link', { name: 'Edit birth' }).click();

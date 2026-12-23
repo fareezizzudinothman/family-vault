@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 import { createPdf } from '../../frontend/src/js/utils/export-image.js';
 import { accountFor, E2E_PASSWORD } from './accounts.js';
+import { openPage } from './navigation.js';
 
 /** A red picture of 64 × 48 pixels. */
 const JPEG_2000 = Buffer.from(
@@ -19,7 +20,7 @@ test('add, preview, find, change and delete documents', async ({ page }, info) =
   await page.getByLabel('Email').fill(accountFor('documents', info.project.name));
   await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD);
   await page.getByRole('button', { name: 'Log in' }).click();
-  await page.getByRole('link', { name: 'Documents', exact: true }).click();
+  await openPage(page, 'Documents');
   await expect(page.getByText('No documents found.')).toBeVisible();
 
   const jpeg = await sharp({ create: { width: 400, height: 280, channels: 3, background: '#a33' } })

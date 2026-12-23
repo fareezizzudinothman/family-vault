@@ -87,8 +87,28 @@ export function describeDevice(userAgent) {
   return [browser ?? 'Browser', system && `on ${system}`].filter(Boolean).join(' ');
 }
 
-/** An amount in the family's currency. */
-export const formatMoney = (amount) =>
-  new Intl.NumberFormat(undefined, { style: 'currency', currency: settings.currency }).format(
-    amount,
-  );
+/** An amount in the family's currency. `digits` limits the decimals. */
+export const formatMoney = (amount, digits) =>
+  new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency: settings.currency,
+    ...(digits !== undefined && { maximumFractionDigits: digits, minimumFractionDigits: digits }),
+  }).format(amount);
+
+/** "Wednesday, 23 December", for `YYYY-MM-DD`. */
+export const formatLongDate = (value) =>
+  new Intl.DateTimeFormat(LOCALES[settings.dateFormat === 'ymd' ? 'auto' : settings.dateFormat], {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(`${value}T00:00:00Z`));
+
+/** How far away a date is: "today", "in 5 days", "3 months ago". */
+export function inDays(date) {
+  const days = Math.round((Date.parse(date) - Date.parse(today())) / 86_400_000);
+  const words = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  if (Math.abs(days) < 60) return words.format(days, 'day');
+  if (Math.abs(days) < 730) return words.format(Math.trunc(days / 30.44), 'month');
+  return words.format(Math.trunc(days / 365.25), 'year');
+}

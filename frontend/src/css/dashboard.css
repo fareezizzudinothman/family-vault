@@ -1,0 +1,324 @@
+/* The start page: tiles of different sizes, and the house. */
+
+.bento {
+  display: grid;
+  gap: 1rem;
+}
+
+.bento > * {
+  margin: 0;
+  min-width: 0;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 1rem;
+}
+
+.tile {
+  display: grid;
+  gap: 0.125rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.tile strong {
+  margin-top: 0.5rem;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 2.25rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+@media (width >= 48rem) {
+  .bento {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .bento > * {
+    grid-column: 1 / -1;
+  }
+
+  .bento > .wide {
+    grid-column: span 4;
+  }
+
+  .bento > .narrow {
+    grid-column: span 2;
+  }
+
+  .bento > .half {
+    grid-column: span 3;
+  }
+}
+
+@media (48rem <= width < 72rem) {
+  .bento > .wide,
+  .bento > .narrow {
+    grid-column: span 3;
+  }
+}
+
+.hero,
+.welcome {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: linear-gradient(var(--sky-top), var(--sky-low));
+  color: var(--sky-ink);
+}
+
+.hero {
+  display: grid;
+  align-items: center;
+  min-height: 17rem;
+}
+
+.hero-text {
+  position: relative;
+  max-width: 32rem;
+  padding: 1.5rem;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  letter-spacing: -0.025em;
+}
+
+.hero-date,
+.hero-family {
+  margin: 0;
+}
+
+.hero-date {
+  font-weight: 600;
+}
+
+.hero .actions {
+  margin: 1.25rem 0 0;
+}
+
+.hero .button-link {
+  border-color: transparent;
+  background: var(--sky-button);
+  color: var(--sky-button-ink);
+}
+
+.welcome {
+  height: 11rem;
+  margin-bottom: 1.5rem;
+}
+
+.scene {
+  overflow: visible;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* On phones the text needs the space above the house. */
+@media (width < 48rem) {
+  .hero {
+    padding-bottom: 8.5rem;
+  }
+
+  .hero .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .hero .button-link {
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+    justify-content: center;
+  }
+
+  .hero .scene {
+    top: auto;
+    height: 11rem;
+  }
+}
+
+.sky-dawn {
+  --sky-top: light-dark(#ffd9b8, #51405a);
+  --sky-low: light-dark(#fff0d6, #8c5f5b);
+  --sky-ink: light-dark(#3d2417, #fff3e6);
+  --sun: light-dark(#ff9d5c, #ffb27d);
+  --hill: light-dark(#8fae6b, #3f5a3f);
+  --hill-far: light-dark(#bccd99, #54694f);
+  --window: light-dark(#ffe9a8, #ffdc80);
+  --star: 0;
+}
+
+.sky-day {
+  --sky-top: light-dark(#a9dcf2, #21506b);
+  --sky-low: light-dark(#e6f6f5, #3f7a86);
+  --sky-ink: light-dark(#0f3340, #f1fbff);
+  --sun: light-dark(#ffcf4d, #ffd970);
+  --hill: light-dark(#6fae6a, #2f6245);
+  --hill-far: light-dark(#a6d19a, #437558);
+  --window: light-dark(#cfeaf5, #a8d4e2);
+  --star: 0;
+}
+
+.sky-dusk {
+  --sky-top: light-dark(#6b4c8c, #38294f);
+  --sky-low: light-dark(#f08c6c, #8f4a4a);
+  --sky-ink: #fff6ee;
+  --sun: #ffb35c;
+  --hill: light-dark(#3f6350, #26443a);
+  --hill-far: light-dark(#6d6f73, #45485a);
+  --window: #ffdf8a;
+  --star: 0.5;
+}
+
+.sky-night {
+  --sky-top: #101f3c;
+  --sky-low: #2c4a6e;
+  --sky-ink: #f2f6ff;
+  --sun: #f4efd9;
+  --hill: #1d3d3b;
+  --hill-far: #28505a;
+  --window: #ffdb7a;
+  --star: 1;
+}
+
+.hero,
+.welcome {
+  --sky-button: light-dark(#ffffffd9, #0f1b1ecc);
+  --sky-button-ink: light-dark(#173a3a, #f1f7f6);
+}
+
+.scene-sun {
+  fill: var(--sun);
+}
+
+.scene-stars {
+  fill: #fff;
+  opacity: var(--star);
+}
+
+.scene-cloud {
+  fill: #fff;
+  opacity: 0.55;
+}
+
+.sky-night .scene-cloud {
+  opacity: 0.12;
+}
+
+.sky-dusk .scene-cloud {
+  opacity: 0.25;
+}
+
+.scene-hill {
+  fill: var(--hill);
+}
+
+.scene-hill-far {
+  fill: var(--hill-far);
+}
+
+.scene-leaves {
+  fill: color-mix(in oklab, var(--hill) 82%, #0a3a20);
+}
+
+.scene-trunk {
+  stroke: #6d4c35;
+  stroke-width: 4;
+}
+
+.scene-wall {
+  fill: #fff4e2;
+}
+
+.scene-roof {
+  fill: #b9502c;
+}
+
+.scene-chimney {
+  fill: #8f3d22;
+}
+
+.scene-door {
+  fill: #1f5f5b;
+}
+
+.scene-window {
+  fill: var(--window);
+}
+
+.sky-night .scene-wall {
+  fill: #c9c5c0;
+}
+
+.due {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+}
+
+.due-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.all-done {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin: 0;
+}
+
+.mosaic {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.mosaic .photo:first-child {
+  grid-area: span 2 / span 2;
+}
+
+.mosaic .photo {
+  border-radius: 0.75rem;
+}
+
+.trail {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trail li {
+  position: relative;
+  padding: 0 0 1rem 1.5rem;
+}
+
+.trail li::before {
+  content: '';
+  position: absolute;
+  top: 0.4375rem;
+  left: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.trail li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  bottom: -0.25rem;
+  left: 0.25rem;
+  width: 2px;
+  background: var(--border);
+}
