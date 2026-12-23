@@ -43,14 +43,16 @@ describe('every protected route', () => {
 });
 
 describe('routes every role may read by default', () => {
-  it.each(['/api/members', `/api/members/${SOME_ID}`, `/api/members/${SOME_ID}/photo`])(
-    '%s needs a login and members.view',
-    async (path) => {
-      expect((await request(f.test.app).get(path)).status).toBe(401);
-      const child = await f.person('child', { deny: ['members.view'] });
-      expect((await child.as.get(path)).status).toBe(403);
-    },
-  );
+  it.each([
+    '/api/members',
+    '/api/members/tree',
+    `/api/members/${SOME_ID}`,
+    `/api/members/${SOME_ID}/photo`,
+  ])('%s needs a login and members.view', async (path) => {
+    expect((await request(f.test.app).get(path)).status).toBe(401);
+    const child = await f.person('child', { deny: ['members.view'] });
+    expect((await child.as.get(path)).status).toBe(403);
+  });
 });
 
 describe('family isolation', () => {

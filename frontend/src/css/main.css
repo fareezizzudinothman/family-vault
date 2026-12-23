@@ -340,3 +340,54 @@ button:disabled {
   font-weight: 600;
   text-decoration: none;
 }
+
+.tree {
+  overflow: auto;
+  max-height: 75dvh;
+  margin: 1rem 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+}
+
+.tree svg {
+  display: block;
+  margin: 0 auto;
+}
+
+/* The SVG carries light colours as attributes for export. On screen these take over. */
+.tree .tree-box {
+  fill: var(--bg);
+  stroke: var(--muted);
+}
+
+.tree .tree-focus .tree-box {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.tree .tree-line {
+  stroke: var(--muted);
+}
+
+.tree .tree-name,
+.tree .tree-sign {
+  fill: var(--text);
+}
+
+.tree .tree-detail {
+  fill: var(--muted);
+}
+
+.tree .tree-toggle {
+  cursor: pointer;
+}
+
+.tree .tree-toggle circle {
+  fill: var(--surface);
+  stroke: var(--accent);
+}
+
+main:has(.tree) {
+  max-width: 80rem;
+}

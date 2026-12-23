@@ -17,6 +17,10 @@ export function membersRoutes(members: MembersService): Router {
     res.json({ data: { members: list } });
   });
 
+  router.get('/tree', view, async (req, res) => {
+    res.json({ data: await members.tree(getAuth(req)) });
+  });
+
   router.get('/:id', view, async (req, res) => {
     res.json({ data: { member: await members.get(getAuth(req), idParam(req)) } });
   });

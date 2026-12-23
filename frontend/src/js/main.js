@@ -10,6 +10,7 @@ import {
 } from '../pages/members.page.js';
 import { renderPeoplePage, renderPersonPage } from '../pages/people.page.js';
 import { renderStatusPage } from '../pages/status.page.js';
+import { renderTreePage } from '../pages/tree.page.js';
 import { getSessionUser, logout } from './services/auth.service.js';
 import { el } from './utils/dom.js';
 
@@ -22,6 +23,7 @@ let user = null;
 const NAV = [
   { path: '/', label: 'My account' },
   { path: '/members', label: 'Family', permission: 'members.view' },
+  { path: '/tree', label: 'Family tree', permission: 'members.view' },
   { path: '/people', label: 'Accounts', permission: 'users.view' },
   { path: '/activity', label: 'Activity', permission: 'audit.view' },
 ];
@@ -33,6 +35,7 @@ const PAGES = [
   [/^\/members\/new$/, (view) => renderMemberEditPage(view, { user })],
   [/^\/members\/([\da-f-]{36})$/, (view, id) => renderMemberPage(view, { user, id })],
   [/^\/members\/([\da-f-]{36})\/edit$/, (view, id) => renderMemberEditPage(view, { user, id })],
+  [/^\/tree$/, (view) => renderTreePage(view, { user })],
   [/^\/people$/, (view) => renderPeoplePage(view, { user, onUserChange: updateUser })],
   [/^\/people\/([\da-f-]{36})$/, (view, id) => renderPersonPage(view, { user, id })],
   [/^\/activity$/, (view) => renderActivityPage(view)],

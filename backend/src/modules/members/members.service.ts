@@ -17,6 +17,7 @@ import {
   type MemberInput,
   type RelationshipInput,
 } from './members.schemas.js';
+import { loadTree, type FamilyTree } from './tree.js';
 import { createProfilePhoto } from './photo.js';
 
 export type TimelineEntry = Omit<MemberEvent, 'id'> & { id: string | null };
@@ -38,6 +39,10 @@ export class MembersService {
 
   list(auth: AuthContext, archived: boolean): Promise<MemberSummary[]> {
     return repository.listMembers(this.pool, auth.user.familyId, archived);
+  }
+
+  tree(auth: AuthContext): Promise<FamilyTree> {
+    return loadTree(this.pool, auth.user.familyId);
   }
 
   async get(auth: AuthContext, id: string): Promise<MemberView> {

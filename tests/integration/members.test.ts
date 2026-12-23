@@ -315,6 +315,31 @@ describe('photos', () => {
   });
 });
 
+it('returns the tree of one family, keeping archived people who connect others', async () => {
+  const adult = await f.person('adult');
+  const stranger = await f.person('adult', { familyId: await f.createFamily() });
+  await add(stranger, 'Stranger');
+  const grandpa = await add(adult, 'Grandpa', { dateOfBirth: '1930-01-01' });
+  const father = await add(adult, 'Father', { dateOfBirth: '1960-01-01' });
+  const alone = await add(adult, 'Alone');
+  await adult.as
+    .post(`/api/members/${grandpa}/relationships`)
+    .send({ type: 'child', relatedId: father });
+  for (const id of [grandpa, alone]) await adult.as.post(`/api/members/${id}/archive`);
+
+  const response = await adult.as.get('/api/members/tree');
+  expect(response.body).toMatchObject({
+    data: {
+      members: [
+        { id: grandpa, archived: true },
+        { id: father, archived: false },
+      ],
+      links: [{ type: 'parent', from: grandpa, to: father }],
+      problems: [],
+    },
+  });
+});
+
 it('hides members of other families everywhere', async () => {
   const admin = await f.person('super_admin');
   const stranger = await f.person('super_admin', { familyId: await f.createFamily('Other') });

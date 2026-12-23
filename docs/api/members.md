@@ -3,6 +3,7 @@
 Paths start with `/api/members`. The permission is in brackets.
 
 - `GET /?archived=true` [members.view]: `{ members }`
+- `GET /tree` [members.view]: `{ members, links, problems }` for the family tree
 - `GET /:id` [members.view]: `{ member }` with contacts, relatives and timeline. `identifications` is included only with members.identity.
 - `POST /` [members.manage]: `201 { id }`
 - `PUT /:id` [members.manage]: all details plus `version`. `204`

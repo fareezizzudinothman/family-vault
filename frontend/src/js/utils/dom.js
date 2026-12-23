@@ -3,11 +3,18 @@
  * Properties starting with "on" add event listeners. Null and undefined are left out.
  */
 export function el(tag, props = {}, ...children) {
-  const node = document.createElement(tag);
+  return fill(document.createElement(tag), props, children);
+}
+
+/** The same for SVG elements. */
+export function svg(tag, props = {}, ...children) {
+  return fill(document.createElementNS('http://www.w3.org/2000/svg', tag), props, children);
+}
+
+function fill(node, props, children) {
   for (const [name, value] of Object.entries(props)) {
     if (value === undefined || value === null) continue;
     if (name.startsWith('on')) node.addEventListener(name.slice(2), value);
-    else if (name === 'class') node.className = value;
     else node.setAttribute(name, value);
   }
   node.append(...children);

@@ -1,0 +1,135 @@
+import { drawTree } from '../js/components/family-tree.js';
+import { getTree } from '../js/services/members.service.js';
+import { el } from '../js/utils/dom.js';
+import { downloadPdf, downloadPng } from '../js/utils/export-image.js';
+import { buildGraph } from '../js/utils/tree-graph.js';
+
+const ZOOM = { min: 0.2, max: 2.5, step: 1.25 };
+const FILE_NAME = 'family-tree';
+
+export async function renderTreePage(container, { user }) {
+  const { members, links, problems } = await getTree();
+  const heading = [el('h1', {}, 'Family tree'), el('p', { class: 'lead' }, user.familyName)];
+  if (members.length === 0) {
+    container.replaceChildren(
+      ...heading,
+      el('p', {}, 'Nobody here yet. '),
+      el('a', { href: '#/members' }, 'Add family members first'),
+    );
+    return;
+  }
+
+  const graph = buildGraph(members, links);
+  const collapsed = new Set();
+  const frame = el('div', {
+    class: 'tree',
+    tabindex: '0',
+    role: 'group',
+    'aria-label': 'Tree view',
+  });
+  const error = el('p', { class: 'form-error', role: 'alert' });
+  const focus = el(
+    'select',
+    { id: 'tree-focus', onchange: () => draw() },
+    ...members.map(({ id, fullName }) => el('option', { value: id }, fullName)),
+  );
+  focus.value = members.find(({ userId }) => userId === user.id)?.id ?? members[0].id;
+  let zoom = 1;
+
+  function draw() {
+    const { scrollLeft, scrollTop } = frame;
+    const onToggle = (id) => {
+      if (!collapsed.delete(id)) collapsed.add(id);
+      draw();
+      // Redrawing replaced the button that had the focus.
+      frame.querySelector(`[data-person="${id}"]`)?.focus();
+    };
+    frame.replaceChildren(drawTree({ graph, focus: focus.value, collapsed, zoom, onToggle }));
+    frame.scrollLeft = scrollLeft;
+    frame.scrollTop = scrollTop;
+  }
+
+  function zoomTo(value) {
+    const next = Math.min(ZOOM.max, Math.max(ZOOM.min, value));
+    // Keep the middle of the view in the middle.
+    const middleX = (frame.scrollLeft + frame.clientWidth / 2) / zoom;
+    const middleY = (frame.scrollTop + frame.clientHeight / 2) / zoom;
+    zoom = next;
+    draw();
+    frame.scrollLeft = middleX * zoom - frame.clientWidth / 2;
+    frame.scrollTop = middleY * zoom - frame.clientHeight / 2;
+  }
+  const fit = () => {
+    const width = Number(frame.firstChild.getAttribute('data-width'));
+    zoomTo(Math.min(1, frame.clientWidth / width));
+  };
+
+  frame.addEventListener(
+    'wheel',
+    (event) => {
+      // Ctrl + wheel is also what a trackpad pinch sends. A plain wheel still scrolls.
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      zoomTo(zoom * Math.exp(-event.deltaY / 300));
+    },
+    { passive: false },
+  );
+
+  const button = (label, action, name) =>
+    el(
+      'button',
+      {
+        type: 'button',
+        class: 'secondary',
+        'aria-label': name,
+        onclick: async () => {
+          error.textContent = '';
+          try {
+            await action();
+          } catch (problem) {
+            error.textContent = problem.message;
+          }
+        },
+      },
+      label,
+    );
+
+  container.replaceChildren(
+    ...heading,
+    el(
+      'div',
+      { class: 'field' },
+      el('label', { for: 'tree-focus' }, 'Show how people are related to'),
+      focus,
+    ),
+    el(
+      'div',
+      { class: 'actions' },
+      button('−', () => zoomTo(zoom / ZOOM.step), 'Zoom out'),
+      button('+', () => zoomTo(zoom * ZOOM.step), 'Zoom in'),
+      button('Fit', fit),
+      button('Save image', () => downloadPng(frame.firstChild, FILE_NAME)),
+      button('Save PDF', () => downloadPdf(frame.firstChild, FILE_NAME)),
+    ),
+    error,
+    frame,
+    ...(problems.length
+      ? [
+          el(
+            'section',
+            { class: 'card' },
+            el('h2', {}, 'Please check'),
+            el(
+              'ul',
+              { class: 'list' },
+              ...problems.map(({ memberIds, message }) =>
+                el('li', {}, el('a', { href: `#/members/${memberIds[0]}` }, message)),
+              ),
+            ),
+          ),
+        ]
+      : []),
+  );
+  draw();
+  fit();
+}

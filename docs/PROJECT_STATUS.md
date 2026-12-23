@@ -3,9 +3,9 @@
 Last updated: 2026-12-23
 
 - User verified phases: 01, 02.
-- Built and tested, awaiting verification: **03, User Management and RBAC**, and **04, Family Members**.
+- Built and tested, awaiting verification: **03, User Management and RBAC**, **04, Family Members**, and **05, Family Tree**.
 - Phases advance automatically while all tests pass (owner decision, 2026-12-23).
-- Test results: 206 unit, integration and security tests and 18 browser tests pass.
+- Test results: 218 unit, integration and security tests and 20 browser tests pass.
 - Branches are local only.
 
 ## Waiting on the owner
@@ -19,6 +19,7 @@ Last updated: 2026-12-23
 
 ## Known limitations
 
+- The family tree does not tell half, step or adopted relatives apart.
 - Documents, photos and insurance do not appear on profiles until their phases are built.
 - iPhone photos in HEIC format are accepted only if the phone converts them to JPEG, which Safari normally does.
 - People cannot change their own display name; an administrator can.

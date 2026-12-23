@@ -2,7 +2,7 @@
 
 A private web application for one family's records: people, documents, photos, insurance, vehicles and more.
 
-**Status:** Phases 01 and 02 are verified. Phases 03 (users and roles) and 04 (family members) are built and awaiting owner verification. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+**Status:** Phases 01 and 02 are verified. Phases 03 (users and roles), 04 (family members) and 05 (family tree) are built and awaiting owner verification. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 
 ## Run it locally
 
@@ -43,7 +43,7 @@ To run the app in a container instead of `npm run dev`: `docker compose --profil
 - [Architecture](docs/ARCHITECTURE.md) and [coding conventions](docs/CODING_CONVENTIONS.md)
 - [Database](databases/DATABASE.md) and [database changelog](databases/DATABASE_CHANGELOG.md)
 - [Storage](docs/STORAGE_ARCHITECTURE.md), [security](docs/SECURITY.md), [testing](docs/TESTING_STRATEGY.md), [deployment](docs/DEPLOYMENT.md)
-- Modules: [authentication](docs/modules/authentication.md), [user management](docs/modules/user-management.md), [family members](docs/modules/family-members.md)
+- Modules: [authentication](docs/modules/authentication.md), [user management](docs/modules/user-management.md), [family members](docs/modules/family-members.md), [family tree](docs/modules/family-tree.md)
 - API: [health](docs/api/health.md), [authentication](docs/api/auth.md), [users](docs/api/users.md), [members](docs/api/members.md)
 - `.claude/skills/`: one skill per function, used by Claude Code
 - [CLAUDE.md](CLAUDE.md): the owner's master instructions

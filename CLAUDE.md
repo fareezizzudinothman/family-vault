@@ -1674,9 +1674,9 @@ Last updated: 2026-12-23
 
 ## Current State
 
-- Current phase: PHASE 04 - Family Members (built and tested). Next: PHASE 05.
+- Current phase: PHASE 05 - Family Tree (built and tested). Next: PHASE 06, after the owner has applied the patches and tried the app.
 - User verified phases: 01, 02.
-- Built and tested, awaiting verification: 03, 04.
+- Built and tested, awaiting verification: 03, 04, 05.
 - Owner to do: apply the patches in `databases/patches/pending/` in order, then try the app.
 - Outstanding issues: System Settings and the Dashboard have no phase in the roadmap; owner to decide (see docs/PROJECT_STATUS.md).
 
@@ -1696,7 +1696,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 - [V] PHASE 02 - Authentication
 - [x] PHASE 03 - User Management and RBAC
 - [x] PHASE 04 - Family Members
-- [ ] PHASE 05 - Family Tree
+- [x] PHASE 05 - Family Tree
 - [ ] PHASE 06 - Document Vault
 - [ ] PHASE 07 - Photo and Video Gallery
 - [ ] PHASE 08 - Children Management
@@ -1715,6 +1715,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-23: Phase 05 built and tested on branch `feature/phase-05-family-tree`. No database patch needed.
 - 2026-12-23: Phase 04 built and tested on branch `feature/phase-04-family-members`.
 - 2026-12-23: Phase 03 built and tested on branch `feature/phase-03-user-management`. Continuing automatically, as the owner decided.
 - 2026-12-23: Phase 02 USER VERIFIED by the owner. Phase 03 started.
