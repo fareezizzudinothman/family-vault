@@ -1,5 +1,5 @@
 -- Reference copy of the current structure. Do not run: use databases/patches.
--- Introduced by 0001_core_foundation.
+-- Schema: family_vault. Introduced by 0001_core_foundation.
 
 CREATE TABLE schema_patches (
   patch_name  text        PRIMARY KEY CHECK (patch_name ~ '^[0-9]{4}_[a-z0-9_]+$'),

@@ -25,6 +25,8 @@ export function createDatabasePool(
     // The server cancels a slow query; the client limit covers an unresponsive server.
     statement_timeout: config.queryTimeoutMs,
     query_timeout: config.queryTimeoutMs + 1_000,
+    // Lets queries name tables without repeating the schema.
+    options: `-c search_path=${config.schema}`,
     application_name: 'family-vault',
   });
   // Without a listener, losing an idle connection would crash the process.

@@ -10,10 +10,10 @@ description: Create, test, or explain a Family Vault SQL patch and its rollback.
 ## Create
 
 1. Next number: look in `databases/patches/pending/` and `applied/`. Name: `NNNN_short_name`.
-2. Write `pending/NNNN_short_name.sql`, copying the header style of an existing patch: purpose, affects, depends on, rollback. Wrap in `BEGIN`/`COMMIT` and insert its row in `schema_patches`.
+2. Write `pending/NNNN_short_name.sql`, copying the header style of an existing patch: purpose, affects, depends on, rollback. Wrap in `BEGIN`/`COMMIT`, start with `SET LOCAL search_path = family_vault;`, and insert its row in `schema_patches`.
 3. Write `rollback/NNNN_short_name.sql`. State in capitals what data it deletes.
 4. Every table with family data has `family_id uuid NOT NULL REFERENCES families (id)`. Refer to people with a composite key such as `FOREIGN KEY (x_id, family_id) REFERENCES users (id, family_id)`, so records cannot cross families.
-5. Grant `family_vault_app` only what the code uses. History tables get no UPDATE or DELETE.
+5. Grant `iprfamily_vault` only what the code uses. History tables get no UPDATE or DELETE.
 6. If the patch changes existing rows, add a test that starts with old data.
 7. Add the name to `databases/connection/required-patches.ts`, a reference copy in `databases/schema/<module>/`, and an entry in `databases/DATABASE_CHANGELOG.md`.
 

@@ -35,6 +35,7 @@ describe('loadAppConfig', () => {
     ['MAX_FILE_SIZE', { MAX_FILE_SIZE: '0' }],
     ['DB_PASSWORD', { DB_PASSWORD: '' }],
     ['DB_HOST', { DB_HOST: undefined }],
+    ['DB_SCHEMA', { DB_SCHEMA: 'x -c role=admin' }],
     ['DB_SSL', { DB_SSL: 'yes' }],
     ['APP_ENCRYPTION_KEY', { APP_ENCRYPTION_KEY: 'too-short' }],
     ['APP_URL', { APP_URL: 'javascript:alert(1)' }],

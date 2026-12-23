@@ -1,5 +1,5 @@
 -- Reference copy of the current structure. Do not run: use databases/patches.
--- Introduced by 0002_authentication.
+-- Schema: family_vault. Introduced by 0002_authentication.
 
 CREATE TABLE users (
   id                  uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -74,7 +74,7 @@ CREATE TABLE user_recovery_codes (
   CONSTRAINT user_recovery_codes_user_code_key UNIQUE (user_id, code_hash)
 );
 
-GRANT SELECT, INSERT, UPDATE ON users TO family_vault_app;
+GRANT SELECT, INSERT, UPDATE ON users TO iprfamily_vault;
 GRANT SELECT, INSERT, UPDATE, DELETE
   ON sessions, password_reset_tokens, login_attempts, user_totp, user_recovery_codes
-  TO family_vault_app;
+  TO iprfamily_vault;

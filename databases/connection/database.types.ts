@@ -2,6 +2,7 @@ export interface DatabaseConfig {
   host: string;
   port: number;
   database: string;
+  schema: string;
   user: string;
   password: string;
   ssl: boolean;

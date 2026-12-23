@@ -5,6 +5,7 @@
 --               whole rollback is cancelled. Roll back later patches first.
 
 BEGIN;
+SET LOCAL search_path = family_vault;
 
 DROP TABLE member_events, member_relationships, member_identifications, member_emergency_contacts,
   member_addresses, member_phones, family_members;

@@ -14,6 +14,8 @@ let pool: pg.Pool;
 beforeAll(async () => {
   db = await createTestDatabase();
   pool = createDatabasePool({ ...db.config, queryTimeoutMs: 300 }, () => undefined);
+  await db.owner.query(`CREATE SCHEMA ${db.config.schema}`);
+  await db.owner.query(`GRANT USAGE ON SCHEMA ${db.config.schema} TO ${db.config.user}`);
   await db.owner.query('CREATE TABLE items (name text)');
   await db.owner.query(`GRANT SELECT, INSERT ON items TO ${db.config.user}`);
 });
@@ -101,9 +103,10 @@ describe('SQL patches', () => {
     const objects = async () =>
       (
         await patchDb.owner.query<{ name: string }>(`
-          SELECT relname AS name FROM pg_class WHERE relnamespace = 'public'::regnamespace
+          SELECT c.relname AS name FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+           WHERE n.nspname IN ('public', 'family_vault')
           UNION ALL
-          SELECT proname FROM pg_proc WHERE pronamespace = 'public'::regnamespace`)
+          SELECT nspname FROM pg_namespace WHERE nspname = 'family_vault'`)
       ).rows;
 
     try {

@@ -8,6 +8,7 @@
 -- Run manually. The application never runs this file.
 
 BEGIN;
+SET LOCAL search_path = family_vault;
 
 CREATE TABLE users (
   id                  uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -82,10 +83,10 @@ CREATE TABLE user_recovery_codes (
   CONSTRAINT user_recovery_codes_user_code_key UNIQUE (user_id, code_hash)
 );
 
-GRANT SELECT, INSERT, UPDATE ON users TO family_vault_app;
+GRANT SELECT, INSERT, UPDATE ON users TO iprfamily_vault;
 GRANT SELECT, INSERT, UPDATE, DELETE
   ON sessions, password_reset_tokens, login_attempts, user_totp, user_recovery_codes
-  TO family_vault_app;
+  TO iprfamily_vault;
 
 INSERT INTO schema_patches (patch_name, description)
 VALUES ('0002_authentication', 'Users, sessions, password recovery, login throttling, two-step login');

@@ -6,10 +6,10 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DB_NAME:-family_vault}
+      POSTGRES_DB: ${DB_NAME:-pdb}
       POSTGRES_USER: ${DB_OWNER_USER:-family_vault_owner}
       POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?run npm run setup:env first}
-      APP_DB_USER: ${DB_USER:-family_vault_app}
+      APP_DB_USER: ${DB_USER:-iprfamily_vault}
       APP_DB_PASSWORD: ${DB_PASSWORD:?run npm run setup:env first}
     ports:
       - '127.0.0.1:${DB_PORT:-55417}:5432'
@@ -31,10 +31,10 @@ services:
     # Unsafe for real data, fine here: nothing needs to survive a crash.
     command: ['-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off']
     environment:
-      POSTGRES_DB: ${DB_NAME:-family_vault}
+      POSTGRES_DB: ${DB_NAME:-pdb}
       POSTGRES_USER: ${DB_OWNER_USER:-family_vault_owner}
       POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?run npm run setup:env first}
-      APP_DB_USER: ${DB_USER:-family_vault_app}
+      APP_DB_USER: ${DB_USER:-iprfamily_vault}
       APP_DB_PASSWORD: ${DB_PASSWORD:?run npm run setup:env first}
     ports:
       - '127.0.0.1:${TEST_DB_PORT:-55419}:5432'
@@ -68,8 +68,9 @@ services:
       MAIL_DRIVER: none
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_NAME: ${DB_NAME:-family_vault}
-      DB_USER: ${DB_USER:-family_vault_app}
+      DB_NAME: ${DB_NAME:-pdb}
+      DB_SCHEMA: ${DB_SCHEMA:-family_vault}
+      DB_USER: ${DB_USER:-iprfamily_vault}
       DB_PASSWORD: ${DB_PASSWORD:?run npm run setup:env first}
       STORAGE_ROOT: /data/storage
       MAX_FILE_SIZE: ${MAX_FILE_SIZE:-52428800}

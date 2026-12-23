@@ -9,6 +9,7 @@
 -- Run manually. The application never runs this file.
 
 BEGIN;
+SET LOCAL search_path = family_vault;
 
 CREATE TABLE family_members (
   id            uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -126,11 +127,11 @@ CREATE TABLE member_events (
 );
 CREATE INDEX member_events_member_idx ON member_events (member_id, happened_on);
 
-GRANT SELECT, INSERT, UPDATE ON family_members TO family_vault_app;
+GRANT SELECT, INSERT, UPDATE ON family_members TO iprfamily_vault;
 GRANT SELECT, INSERT, DELETE
   ON member_phones, member_addresses, member_emergency_contacts, member_identifications,
      member_relationships, member_events
-  TO family_vault_app;
+  TO iprfamily_vault;
 
 INSERT INTO schema_patches (patch_name, description)
 VALUES ('0004_family_members', 'Family member profiles, contacts, identification, relationships, timeline');

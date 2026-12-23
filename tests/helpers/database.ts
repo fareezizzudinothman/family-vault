@@ -35,7 +35,8 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   await admin.query(`CREATE DATABASE ${name}`);
   await admin.query(`GRANT CONNECT ON DATABASE ${name} TO ${pg.escapeIdentifier(base.user)}`);
 
-  const owner = new pg.Client({ ...ownerLogin, database: name });
+  const options = `-c search_path=${base.schema}`;
+  const owner = new pg.Client({ ...ownerLogin, database: name, options });
   await owner.connect();
 
   return {

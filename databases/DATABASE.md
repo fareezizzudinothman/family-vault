@@ -2,12 +2,17 @@
 
 PostgreSQL 17, accessed with `pg` and parameterized SQL. No ORM and no automatic migrations.
 
+## Names
+
+- Database `pdb`, schema `family_vault`. Nothing is stored in the `public` schema.
+- The app sets `search_path` to `DB_SCHEMA` on each connection, so queries do not name the schema. Each patch sets it with `SET LOCAL search_path`.
+
 ## Accounts
 
 - `family_vault_owner` owns the schema. Used by Docker, the patch script and the tests. The app does not use it.
-- `family_vault_app` is the application login. It cannot create, alter or drop tables. Each patch grants it only the row access it needs.
+- `iprfamily_vault` is the application login. It cannot create, alter or drop tables. Each patch grants it only the row access it needs.
 
-Patches refer to `family_vault_app` by name, so keep `DB_USER` at that value.
+Patches refer to `iprfamily_vault` by name, so keep `DB_USER` at that value.
 
 ## First-time setup
 
@@ -31,7 +36,7 @@ To undo it: `npm run db:apply -- 0001_core_foundation --rollback`. A rollback ca
 See what has been applied:
 
 ```bash
-docker compose exec postgres psql -U family_vault_owner -d family_vault -c 'SELECT * FROM schema_patches'
+docker compose exec postgres psql -U family_vault_owner -d pdb -c 'SELECT * FROM family_vault.schema_patches'
 ```
 
 After you confirm a patch is applied, its file moves from `patches/pending/` to `patches/applied/`.
@@ -41,7 +46,7 @@ After you confirm a patch is applied, its file moves from `patches/pending/` to 
 - Name: `NNNN_short_name.sql`, with a file of the same name in `patches/rollback/`.
 - Header: purpose, affected tables, dependencies.
 - Wrap in `BEGIN`/`COMMIT`, and insert its own row into `schema_patches`.
-- Grant `family_vault_app` the minimum access.
+- Grant `iprfamily_vault` the minimum access.
 - Update the reference copy in `schema/<module>/` and `DATABASE_CHANGELOG.md`.
 - `npm run test:integration` applies and rolls back every patch in a temporary database.
 - Add its name to `connection/required-patches.ts`, so the app reports when it is missing.
@@ -53,6 +58,6 @@ After you confirm a patch is applied, its file moves from `patches/pending/` to 
 Restore into a new database, check it, and only then decide whether to switch:
 
 ```bash
-docker compose exec postgres createdb -U family_vault_owner family_vault_restored
-docker compose exec -T postgres pg_restore --exit-on-error -U family_vault_owner -d family_vault_restored < databases/backups/<file>.dump
+docker compose exec postgres createdb -U family_vault_owner pdb_restored
+docker compose exec -T postgres pg_restore --exit-on-error -U family_vault_owner -d pdb_restored < databases/backups/<file>.dump
 ```

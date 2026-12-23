@@ -5,6 +5,11 @@ const schema = z.object({
   DB_HOST: z.string().min(1),
   DB_PORT: z.coerce.number().int().min(1).max(65535).default(5432),
   DB_NAME: z.string().min(1),
+  // Checked strictly because it becomes part of a connection option.
+  DB_SCHEMA: z
+    .string()
+    .regex(/^[a-z_][a-z0-9_]{0,62}$/)
+    .default('family_vault'),
   DB_USER: z.string().min(1),
   DB_PASSWORD: z.string().min(1),
   DB_SSL: z.enum(['true', 'false']).default('false'),
@@ -26,6 +31,7 @@ export function loadDatabaseConfig(env: NodeJS.ProcessEnv): DatabaseConfig {
     host: v.DB_HOST,
     port: v.DB_PORT,
     database: v.DB_NAME,
+    schema: v.DB_SCHEMA,
     user: v.DB_USER,
     password: v.DB_PASSWORD,
     ssl: v.DB_SSL === 'true',

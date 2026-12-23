@@ -1686,6 +1686,7 @@ These came after the master information and take priority over it where they dif
 
 - 2026-12-23: Start the next phase automatically when all tests of the current phase pass and there is no problem. This replaces the stop-and-wait rule in sections 15 to 17. A phase finished this way is marked `[x]`, not `[V]`, until the owner verifies it. Stop and ask when a test fails, a decision is needed, or something could affect existing data.
 - 2026-12-23: For every function built, add a skill named after it in `.claude/skills/<name>/SKILL.md`. Update the skill when the function changes.
+- 2026-12-23: Database `pdb`, schema `family_vault`, application user `iprfamily_vault`. The password is temporary and only in `.env`.
 - Unchanged: SQL patches are applied to the development database only by the owner. No pushing or deploying.
 
 ## Phase Status
@@ -1694,10 +1695,10 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 - [V] PHASE 01 - Foundation and Architecture
 - [V] PHASE 02 - Authentication
-- [x] PHASE 03 - User Management and RBAC
-- [x] PHASE 04 - Family Members
-- [x] PHASE 05 - Family Tree
-- [ ] PHASE 06 - Document Vault
+- [V] PHASE 03 - User Management and RBAC
+- [V] PHASE 04 - Family Members
+- [V] PHASE 05 - Family Tree
+- [~] PHASE 06 - Document Vault
 - [ ] PHASE 07 - Photo and Video Gallery
 - [ ] PHASE 08 - Children Management
 - [ ] PHASE 09 - Insurance Management
@@ -1715,6 +1716,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-23: Phases 03, 04 and 05 USER VERIFIED by the owner. Switched to database `pdb`. Phase 06 started.
 - 2026-12-23: Phase 05 built and tested on branch `feature/phase-05-family-tree`. No database patch needed.
 - 2026-12-23: Phase 04 built and tested on branch `feature/phase-04-family-members`.
 - 2026-12-23: Phase 03 built and tested on branch `feature/phase-03-user-management`. Continuing automatically, as the owner decided.

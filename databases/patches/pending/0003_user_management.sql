@@ -10,6 +10,7 @@
 -- Run manually. The application never runs this file.
 
 BEGIN;
+SET LOCAL search_path = family_vault;
 
 CREATE TABLE families (
   id         uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -79,9 +80,9 @@ CREATE TABLE audit_log (
 COMMENT ON TABLE audit_log IS 'Append-only: the application may add and read rows, not change or delete them.';
 CREATE INDEX audit_log_family_idx ON audit_log (family_id, id DESC);
 
-GRANT SELECT, INSERT, UPDATE ON families, invitations TO family_vault_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON user_permissions TO family_vault_app;
-GRANT SELECT, INSERT ON audit_log TO family_vault_app;
+GRANT SELECT, INSERT, UPDATE ON families, invitations TO iprfamily_vault;
+GRANT SELECT, INSERT, UPDATE, DELETE ON user_permissions TO iprfamily_vault;
+GRANT SELECT, INSERT ON audit_log TO iprfamily_vault;
 
 INSERT INTO schema_patches (patch_name, description)
 VALUES ('0003_user_management', 'Families, roles, permissions, invitations, audit log');
