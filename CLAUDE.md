@@ -1734,6 +1734,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-28: README.md is now a landing page with pictures for sharing. Setup and commands are in its lower half. Update it and `docs/images/` when a module is added.
 - 2026-12-28: Complete visual redesign of all pages as a metro map, on branch `feature/ui-redesign` (from `feature/component-library`). Awaiting the owner's approval. Before and after pictures: `docs/ui-ux/FINAL_REDESIGN_REPORT.md`. No backend change and no database patch.
 - 2026-12-28: Interface components in their own folders, with new modal, drawer, wizard, toast, dropdown and drop zone, on branch `feature/component-library`. No database patch needed.
 - 2026-12-28: Photos in the family tree, asked for by the owner, on branch `feature/family-tree-photos` (from `feature/phase-09-insurance` on GitHub). No database patch needed.

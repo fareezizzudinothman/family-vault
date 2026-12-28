@@ -88,6 +88,9 @@ async function capture(browser: Browser, view: keyof typeof VIEWS, login: [strin
       await page.setViewportSize({ width, height: tall });
       await wait(150);
     }
+    // The pointer is still where the last link was, and would highlight something.
+    await page.mouse.move(0, 0);
+    await wait(250);
     await page.screenshot({ path: path.join(target, view, `${name}.png`) });
     await page.setViewportSize({ width, height });
   };

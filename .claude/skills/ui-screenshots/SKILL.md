@@ -11,3 +11,5 @@ Code: `scripts/ui-screenshots.ts`. Run `npm run test:db`, then `npm run screensh
 - It fails when a page logs an error or is wider than the screen.
 - Add new pages to `PAGES`. `{found}` opens the first matching link of the page before.
 - Look at the pictures. The script cannot judge a design.
+
+The pictures in `README.md` are made from the same folder: `node --import tsx scripts/readme-images.ts <folder>`. A new module needs an entry in `SCENES` and a section in the README.

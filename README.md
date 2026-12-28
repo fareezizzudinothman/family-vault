@@ -1,12 +1,85 @@
-# Family Vault
+<div align="center">
 
-A private web application for one family's records: people, documents, photos, insurance, vehicles and more.
+<img src="docs/images/hero.webp" alt="Family Vault on a computer and a phone, with a route map that leads to every part of the family's records" width="100%">
 
-**Status:** Phases 01 to 05 are verified. Phase 06 (documents), the settings, the start page, Phase 07 (photos and videos), Phase 08 (children) and Phase 09 (insurance) are built and awaiting owner verification. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+<h3>The people, papers, photos and policies of one family.<br>Private, organised, and on your own server.</h3>
 
-## Run it locally
+[Look around](#look-around) &nbsp;·&nbsp; [Privacy](#private-by-design) &nbsp;·&nbsp; [Try it](#try-it-yourself) &nbsp;·&nbsp; [Roadmap](#roadmap) &nbsp;·&nbsp; [Documentation](#documentation)
 
-Needs Node.js 24+, Docker with Compose, and OpenSSL.
+</div>
+
+<br>
+
+Where is the birth certificate? When does the passport expire? Who is covered by which policy? Family Vault answers these questions in one place.
+
+It is drawn as a **metro map**: every part of family life is a line with its own colour, and every person, paper and event is a stop on it. The start page also shows what needs attention next, from an expiring licence to a vaccination that is due.
+
+## Look around
+
+<sub>Everyone in these pictures is made up.</sub>
+
+### 🟠 Family
+
+A profile for everyone, with contacts, relatives and a timeline of their life.
+
+<img src="docs/images/family.webp" alt="A family member's profile with a timeline, and the list of family members on a phone" width="100%">
+
+### 🟢 Family tree
+
+Several generations with photos. Point at someone to follow their line, drag to look around, and save the tree as an image or PDF.
+
+<img src="docs/images/tree.webp" alt="The family tree with photos and coloured lines" width="100%">
+
+### 🔵 Documents
+
+Certificates, passports and contracts behind a vault door. Search, tags, versions, expiry dates, previews, and a trash to restore from.
+
+<img src="docs/images/documents.webp" alt="The document vault with a box for each category" width="100%">
+
+### 🔴 Photos and videos
+
+A timeline by month, albums, favourites and a slideshow. Albums can be shared with the family or kept private.
+
+<img src="docs/images/photos.webp" alt="The photo timeline, and a single photo on a phone" width="100%">
+
+### 🟡 Children
+
+Growth charts, vaccinations, school records, and the first steps and first words you want to remember.
+
+<img src="docs/images/children.webp" alt="Growth charts of a child, and milestones on a phone" width="100%">
+
+### 🟣 Insurance
+
+All policies, who they cover, what they cost, and when to renew them. Claims and payments stay with the policy.
+
+<img src="docs/images/insurance.webp" alt="Insurance totals and cover per person, and a policy on a phone" width="100%">
+
+### 🌙 Day and night
+
+Light and dark, on a computer, tablet or phone. If your device asks for less motion, nothing moves.
+
+<img src="docs/images/dark.webp" alt="The start page in dark mode" width="100%">
+
+## Private by design
+
+|                                          |                                                                                                                 |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 🏠 **Your own server**                   | Records and files stay on your disk. No cloud storage.                                                          |
+| 👥 **Everyone sees their part**          | Five roles, from administrator to child, with permissions for each person. The server checks every request.     |
+| 🔑 **Careful logins**                    | Argon2id password hashing, optional two-step login, limits on failed attempts, and a list of logged-in devices. |
+| 🩺 **Extra protection where it matters** | Health records and identity, medical, financial and legal documents need their own permission.                  |
+| 📋 **A record of activity**              | Administrators can see logins and changes.                                                                      |
+
+More in [Security](docs/SECURITY.md).
+
+## Try it yourself
+
+You need Node.js 24 or newer, Docker with Compose, and OpenSSL.
+
+```bash
+git clone --branch feature/ui-redesign https://github.com/fareezizzudinothman/family-vault.git
+cd family-vault
+```
 
 ```bash
 npm install
@@ -31,17 +104,24 @@ After updating the code, run `npm run setup:env` again. It adds new settings and
 
 To run the app in a container instead of `npm run dev`: `docker compose --profile app up -d --build --wait`.
 
-## Continue on another computer
+To look around with a made-up family, run `npm run demo:add` in a second terminal while the app is running. It prints a login.
+
+<details>
+<summary><b>More: another computer, demo data and all commands</b></summary>
+
+<br>
+
+### Continue on another computer
 
 The code is at https://github.com/fareezizzudinothman/family-vault. Follow [prompt.md](prompt.md): it can be given to Claude Code, and also lists every step.
 
 Git does not contain `.env`, the database, the files in `storage/` or the backups. Starting fresh needs none of them. To keep real data, copy them privately; `prompt.md` says how.
 
-## Demo data
+### Demo data
 
 With the app running, `npm run demo:add` creates a made-up family and prints its login. `npm run demo:remove` deletes it again, and nothing else.
 
-## Commands
+### Commands
 
 - `npm test`: unit, integration and security tests, on an in-memory test database it starts itself
 - `npm run test:coverage`: the same, failing below 80% coverage
@@ -51,8 +131,37 @@ With the app running, `npm run demo:add` creates a made-up family and prints its
 - `npm run db:backup`: dump the local database
 - `npm run user:create`, `npm run user:recover`: manage logins on the server
 - `npm run db:down`: stop the database, keeping its data
+- `npm run screenshots -- <folder>`: picture every page with made-up data; `scripts/readme-images.ts` turns them into the pictures above
+
+</details>
+
+## Roadmap
+
+Family Vault is still being built and is **not ready for production yet**.
+
+| Works now                      | Planned                                         |
+| ------------------------------ | ----------------------------------------------- |
+| Accounts and permissions       | Vehicles                                        |
+| Family members and family tree | Property and assets                             |
+| Documents                      | Finances                                        |
+| Photos and videos              | Contacts and emergency information              |
+| Children                       | Calendar and reminders                          |
+| Insurance                      | Notes and household inventory                   |
+| Start page and settings        | Search across everything, optional AI assistant |
+| Phone and tablet layouts       | Installing it as an app                         |
+
+Details: [roadmap](docs/ROADMAP.md) and [project status](docs/PROJECT_STATUS.md).
+
+## Built with
+
+TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 439 server tests and 32 browser tests.
 
 ## Documentation
+
+<details>
+<summary><b>All documents</b></summary>
+
+<br>
 
 - [Project status](docs/PROJECT_STATUS.md) and [roadmap](docs/ROADMAP.md)
 - [Architecture](docs/ARCHITECTURE.md) and [coding conventions](docs/CODING_CONVENTIONS.md)
@@ -62,3 +171,6 @@ With the app running, `npm run demo:add` creates a made-up family and prints its
 - API: [health](docs/api/health.md), [authentication](docs/api/auth.md), [users](docs/api/users.md), [members](docs/api/members.md), [documents](docs/api/documents.md), [gallery](docs/api/gallery.md), [children](docs/api/children.md), [insurance](docs/api/insurance.md), [settings](docs/api/settings.md)
 - `.claude/skills/`: one skill per function, used by Claude Code
 - [CLAUDE.md](CLAUDE.md): the owner's master instructions
+- [Redesign report](docs/ui-ux/FINAL_REDESIGN_REPORT.md), with pictures from before and after
+
+</details>
