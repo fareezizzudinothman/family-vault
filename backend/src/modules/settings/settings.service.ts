@@ -162,7 +162,14 @@ export function defaultSettings(config: Pick<AppConfig, 'auth' | 'storage'>): Se
       currency: 'MYR',
       theme: 'system',
     },
-    modules: { familyTree: true, documents: true, gallery: true, children: true, insurance: true },
+    modules: {
+      familyTree: true,
+      documents: true,
+      gallery: true,
+      children: true,
+      insurance: true,
+      vehicles: true,
+    },
     uploads: {
       maxFileSizeMb: Math.min(
         2048,

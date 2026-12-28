@@ -7,6 +7,14 @@
 - The Settings page shows the database address, but never the password. The activity log does not contain folders.
 - Passwords can never be shorter than 12 characters, and activity logging cannot be turned off.
 
+## Vehicles (Phase 10)
+
+- Vehicles need `vehicles.view`, which viewers and children do not have. This includes loans and chassis numbers.
+- The linked policy is only shown to people with `insurance.view`. Others cannot see, choose or remove it.
+- Linked documents follow their own privacy, as for insurance.
+- Loan references are allowed; the form warns against PINs and passwords.
+- The activity log says that a vehicle changed, without its plate, numbers or amounts.
+
 ## Insurance (Phase 09)
 
 - Policies need `insurance.view`, which viewers and children do not have.

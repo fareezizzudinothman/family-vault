@@ -1674,21 +1674,20 @@ Last updated: 2026-12-28
 
 ## Current State
 
-- Current phase: PHASE 09 (built and tested). Next: PHASE 10.
+- Current phase: PHASE 10 (built and tested). Next: PHASE 11.
 - User verified phases: 01, 02, 03, 04, 05.
-- Built and tested, awaiting verification: 06, System Settings and Dashboard, 07, 08, 09.
+- Built and tested, awaiting verification: 06, System Settings and Dashboard, 07, 08, 09, 10.
 - Owner to do: try the app at http://localhost:3100. The demo login comes from `npm run demo:add`.
-- Outstanding issues: the browser test "add a policy, a payment and a claim" failed once on 2026-12-28 while the container was being built, and could not be made to fail again. Look at it if it returns. Limitations are in docs/PROJECT_STATUS.md.
-- Before Phase 10: the owner must review and approve the redesigned interface. Do not start Phase 10 before that, even though all tests pass.
+- Outstanding issues: none. Never start, stop or rebuild containers while browser tests run: Chrome then cancels requests (`ERR_NETWORK_CHANGED`) and random tests fail. Limitations are in docs/PROJECT_STATUS.md.
 
 ## Continuing on Another Computer
 
 The owner is moving to another laptop. On a new computer, before other work:
 
-1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/premium-redesign`, and each phase branches from the one before.
+1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-10-vehicles` (local until the owner asks to push), and each phase branches from the one before.
 2. `.env`, the database and `storage/` are not in Git. If `.env` is missing, run `npm run setup:env`. Never ask for or write down the old passwords.
 3. On a new, empty database, apply all patches in `databases/patches/pending/` in order. "Applied to the local database" in the changelog means the old laptop.
-4. Run `npm test` and `npm run test:e2e`. Expected after the redesign: 428 server tests and 32 browser tests pass.
+4. Run `npm test` and `npm run test:e2e`. Expected: 456 server tests and 36 browser tests pass.
 5. Start the app with `docker compose --profile app up -d --build --wait app`, then `npm run demo:add`.
 
 ## Owner Decisions
@@ -1705,6 +1704,7 @@ These came after the master information and take priority over it where they dif
 - 2026-12-28: Interface components are in `frontend/src/js/components/<name>/`: listed in `docs/ui-ux/DESIGN_SYSTEM.md`. Use them for new pages.
 - 2026-12-28: The owner rejected the metro map design as childish. The interface is a calm, professional product: warm white, charcoal, deep navy, emerald as second accent. No metaphors, cartoons, large headings or many colours. Each module has a layout that suits its content. Rules and components: `docs/ui-ux/DESIGN_SYSTEM.md`. Backend, database and data stay as they are for design work.
 - 2026-12-28: The storage folder is `storage/` in the project. The setting to move it from the app was removed; this replaces "Storage path management" in section 7. Do not add it again.
+- 2026-12-28: The owner approved the premium interface and asked for more themes at the top right. Never write fixed colours in components, so every theme works.
 - Unchanged: no deploying.
 
 ## Phase Status
@@ -1721,7 +1721,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 - [x] PHASE 07 - Photo and Video Gallery
 - [x] PHASE 08 - Children Management
 - [x] PHASE 09 - Insurance Management
-- [ ] PHASE 10 - Vehicle Management
+- [x] PHASE 10 - Vehicle Management
 - [ ] PHASE 11 - Property and Assets
 - [ ] PHASE 12 - Financial Management
 - [ ] PHASE 13 - Contacts and Emergency
@@ -1735,8 +1735,9 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-28: Phase 10 and six colour themes built and tested on branch `feature/phase-10-vehicles` (from `feature/premium-redesign`). New patch: `0010_vehicles`, applied to the local database.
 - 2026-12-28: Removed moving the storage folder from Settings, asked for by the owner. Default folder: `storage/`. No database patch; the column `system_settings.storage_root` is unused.
-- 2026-12-28: Second complete redesign, now premium and calm, of all pages on branch `feature/premium-redesign` (from `feature/ui-redesign`, not on GitHub yet). Awaiting the owner's approval. Pictures: `docs/ui-ux/FINAL_REDESIGN_REPORT.md`. New demo pictures. No backend change and no database patch.
+- 2026-12-28: Second complete redesign, now premium and calm, of all pages on branch `feature/premium-redesign` (from `feature/ui-redesign`, not on GitHub yet). Approved by the owner. Pictures: `docs/ui-ux/FINAL_REDESIGN_REPORT.md`. New demo pictures. No backend change and no database patch.
 - 2026-12-28: README.md is now a landing page with pictures for sharing. Setup and commands are in its lower half. Update it and `docs/images/` when a module is added.
 - 2026-12-28: Complete visual redesign of all pages as a metro map, on branch `feature/ui-redesign` (from `feature/component-library`). Rejected by the owner and replaced. No backend change and no database patch.
 - 2026-12-28: Interface components in their own folders, with new modal, drawer, wizard, toast, dropdown and drop zone, on branch `feature/component-library`. No database patch needed.

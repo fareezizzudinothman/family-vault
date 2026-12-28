@@ -7,7 +7,7 @@
   padding: 1.5rem 1rem;
   border: 1px dashed var(--field);
   border-radius: var(--radius);
-  background: light-dark(#fbfaf8, #14181d);
+  background: color-mix(in srgb, var(--surface), var(--subtle));
 }
 
 .drop-zone.over {

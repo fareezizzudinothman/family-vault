@@ -43,7 +43,7 @@
     flex-direction: column;
     justify-content: flex-end;
     padding: 3rem;
-    background: #14263c;
+    background: var(--brand);
     color: #ffffff;
   }
 
@@ -61,7 +61,7 @@
     margin-top: 1.5rem;
     padding-top: 1.25rem;
     border-top: 1px solid rgb(255 255 255 / 18%);
-    color: #b4c1d1;
+    color: #c4c9ce;
     font-size: 0.875rem;
   }
 

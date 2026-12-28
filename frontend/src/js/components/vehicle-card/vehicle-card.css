@@ -1,0 +1,68 @@
+/* A vehicle with its plate and the dates to renew. */
+
+.vehicles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.vehicle {
+  position: relative;
+  padding: 1.125rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+}
+
+.vehicle-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.vehicle-head > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.plate {
+  flex: none;
+  padding: 0.1875rem 0.625rem;
+  border: 1px solid var(--field);
+  border-radius: var(--radius-s);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.vehicle dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--border);
+}
+
+.vehicle dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.vehicle dt {
+  color: var(--muted);
+  font-size: var(--small);
+}
+
+.vehicle dd {
+  margin: 0;
+}

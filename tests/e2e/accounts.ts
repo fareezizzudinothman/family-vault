@@ -18,6 +18,8 @@ const SCENARIOS = [
   'gallery',
   'children',
   'insurance',
+  'vehicles',
+  'theme',
   'motion',
 ] as const;
 /** Each test has its own account, so tests can run at the same time. */

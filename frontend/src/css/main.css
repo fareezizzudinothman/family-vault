@@ -115,7 +115,7 @@ button,
 
 .button-link,
 button.secondary {
-  border-color: light-dark(#d3d1c9, #39414b);
+  border-color: var(--border-strong);
   background: var(--surface);
   box-shadow: var(--shadow-s);
   color: var(--text);
@@ -274,7 +274,7 @@ button:disabled {
   padding: 0.4375rem 0.75rem;
   border: 1px solid var(--field);
   border-radius: var(--radius);
-  background-color: light-dark(#ffffff, #12161b);
+  background-color: light-dark(#ffffff, var(--bg));
   color: var(--text);
   font: inherit;
 }
@@ -419,7 +419,7 @@ input[role='switch']::before {
 }
 
 input[role='switch']:checked::before {
-  background: light-dark(#ffffff, #101317);
+  background: light-dark(#ffffff, var(--bg));
   transform: translateX(1rem);
 }
 

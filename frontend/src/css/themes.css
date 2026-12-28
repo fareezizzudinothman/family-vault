@@ -1,0 +1,82 @@
+/* More colours for the same design, chosen with the Theme button. Navy is in tokens.css.
+   Only the shades of surfaces and actions change: --ok, --warn and --bad always mean the same. */
+
+[data-theme='forest'] {
+  --bg: light-dark(#f4f8f5, #0f1411);
+  --side: light-dark(#ebf2ee, #141a16);
+  --surface: light-dark(#ffffff, #181f1b);
+  --subtle: light-dark(#eef4f0, #202924);
+  --border: light-dark(#d9e2dd, #2b342e);
+  --field: light-dark(#7f8983, #6b7870);
+  --text: light-dark(#1c241f, #e8ecea);
+  --muted: light-dark(#57625b, #9faba3);
+  --primary: light-dark(#15482f, #b3d8c1);
+  --primary-strong: light-dark(#093420, #c9e7d4);
+  --on-primary: light-dark(#ffffff, #0c2518);
+  --link: light-dark(#216744, #95cdab);
+  --brand: #082e1c;
+}
+
+[data-theme='ocean'] {
+  --bg: light-dark(#f2f8f9, #0e1415);
+  --side: light-dark(#eaf2f3, #121a1b);
+  --surface: light-dark(#ffffff, #161f20);
+  --subtle: light-dark(#edf4f5, #1e292a);
+  --border: light-dark(#d7e2e3, #283435);
+  --field: light-dark(#7c898a, #67787a);
+  --text: light-dark(#192425, #e7eced);
+  --muted: light-dark(#546264, #9babad);
+  --primary: light-dark(#00474e, #a8d8dd);
+  --primary-strong: light-dark(#003339, #c0e6eb);
+  --on-primary: light-dark(#ffffff, #012528);
+  --link: light-dark(#006670, #82ccd5);
+  --brand: #002e33;
+}
+
+[data-theme='plum'] {
+  --bg: light-dark(#f9f5f8, #161114);
+  --side: light-dark(#f4eef2, #1c161a);
+  --surface: light-dark(#ffffff, #211b1f);
+  --subtle: light-dark(#f6f0f5, #2b2429);
+  --border: light-dark(#e5dde3, #372f35);
+  --field: light-dark(#8c838a, #7c7079);
+  --text: light-dark(#261f24, #eeeaed);
+  --muted: light-dark(#665b63, #afa4ac);
+  --primary: light-dark(#532e4c, #e3c2db);
+  --primary-strong: light-dark(#3d1f37, #f0d5e9);
+  --on-primary: light-dark(#ffffff, #2b1827);
+  --link: light-dark(#76436c, #ddacd1);
+  --brand: #371b31;
+}
+
+[data-theme='clay'] {
+  --bg: light-dark(#fbf5f3, #17110f);
+  --side: light-dark(#f6eeeb, #1e1614);
+  --surface: light-dark(#ffffff, #231b18);
+  --subtle: light-dark(#f8f1ee, #2e2420);
+  --border: light-dark(#e8ddd9, #3a2f2b);
+  --field: light-dark(#8f837e, #80716b);
+  --text: light-dark(#291f1b, #efeae8);
+  --muted: light-dark(#695c56, #b3a49e);
+  --primary: light-dark(#5e2e1a, #eec3b2);
+  --primary-strong: light-dark(#461e0e, #f9d5c8);
+  --on-primary: light-dark(#ffffff, #31180e);
+  --link: light-dark(#854328, #ecad94);
+  --brand: #3e1b0c;
+}
+
+[data-theme='graphite'] {
+  --bg: light-dark(#f7f7f7, #131313);
+  --side: light-dark(#f0f0f0, #181818);
+  --surface: light-dark(#ffffff, #1d1d1d);
+  --subtle: light-dark(#f2f2f2, #262626);
+  --border: light-dark(#dfdfdf, #313131);
+  --field: light-dark(#868686, #747474);
+  --text: light-dark(#222222, #ebebeb);
+  --muted: light-dark(#5f5f5f, #a8a8a8);
+  --primary: light-dark(#3d3d3d, #cecece);
+  --primary-strong: light-dark(#2b2b2b, #dedede);
+  --on-primary: light-dark(#ffffff, #1f1f1f);
+  --link: light-dark(#585858, #bebebe);
+  --brand: #262626;
+}

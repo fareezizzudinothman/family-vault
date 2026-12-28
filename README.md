@@ -54,6 +54,18 @@ All policies, who they cover, what they cost, and when to renew them. Claims and
 
 <img src="docs/images/insurance.webp" alt="Insurance totals and cover per person, and a policy on a phone" width="100%">
 
+### Vehicles
+
+Road tax, insurance and the next service of every car, with its repairs, costs and loan.
+
+<img src="docs/images/vehicles.webp" alt="A vehicle with its service history and costs, and the list of vehicles on a phone" width="100%">
+
+### Your colours
+
+Six colour themes, each in light and dark, behind the Theme button at the top right. Everyone chooses their own.
+
+<img src="docs/images/themes.webp" alt="Two pages in the Forest and Plum themes" width="100%">
+
 ### Day and night
 
 Light and dark, on a computer, tablet or phone. If your device asks for less motion, nothing moves.
@@ -77,7 +89,7 @@ More in [Security](docs/SECURITY.md).
 You need Node.js 24 or newer, Docker with Compose, and OpenSSL.
 
 ```bash
-git clone --branch feature/premium-redesign https://github.com/fareezizzudinothman/family-vault.git
+git clone --branch feature/phase-10-vehicles https://github.com/fareezizzudinothman/family-vault.git
 cd family-vault
 ```
 
@@ -94,6 +106,7 @@ npm run db:apply -- 0006_system_settings
 npm run db:apply -- 0007_gallery
 npm run db:apply -- 0008_children
 npm run db:apply -- 0009_insurance
+npm run db:apply -- 0010_vehicles
 npm run user:create  # your own login; invite others from the Accounts page
 npm run dev          # http://localhost:3100
 ```
@@ -141,20 +154,21 @@ Family Vault is still being built and is **not ready for production yet**.
 
 | Works now                      | Planned                                         |
 | ------------------------------ | ----------------------------------------------- |
-| Accounts and permissions       | Vehicles                                        |
-| Family members and family tree | Property and assets                             |
-| Documents                      | Finances                                        |
-| Photos and videos              | Contacts and emergency information              |
-| Children                       | Calendar and reminders                          |
-| Insurance                      | Notes and household inventory                   |
-| Start page and settings        | Search across everything, optional AI assistant |
-| Phone and tablet layouts       | Installing it as an app                         |
+| Accounts and permissions       | Property and assets                             |
+| Family members and family tree | Finances                                        |
+| Documents                      | Contacts and emergency information              |
+| Photos and videos              | Calendar and reminders                          |
+| Children                       | Notes and household inventory                   |
+| Insurance                      | Search across everything, optional AI assistant |
+| Vehicles                       | Installing it as an app                         |
+| Start page and settings        |                                                 |
+| Phone and tablet layouts       |                                                 |
 
 Details: [roadmap](docs/ROADMAP.md) and [project status](docs/PROJECT_STATUS.md).
 
 ## Built with
 
-TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 428 server tests and 32 browser tests.
+TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 456 server tests and 36 browser tests.
 
 ## Documentation
 
@@ -167,8 +181,8 @@ TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and 
 - [Architecture](docs/ARCHITECTURE.md) and [coding conventions](docs/CODING_CONVENTIONS.md)
 - [Database](databases/DATABASE.md) and [database changelog](databases/DATABASE_CHANGELOG.md)
 - [Storage](docs/STORAGE_ARCHITECTURE.md), [security](docs/SECURITY.md), [testing](docs/TESTING_STRATEGY.md), [deployment](docs/DEPLOYMENT.md)
-- Modules: [authentication](docs/modules/authentication.md), [user management](docs/modules/user-management.md), [family members](docs/modules/family-members.md), [family tree](docs/modules/family-tree.md), [documents](docs/modules/documents.md), [photos and videos](docs/modules/gallery.md), [children](docs/modules/children.md), [insurance](docs/modules/insurance.md), [look and feel](docs/modules/look-and-feel.md), [settings and start page](docs/modules/settings.md)
-- API: [health](docs/api/health.md), [authentication](docs/api/auth.md), [users](docs/api/users.md), [members](docs/api/members.md), [documents](docs/api/documents.md), [gallery](docs/api/gallery.md), [children](docs/api/children.md), [insurance](docs/api/insurance.md), [settings](docs/api/settings.md)
+- Modules: [authentication](docs/modules/authentication.md), [user management](docs/modules/user-management.md), [family members](docs/modules/family-members.md), [family tree](docs/modules/family-tree.md), [documents](docs/modules/documents.md), [photos and videos](docs/modules/gallery.md), [children](docs/modules/children.md), [insurance](docs/modules/insurance.md), [vehicles](docs/modules/vehicles.md), [look and feel](docs/modules/look-and-feel.md), [settings and start page](docs/modules/settings.md)
+- API: [health](docs/api/health.md), [authentication](docs/api/auth.md), [users](docs/api/users.md), [members](docs/api/members.md), [documents](docs/api/documents.md), [gallery](docs/api/gallery.md), [children](docs/api/children.md), [insurance](docs/api/insurance.md), [vehicles](docs/api/vehicles.md), [settings](docs/api/settings.md)
 - `.claude/skills/`: one skill per function, used by Claude Code
 - [CLAUDE.md](CLAUDE.md): the owner's master instructions
 - [Design system](docs/ui-ux/DESIGN_SYSTEM.md) and [redesign report](docs/ui-ux/FINAL_REDESIGN_REPORT.md), with pictures from before and after

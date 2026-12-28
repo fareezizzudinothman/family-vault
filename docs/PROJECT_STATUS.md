@@ -3,14 +3,14 @@
 Last updated: 2026-12-28
 
 - User verified phases: 01, 02, 03, 04, 05.
-- Built and tested, awaiting verification: **06, Document Vault**, **System Settings and Dashboard**, **07, Photo and Video Gallery**, **08, Children Management**, and **09, Insurance Management** with demo data. The second **interface redesign** (premium and calm, replacing the metro map) awaits approval: [report](ui-ux/FINAL_REDESIGN_REPORT.md). Phase 10 starts after that.
+- Built and tested, awaiting verification: **06, Document Vault**, **System Settings and Dashboard**, **07, Photo and Video Gallery**, **08, Children Management**, **09, Insurance Management** and **10, Vehicle Management**, with demo data. The owner approved the premium interface on 2026-12-28 and asked for more themes, which are built.
 - Phases advance automatically while all tests pass (owner decision, 2026-12-23).
-- Test results: 428 unit, integration and security tests and 32 browser tests pass.
-- `feature/premium-redesign` is only local. Earlier work is on GitHub.
+- Test results: 456 unit, integration and security tests and 36 browser tests pass.
+- `feature/premium-redesign` and `feature/phase-10-vehicles` are only local. Earlier work is on GitHub.
 
 ## Waiting on the owner
 
-- Try the app, approve the redesign and verify the phases above.
+- Try the app and verify the phases above.
 
 ## Open questions
 
@@ -19,7 +19,7 @@ Last updated: 2026-12-28
 ## Known limitations
 
 - Settings not built yet: language (only English exists), notifications (Phase 14), and requiring two-step login for everyone. Login attempt limits are fixed.
-- The start page has no anniversaries yet, because marriage dates are not recorded. Vehicles and events appear with their phases.
+- The start page has no anniversaries yet, because marriage dates are not recorded. Events appear with their phase.
 - The family tree does not tell half, step or adopted relatives apart.
 - Text inside documents is not searched until OCR in Phase 16. HEIC photos can be stored but not previewed.
 - Expiring documents are shown in the list; notifications come in Phase 14.
@@ -27,6 +27,8 @@ Last updated: 2026-12-28
 - Records about children are deleted at once, without a trash. The app asks first.
 - Children's records have no file attachments. Store letters and results under Documents and choose the child there.
 - Insurance claims and payments are deleted at once, without a trash. The app asks first.
+- Vehicle records are deleted at once, without a trash. A vehicle has one loan and one policy, and no photos. What is left of a loan is an estimate: payments left times the monthly amount, without interest rules of the bank.
+- The chosen theme is kept in each browser, not in the account.
 - Premium payments are recorded by hand; the app does not remind about each one.
 - HEIC photos cannot be used as a profile photo or in the gallery. iPhones normally convert them to JPEG when uploading from Safari.
 - Videos are not converted. Some, such as HEVC from iPhones, do not play in every browser and then also have no thumbnail. They can be downloaded.

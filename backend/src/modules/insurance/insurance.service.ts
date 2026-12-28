@@ -5,8 +5,7 @@ import * as records from '../../utils/records.js';
 import type { StoredRecord } from '../../utils/records.js';
 import { recordAudit } from '../audit/audit.repository.js';
 import type { AuthContext } from '../auth/auth.types.js';
-import { visibleDocuments } from '../documents/documents.repository.js';
-import { viewerOf } from '../documents/documents.service.js';
+import { DocumentLinks } from '../documents/document-links.js';
 import { todayIn, type SettingsService } from '../settings/settings.service.js';
 import * as repository from './insurance.repository.js';
 import type { Policy } from './insurance.repository.js';
@@ -34,10 +33,15 @@ const listOf = ({ user }: AuthContext, ownerId: string, name: RecordTypeName) =>
 });
 
 export class InsuranceService {
+  private readonly documents: DocumentLinks;
+
   constructor(
     private readonly pool: pg.Pool,
     private readonly settings: Pick<SettingsService, 'current'>,
-  ) {}
+  ) {
+    const link = { table: 'insurance_documents', owner: 'policy_id' };
+    this.documents = new DocumentLinks(pool, settings, link);
+  }
 
   /** All policies, and what the active ones add up to. */
   async overview(auth: AuthContext) {
@@ -69,11 +73,10 @@ export class InsuranceService {
 
   async get(auth: AuthContext, id: string) {
     const policy = await this.find(this.pool, auth, id);
-    const [documentIds, ...lists] = await Promise.all([
-      repository.listDocumentIds(this.pool, auth.user.familyId, id),
+    const [documents, ...lists] = await Promise.all([
+      this.documents.list(auth, id),
       ...RECORD_TYPE_NAMES.map((name) => records.listRecords(this.pool, listOf(auth, id, name))),
     ]);
-    const documents = await this.visibleDocuments(auth, documentIds);
     return {
       ...policy,
       documents,
@@ -85,10 +88,10 @@ export class InsuranceService {
 
   async create(auth: AuthContext, input: PolicyInput, ip: string): Promise<string> {
     const { familyId, id: userId } = auth.user;
-    await this.assertDocuments(auth, input.documentIds);
+    await this.documents.assertUsable(auth, input.documentIds);
     return withTransaction(this.pool, async (db) => {
       const id = await explainConflicts(() => repository.insertPolicy(db, familyId, userId, input));
-      await repository.replaceDocuments(db, familyId, id, [], input.documentIds);
+      await this.documents.replace(db, familyId, id, [], input.documentIds);
       await this.audit(db, auth, 'insurance.created', id, ip);
       return id;
     });
@@ -103,15 +106,14 @@ export class InsuranceService {
   ): Promise<void> {
     const { familyId } = auth.user;
     await this.find(this.pool, auth, id);
-    await this.assertDocuments(auth, input.documentIds);
-    const linked = await repository.listDocumentIds(this.pool, familyId, id);
-    const known = (await this.visibleDocuments(auth, linked)).map((document) => document.id);
+    await this.documents.assertUsable(auth, input.documentIds);
+    const known = await this.documents.list(auth, id);
     await withTransaction(this.pool, async (db) => {
       const saved = await explainConflicts(() =>
         repository.updatePolicy(db, familyId, id, version, input),
       );
       if (!saved) throw changedMeanwhile();
-      await repository.replaceDocuments(db, familyId, id, known, input.documentIds);
+      await this.documents.replace(db, familyId, id, known, input.documentIds);
       await this.audit(db, auth, 'insurance.updated', id, ip);
     });
   }
@@ -183,23 +185,6 @@ export class InsuranceService {
     const policy = await repository.findPolicy(db, auth.user.familyId, this.today(), id);
     if (!policy) throw notFound();
     return policy;
-  }
-
-  /** Linked documents keep their own privacy. */
-  private visibleDocuments(
-    auth: AuthContext,
-    ids: string[],
-  ): Promise<{ id: string; title: string }[]> {
-    const mayLook =
-      this.settings.current.modules.documents && auth.user.permissions.includes('documents.view');
-    if (!mayLook || ids.length === 0) return Promise.resolve([]);
-    return visibleDocuments(this.pool, viewerOf(auth), ids);
-  }
-
-  private async assertDocuments(auth: AuthContext, ids: string[]): Promise<void> {
-    if ((await this.visibleDocuments(auth, ids)).length === ids.length) return;
-    const message = 'A chosen document was not found.';
-    throw new AppError(409, 'CONFLICT', message, { documentIds: message });
   }
 
   /** The log never contains policy numbers or amounts. */

@@ -143,6 +143,7 @@ describe('effects', () => {
         gallery: false,
         children: false,
         insurance: false,
+        vehicles: false,
       },
     }));
     for (const url of [
@@ -152,6 +153,7 @@ describe('effects', () => {
       '/api/gallery',
       '/api/children',
       '/api/insurance',
+      '/api/vehicles',
     ]) {
       const response = await admin.as.get(url);
       expect(response.body).toMatchObject({ error: { code: 'MODULE_OFF' } });

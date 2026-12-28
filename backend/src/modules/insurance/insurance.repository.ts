@@ -148,30 +148,3 @@ export async function setArchived(
     [familyId, id, archived],
   );
 }
-
-export async function listDocumentIds(db: Db, familyId: string, id: string): Promise<string[]> {
-  const { rows } = await db.query<{ id: string }>(
-    'SELECT document_id AS id FROM insurance_documents WHERE family_id = $1 AND policy_id = $2',
-    [familyId, id],
-  );
-  return rows.map((row) => row.id);
-}
-
-/** Replaces the links in `known` with `chosen`. Others stay, because the person cannot see them. */
-export async function replaceDocuments(
-  db: Db,
-  familyId: string,
-  id: string,
-  known: string[],
-  chosen: string[],
-): Promise<void> {
-  await db.query(
-    'DELETE FROM insurance_documents WHERE policy_id = $1 AND document_id = ANY($2::uuid[])',
-    [id, known],
-  );
-  await db.query(
-    `INSERT INTO insurance_documents (policy_id, family_id, document_id)
-     SELECT $1, $2, unnest($3::uuid[]) ON CONFLICT DO NOTHING`,
-    [id, familyId, chosen],
-  );
-}

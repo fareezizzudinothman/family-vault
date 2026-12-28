@@ -5,7 +5,7 @@
   justify-items: center;
   gap: 0.25rem;
   padding: 3rem 1.25rem;
-  border: 1px dashed light-dark(#cfcdc4, #39414b);
+  border: 1px dashed var(--border-strong);
   border-radius: var(--radius-l);
   text-align: center;
 }

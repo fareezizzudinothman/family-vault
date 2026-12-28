@@ -15,9 +15,9 @@
   unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20C0;
 }
 
-:root {
-  color-scheme: light dark;
-
+/* Navy, the normal colours. The others are in themes.css. */
+:root,
+[data-theme='navy'] {
   /* Surfaces */
   --bg: light-dark(#f8f7f4, #101317);
   --side: light-dark(#f2f1ec, #14181d);
@@ -36,6 +36,13 @@
   --on-primary: light-dark(#ffffff, #14202f);
   --link: light-dark(#2a5785, #9cc0e6);
 
+  /* The dark side of the login page, in light and dark */
+  --brand: #14263c;
+}
+
+:root {
+  color-scheme: light dark;
+
   /* Meaning */
   --ok: light-dark(#1d7355, #6cc7a2);
   --warn: light-dark(#8a5a0b, #e0b260);
@@ -45,6 +52,9 @@
   --stage: #14181d;
   --on-stage: #f1f2f4;
   --on-stage-muted: #a7afb9;
+
+  /* A clearer line, for buttons and what is pointed at */
+  --border-strong: color-mix(in srgb, var(--border) 88%, var(--text));
 
   /* Shape */
   --radius-s: 0.375rem;
@@ -87,6 +97,10 @@
 
 .tone-insurance {
   --tone: light-dark(#3f4f7a, #a9b8e0);
+}
+
+.tone-vehicles {
+  --tone: light-dark(#6d5230, #d2ba92);
 }
 
 /* Behind initials. */

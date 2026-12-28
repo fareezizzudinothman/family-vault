@@ -24,6 +24,11 @@ import {
   renderPolicyEditPage,
   renderPolicyPage,
 } from '../pages/insurance.page.js';
+import {
+  renderVehicleEditPage,
+  renderVehiclePage,
+  renderVehiclesPage,
+} from '../pages/vehicles.page.js';
 import { renderInvitePage } from '../pages/invite.page.js';
 import { renderLoginPage } from '../pages/login.page.js';
 import { renderForgotPage, renderResetPage } from '../pages/password.page.js';
@@ -38,6 +43,7 @@ import { renderStatusPage } from '../pages/status.page.js';
 import { renderTreePage } from '../pages/tree.page.js';
 import { renderDashboardPage } from '../pages/dashboard.page.js';
 import { renderSettingsPage } from '../pages/settings.page.js';
+import { themePicker } from './components/theme-picker/theme-picker.js';
 import { drawNavigation } from './components/navigation/navigation.js';
 import { gate } from './components/gate/gate.js';
 import { pageHeader } from './components/page-header/page-header.js';
@@ -112,6 +118,15 @@ const NAV = [
     module: 'insurance',
     icon: 'insurance',
     tone: 'insurance',
+  },
+  {
+    path: '/vehicles',
+    label: 'Vehicles',
+    group: 'Library',
+    permission: 'vehicles.view',
+    module: 'vehicles',
+    icon: 'vehicle',
+    tone: 'vehicles',
   },
   {
     path: '/people',
@@ -191,6 +206,11 @@ const PAGES = [
   [/^\/insurance\/new$/, (view) => renderPolicyEditPage(view, { user })],
   [/^\/insurance\/([\da-f-]{36})$/, (view, id) => renderPolicyPage(view, { user, id })],
   [/^\/insurance\/([\da-f-]{36})\/edit$/, (view, id) => renderPolicyEditPage(view, { user, id })],
+  [/^\/vehicles$/, (view) => renderVehiclesPage(view, { user })],
+  [/^\/vehicles\/sold$/, (view) => renderVehiclesPage(view, { user, sold: true })],
+  [/^\/vehicles\/new$/, (view) => renderVehicleEditPage(view, { user })],
+  [/^\/vehicles\/([\da-f-]{36})$/, (view, id) => renderVehiclePage(view, { user, id })],
+  [/^\/vehicles\/([\da-f-]{36})\/edit$/, (view, id) => renderVehicleEditPage(view, { user, id })],
   [/^\/people$/, (view) => renderPeoplePage(view, { user, onUserChange: updateUser })],
   [/^\/people\/([\da-f-]{36})$/, (view, id) => renderPersonPage(view, { user, id })],
   [/^\/activity$/, (view) => renderActivityPage(view)],
@@ -329,6 +349,7 @@ window.addEventListener('session-ended', () => {
 });
 window.addEventListener('hashchange', navigate);
 
+document.getElementById('theme').append(themePicker());
 const [, session] = await Promise.allSettled([loadSettings(), getSessionUser()]);
 // After a server or database problem the login form will show the message.
 if (session.status === 'fulfilled') setUser(session.value);

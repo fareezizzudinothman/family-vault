@@ -15,3 +15,5 @@ Rules:
 - Never remove or skip a test to hide a failure.
 
 `npm test` starts the test database. Stop it with `docker compose --profile test stop postgres-test`; it keeps nothing.
+
+Do not start, stop or rebuild containers while browser tests run. That changes the network of the computer, Chrome cancels its requests with `ERR_NETWORK_CHANGED`, and random tests fail.

@@ -2,6 +2,14 @@
 
 Newest first. Production is patched separately and by hand.
 
+## 0010_vehicles (Phase 10)
+
+- Status: applied to the local database on 2026-12-28. **Pending** for production.
+- Creates `vehicles`, `vehicle_documents`, `vehicle_maintenance`, `vehicle_road_tax` and `vehicle_workshops`.
+- Depends on: `0004_family_members`, `0005_documents`, `0009_insurance`.
+- Rollback: **deletes every vehicle with its history, road tax, workshops and loan**. Family profiles, documents and policies stay.
+- Tested: applied, used and rolled back in temporary databases.
+
 ## 0009_insurance (Phase 09)
 
 - Status: applied to the local database on 2026-12-23. **Pending** for production.

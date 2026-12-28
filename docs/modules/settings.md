@@ -4,7 +4,7 @@
 
 **Settings** (Super Admin):
 
-- **General:** name, time zone, date format, currency and light or dark appearance.
+- **General:** name, time zone, date format, currency and light or dark appearance. Everyone can choose their own brightness and colours with the Theme button.
 - **Logo:** shown at the top and on the login page.
 - **Modules:** turn Family tree or Documents off for everyone. Data is kept.
 - **Uploads:** largest file and allowed types.

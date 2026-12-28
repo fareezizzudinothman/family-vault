@@ -18,6 +18,8 @@ Warm white, charcoal and deep navy. The interface is quiet, so photos and import
 | `--ok`, `--warn`, `--bad` | #1d7355, #8a5a0b, #ae3227 | #6cc7a2, #e0b260, #f0958b | In order, soon, late          |
 | `--stage`                 | #14181d                   | #14181d                   | Behind photos and papers      |
 
+- This is Navy, the normal theme. Forest, Ocean, Plum, Clay and Graphite are in `frontend/src/css/themes.css`. They change surfaces, text, lines and actions, never `--ok`, `--warn` and `--bad`. Everyone chooses with the Theme button at the top right, together with light, dark or automatic. The choice stays in that browser.
+- Because of the themes, never write a fixed colour in a component.
 - Colour has a meaning. Emerald is "in order", amber "within 30 days", red "late". The same three words are always written beside it.
 - `--tone` is the accent of a section, set by a `tone-` class. Only for symbols, chart lines and timeline dots, never for surfaces or buttons.
 - All text has a contrast of at least 4.5 to 1, field edges at least 3 to 1, in both themes.
@@ -56,33 +58,36 @@ Anything pressed with a finger is at least 2.75rem high.
 
 In `frontend/src/js/components/`, one folder each. Check here before building something new.
 
-| Component       | Function                               | Use                                                                 |
-| --------------- | -------------------------------------- | ------------------------------------------------------------------- |
-| Buttons         | classes `secondary`, `plain`, `danger` | One main button per page. `plain` for symbols, with an `aria-label` |
-| Fields          | `form()`                               | Labels above, hints below, errors at the field                      |
-| Long lists      | `makeSearchable()`                     | Automatic in `form()` from 13 options                               |
-| Inline editing  | `inlineEdit()`                         | One short text on a page                                            |
-| Page title      | `pageHeader()`                         | On every page. `withSections()` for long pages                      |
-| Cards           | `card()`, `linkedCard()`               | One subject per card                                                |
-| Key figures     | `stats()`                              | Up to five, at the top, leading somewhere                           |
-| Table           | class `table`                          | Many things with the same facts. Cells need `data-label` for phones |
-| Dates to act on | `dueList()`, `dueGroups()`             | Expiry, renewal, birthday                                           |
-| People          | `personCard()`, `avatar()`             |                                                                     |
-| Timeline        | `timeline()`                           | Events in order                                                     |
-| Charts          | `lineChart()`, `barList()`             | Values are always written too                                       |
-| Documents       | `categoryList()`, `sheet()`            |                                                                     |
-| Photos          | gallery styles, `openSlideshow()`      |                                                                     |
-| Family tree     | `drawTree()`                           |                                                                     |
-| Window          | `confirmAction()`                      | Questions before something hard to undo                             |
-| Drawer          | `openDrawer()`                         | Short forms; `wide` for previews                                    |
-| Steps           | `wizard()`                             | Forms with more than about eight fields                             |
-| Files           | `dropZone()`, `uploadProgress()`       |                                                                     |
-| Menu of actions | `dropdown()`                           |                                                                     |
-| Tabs            | `tabs()`                               | Parts of one subject                                                |
-| Message         | `toast()`, `toastProblem()`            | Result of an action                                                 |
-| Nothing there   | `emptyState()`                         | What belongs here and how to start                                  |
-| Loading         | automatic                              | Grey shapes, only after 0.3 seconds                                 |
-| Menu            | `NAV` in `main.js`                     |                                                                     |
+| Component         | Function                               | Use                                                                 |
+| ----------------- | -------------------------------------- | ------------------------------------------------------------------- |
+| Buttons           | classes `secondary`, `plain`, `danger` | One main button per page. `plain` for symbols, with an `aria-label` |
+| Fields            | `form()`                               | Labels above, hints below, errors at the field                      |
+| Long lists        | `makeSearchable()`                     | Automatic in `form()` from 13 options                               |
+| Inline editing    | `inlineEdit()`                         | One short text on a page                                            |
+| Page title        | `pageHeader()`                         | On every page. `withSections()` for long pages                      |
+| Cards             | `card()`, `linkedCard()`               | One subject per card                                                |
+| Key figures       | `stats()`                              | Up to five, at the top, leading somewhere                           |
+| Table             | class `table`                          | Many things with the same facts. Cells need `data-label` for phones |
+| Dates to act on   | `dueList()`, `dueGroups()`             | Expiry, renewal, birthday                                           |
+| People            | `personCard()`, `avatar()`             |                                                                     |
+| Timeline          | `timeline()`                           | Events in order                                                     |
+| Charts            | `lineChart()`, `barList()`             | Values are always written too                                       |
+| Documents         | `categoryList()`, `sheet()`            |                                                                     |
+| Photos            | gallery styles, `openSlideshow()`      |                                                                     |
+| Family tree       | `drawTree()`                           |                                                                     |
+| Window            | `confirmAction()`                      | Questions before something hard to undo                             |
+| Drawer            | `openDrawer()`                         | Short forms; `wide` for previews                                    |
+| Steps             | `wizard()`                             | Forms with more than about eight fields                             |
+| Files             | `dropZone()`, `uploadProgress()`       |                                                                     |
+| Theme             | `themePicker()`                        | At the top right of every page                                      |
+| Vehicles          | `vehicleCard()`, `plate()`             |                                                                     |
+| Panel at a button | `popover()`                            | What `dropdown()` and `themePicker()` are built on                  |
+| Menu of actions   | `dropdown()`                           |                                                                     |
+| Tabs              | `tabs()`                               | Parts of one subject                                                |
+| Message           | `toast()`, `toastProblem()`            | Result of an action                                                 |
+| Nothing there     | `emptyState()`                         | What belongs here and how to start                                  |
+| Loading           | automatic                              | Grey shapes, only after 0.3 seconds                                 |
+| Menu              | `NAV` in `main.js`                     |                                                                     |
 
 ## Movement
 

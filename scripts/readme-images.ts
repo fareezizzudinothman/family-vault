@@ -47,6 +47,24 @@ const SCENES: Scene[] = [
   { name: 'photos', color: '#e9e6ed', height: 770, shots: pair('photos', 'photo') },
   { name: 'children', color: '#dfeaea', height: 770, shots: pair('child-growth', 'child') },
   { name: 'insurance', color: '#e5e7f0', height: 770, shots: pair('insurance', 'policy') },
+  { name: 'vehicles', color: '#ebe6de', height: 770, shots: pair('vehicle', 'vehicles') },
+  {
+    name: 'themes',
+    color: '#e6e4e8',
+    height: 770,
+    shots: [
+      {
+        view: 'desktop',
+        page: 'theme-forest',
+        css: 'left:70px;top:70px;width:900px;height:563px;border-radius:14px',
+      },
+      {
+        view: 'desktop',
+        page: 'theme-plum',
+        css: 'right:70px;top:210px;width:900px;height:570px',
+      },
+    ],
+  },
   { name: 'dark', color: '#1b2028', height: 770, shots: pair('dashboard', 'dashboard', 'dark') },
 ];
 

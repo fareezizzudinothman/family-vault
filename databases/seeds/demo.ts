@@ -482,7 +482,7 @@ async function add(pool: pg.Pool): Promise<void> {
     frequency: 'yearly',
     expiresOn: day(74),
   });
-  await policy({
+  const carPolicy = await policy({
     category: 'vehicle',
     provider: 'Rumah General',
     plan: 'Car comprehensive',
@@ -508,6 +508,109 @@ async function add(pool: pg.Pool): Promise<void> {
     amount: 380,
     reference: 'DEMO-C-2',
   });
+  // Vehicles
+  const vehicle = async (
+    input: Record<string, unknown>,
+    history: Record<string, Record<string, unknown>[]>,
+  ) => {
+    const { id } = await call('POST', '/vehicles', input);
+    for (const [kind, list] of Object.entries(history)) {
+      for (const item of list) await call('POST', `/vehicles/${id}/${kind}`, item);
+    }
+  };
+  const workshop = { name: 'Bengkel Contoh', phone: '+60 3-0000 0011', address: 'Shah Alam' };
+  await vehicle(
+    {
+      registrationNumber: 'DEMO 1',
+      type: 'car',
+      brand: 'Perodua',
+      model: 'Alza',
+      year: 2022,
+      colour: 'Grey',
+      chassisNumber: 'DEMO-CHASSIS-1',
+      engineNumber: 'DEMO-ENGINE-1',
+      ownerId: father,
+      policyId: carPolicy,
+      purchasedOn: yearsAgo(3, 19),
+      purchasePrice: 68_000,
+      mileage: 48_000,
+      loanLender: 'Bank Contoh',
+      loanReference: 'DEMO-HP-1',
+      loanAmount: 60_000,
+      loanMonthly: 760,
+      loanStartsOn: yearsAgo(3, 19),
+      loanEndsOn: yearsAgo(-4, 19),
+    },
+    {
+      tax: [
+        { expiresOn: day(19), paidOn: day(-346), amount: 90 },
+        { expiresOn: day(-346), paidOn: day(-711), amount: 90 },
+      ],
+      maintenance: [
+        {
+          kind: 'service',
+          title: '50,000 km service',
+          doneOn: day(-38),
+          mileage: 50_120,
+          cost: 385,
+          workshop: workshop.name,
+          nextOn: day(142),
+          nextMileage: 60_000,
+        },
+        {
+          kind: 'tyres',
+          title: 'Four new tyres',
+          doneOn: day(-120),
+          mileage: 47_300,
+          cost: 1180,
+          workshop: 'Tayar Contoh',
+        },
+        {
+          kind: 'repair',
+          title: 'Front brake pads',
+          doneOn: day(-121),
+          mileage: 47_290,
+          cost: 260,
+          workshop: workshop.name,
+        },
+        {
+          kind: 'service',
+          title: '40,000 km service',
+          doneOn: day(-225),
+          mileage: 40_050,
+          cost: 420,
+          workshop: workshop.name,
+        },
+      ],
+      workshops: [workshop],
+    },
+  );
+  await vehicle(
+    {
+      registrationNumber: 'DEMO 2',
+      type: 'car',
+      brand: 'Toyota',
+      model: 'Vios',
+      year: 2018,
+      colour: 'White',
+      ownerId: mother,
+      mileage: 86_400,
+      nextServiceMileage: 86_000,
+    },
+    { tax: [{ expiresOn: day(158), paidOn: day(-207), amount: 90 }] },
+  );
+  await vehicle(
+    {
+      registrationNumber: 'DEMO 3',
+      type: 'motorcycle',
+      brand: 'Yamaha',
+      model: 'LC135',
+      year: 2015,
+      ownerId: grandfather,
+      nextServiceOn: day(64),
+    },
+    { tax: [{ expiresOn: day(-6), paidOn: day(-371), amount: 2 }] },
+  );
   process.stdout.write('Demo family added.\n');
 }
 
@@ -529,9 +632,6 @@ async function remove(pool: pg.Pool): Promise<void> {
      UNION SELECT unnest(ARRAY[storage_key, preview_key, thumbnail_key]) FROM media WHERE family_id = $1
      UNION SELECT photo_key FROM family_members WHERE family_id = $1`,
     [familyId],
-  );
-  const settings = await pool.query<{ root: string | null }>(
-    'SELECT storage_root AS root FROM system_settings',
   );
   const tables = await pool.query<{ name: string }>(
     `SELECT quote_ident(table_name) AS name FROM information_schema.columns
@@ -559,13 +659,8 @@ async function remove(pool: pg.Pool): Promise<void> {
     }
     await db.query('DELETE FROM families WHERE id = $1', [familyId]);
   });
-  // Inside the container the folder has another name, so a moved folder is left alone.
-  if (settings.rows[0]?.root) {
-    process.stdout.write('The storage folder was moved, so the demo files were not deleted.\n');
-  } else {
-    const root = path.resolve(process.env.STORAGE_ROOT ?? './storage');
-    for (const { key } of files.rows) if (key) await unlink(path.join(root, key)).catch(() => {});
-  }
+  const root = path.resolve(process.env.STORAGE_ROOT ?? './storage');
+  for (const { key } of files.rows) if (key) await unlink(path.join(root, key)).catch(() => {});
   process.stdout.write('Demo family removed.\n');
 }
 

@@ -14,6 +14,7 @@ const MODULE_NAMES = {
   gallery: 'Photos and videos',
   children: 'Children',
   insurance: 'Insurance',
+  vehicles: 'Vehicles',
 };
 const CURRENCIES = ['MYR', 'SGD', 'IDR', 'BND', 'THB', 'USD', 'EUR', 'GBP', 'AUD', 'SAR'];
 
@@ -80,6 +81,7 @@ export async function renderSettingsPage(container, { onChange }) {
       {
         name: 'theme',
         label: 'Appearance',
+        hint: 'Everyone can choose their own with the Theme button.',
         options: [
           ['system', 'As set on each device'],
           ['light', 'Light'],

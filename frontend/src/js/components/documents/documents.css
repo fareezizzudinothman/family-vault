@@ -82,7 +82,7 @@
 
 .filters :is(input, select) {
   min-height: 2.25rem;
-  border-color: light-dark(#cfcdc4, #39414b);
+  border-color: var(--border-strong);
   background-color: var(--surface);
   font-size: 0.875rem;
 }
@@ -125,7 +125,7 @@ p[role='status'].count {
 }
 
 .file:hover {
-  background: light-dark(#fcfbf9, #1c2128);
+  background: color-mix(in srgb, var(--surface), var(--subtle));
 }
 
 .file a {

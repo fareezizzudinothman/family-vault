@@ -7,7 +7,10 @@
     <title>Family Vault</title>
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Before the styles, so the page never appears in other colours first. -->
+    <script src="/src/js/theme-start.js"></script>
     <link rel="stylesheet" href="/src/css/tokens.css" />
+    <link rel="stylesheet" href="/src/css/themes.css" />
     <link rel="stylesheet" href="/src/css/main.css" />
     <link rel="stylesheet" href="/src/css/layout.css" />
     <link rel="stylesheet" href="/src/js/components/cards/cards.css" />
@@ -26,6 +29,8 @@
     <link rel="stylesheet" href="/src/js/components/wizard/wizard.css" />
     <link rel="stylesheet" href="/src/js/components/toast/toast.css" />
     <link rel="stylesheet" href="/src/js/components/dropdown/dropdown.css" />
+    <link rel="stylesheet" href="/src/js/components/theme-picker/theme-picker.css" />
+    <link rel="stylesheet" href="/src/js/components/vehicle-card/vehicle-card.css" />
     <link rel="stylesheet" href="/src/js/components/upload/upload.css" />
     <link rel="stylesheet" href="/src/js/components/due-list/due-list.css" />
     <link rel="stylesheet" href="/src/js/components/empty-state/empty-state.css" />
@@ -41,6 +46,7 @@
       <img src="/icons/icon.svg" alt="" width="28" height="28" />
       <span class="app-name">Family Vault</span>
     </header>
+    <div id="theme" class="app-theme"></div>
     <nav id="nav" class="app-nav" aria-label="Main" hidden></nav>
     <div id="user" class="app-user" hidden>
       <div id="user-name" class="member"></div>

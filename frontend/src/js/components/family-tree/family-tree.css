@@ -20,7 +20,7 @@
   overflow: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-l);
-  background: light-dark(#fcfbf9, #14181d);
+  background: var(--side);
   cursor: grab;
 }
 
@@ -37,7 +37,7 @@
 /* The SVG carries light colours as attributes for export. On screen these take over. */
 .tree .tree-box {
   fill: var(--surface);
-  stroke: light-dark(#d3d1c9, #39414b);
+  stroke: var(--border-strong);
 }
 
 .tree a:hover .tree-box {
@@ -58,7 +58,7 @@
 }
 
 .tree .tree-line {
-  stroke: light-dark(#b9bcc0, #4b5561);
+  stroke: color-mix(in srgb, var(--field) 60%, var(--surface));
 }
 
 .tree .tree-toggle {
@@ -67,7 +67,7 @@
 
 .tree .tree-toggle circle {
   fill: var(--surface);
-  stroke: light-dark(#b9bcc0, #4b5561);
+  stroke: color-mix(in srgb, var(--field) 60%, var(--surface));
 }
 
 .tree .tree-toggle:focus-visible {

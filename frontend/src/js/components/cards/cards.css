@@ -68,7 +68,7 @@
 }
 
 a.stat:hover {
-  background: light-dark(#fcfbf9, #1c2128);
+  background: color-mix(in srgb, var(--surface), var(--subtle));
 }
 
 a.stat:focus-visible {

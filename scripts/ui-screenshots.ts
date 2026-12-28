@@ -58,6 +58,9 @@ const PAGES: [name: string, address: string, find?: RegExp][] = [
   ['insurance', '/insurance', /^#\/insurance\/[\da-f-]{36}$/],
   ['policy', '{found}'],
   ['policy-new', '/insurance/new'],
+  ['vehicles', '/vehicles', /^#\/vehicles\/[\da-f-]{36}$/],
+  ['vehicle', '{found}'],
+  ['vehicle-new', '/vehicles/new'],
   ['accounts', '/people', /^#\/people\/[\da-f-]{36}$/],
   ['account', '{found}'],
   ['activity', '/activity'],
@@ -80,8 +83,17 @@ const OVERLAYS: [name: string, address: string, open: (page: Page) => Promise<un
   ['modal', '/children', openQuestion],
   ['slideshow', '/gallery', (page) => page.getByRole('button', { name: 'Slideshow' }).click()],
   ['select', '/settings', (page) => page.getByLabel('Time zone').fill('kuala')],
+  ['theme', '/', (page) => page.getByRole('button', { name: 'Theme' }).click()],
   ['tree-menu', '/tree', (page) => page.getByRole('button', { name: 'Save', exact: true }).click()],
+  // Last, because the choice is kept.
+  ['theme-forest', '/vehicles', (page) => chooseColour(page, 'Forest')],
+  ['theme-plum', '/', (page) => chooseColour(page, 'Plum')],
 ];
+async function chooseColour(page: Page, name: string) {
+  await page.getByRole('button', { name: 'Theme' }).click();
+  await page.getByRole('radio', { name }).check();
+  await page.keyboard.press('Escape');
+}
 async function openForm(page: Page) {
   await page.locator('.person-link').first().click();
   await page.getByRole('button', { name: 'Add milestone' }).click();

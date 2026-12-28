@@ -1,6 +1,6 @@
 # Interface redesign report
 
-2026-12-28 · branch `feature/premium-redesign` · **awaiting the owner's approval**
+2026-12-28 · branch `feature/premium-redesign` · **approved by the owner**
 
 The metro map is gone. Family Vault is now a calm, professional product: warm white and charcoal, deep navy for the main action, emerald for "in order", and a layout for each module that suits its content. Reasons are in the [plan](REDESIGN_PLAN.md), values and components in the [design system](DESIGN_SYSTEM.md).
 
