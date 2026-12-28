@@ -67,6 +67,3 @@ export const updateSchema = z.object({
   version: z.number().int().min(1),
   settings: settingsSchema,
 });
-export const pathSchema = z.object({
-  path: z.string().trim().min(1, 'Enter a folder.').max(500),
-});

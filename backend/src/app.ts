@@ -34,7 +34,6 @@ import {
   settingsRoutes,
 } from './modules/settings/settings.routes.js';
 import type { SettingsService } from './modules/settings/settings.service.js';
-import { StorageMover } from './modules/settings/storage-move.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import type { Mailer } from './services/mail/mailer.js';
 import type { LocalStorageService } from './services/storage/local-storage.service.js';
@@ -131,8 +130,7 @@ export function createApp({
     '/api/dashboard',
     dashboardRoutes(pool, documents, gallery, children, insurance, settings),
   );
-  const mover = new StorageMover(pool, storage, settings, logger);
-  app.use('/api/settings', settingsRoutes(settings, mover, pool, storage));
+  app.use('/api/settings', settingsRoutes(settings, pool, storage));
   app.use('/api', notFound);
 
   // Only these folders are public. Private files are never served from here.

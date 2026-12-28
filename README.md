@@ -154,7 +154,7 @@ Details: [roadmap](docs/ROADMAP.md) and [project status](docs/PROJECT_STATUS.md)
 
 ## Built with
 
-TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 434 server tests and 32 browser tests.
+TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 428 server tests and 32 browser tests.
 
 ## Documentation
 

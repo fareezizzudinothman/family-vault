@@ -15,8 +15,6 @@ import {
 import path from 'node:path';
 import { Transform, type Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { setTimeout } from 'node:timers/promises';
-import { AppError } from '../../utils/app-error.js';
 import { isInside } from '../../utils/path.js';
 
 export const STORAGE_DIRECTORIES = [
@@ -49,9 +47,6 @@ export class FileTooLargeError extends Error {}
 
 export type StorageDirectory = (typeof STORAGE_DIRECTORIES)[number];
 
-const busy = () =>
-  new AppError(503, 'STORAGE_BUSY', 'The files are being moved. Please try again later.');
-
 export interface StoredFile {
   key: string;
   size: number;
@@ -59,50 +54,8 @@ export interface StoredFile {
 
 /** Access to private files on the local disk. The database stores keys, never real paths. */
 export class LocalStorageService {
-  private writers = 0;
-  private locked = false;
-
-  constructor(private currentRoot: string) {}
-
-  /** For administrators only. */
-  get root(): string {
-    return this.currentRoot;
-  }
-
-  /** Switches to another folder that already holds the same files. */
-  useRoot(root: string): void {
-    this.currentRoot = root;
-  }
-
-  /**
-   * Stops new changes and waits for running ones. Reading still works. Returns the function
-   * that ends the lock.
-   */
-  async lockWrites(timeoutMs: number): Promise<() => void> {
-    if (this.locked) throw busy();
-    this.locked = true;
-    const deadline = Date.now() + timeoutMs;
-    while (this.writers > 0) {
-      if (Date.now() > deadline) {
-        this.locked = false;
-        throw new AppError(503, 'STORAGE_BUSY', 'Files are still being uploaded. Try again later.');
-      }
-      await setTimeout(50);
-    }
-    return () => {
-      this.locked = false;
-    };
-  }
-
-  private async write<T>(work: () => Promise<T>): Promise<T> {
-    if (this.locked) throw busy();
-    this.writers++;
-    try {
-      return await work();
-    } finally {
-      this.writers--;
-    }
-  }
+  /** `root` may only be shown to administrators. */
+  constructor(readonly root: string) {}
 
   /** Turns a stored key such as `documents/legal/<uuid>.pdf` into a path inside the root. */
   resolve(key: string): string {
@@ -117,11 +70,7 @@ export class LocalStorageService {
    * Saves a file under a new random name and returns its key. The file is completed in
    * `temp` first, so a crash never leaves a half-written file under a real key.
    */
-  saveFile(directory: StorageDirectory, extension: string, data: Buffer): Promise<string> {
-    return this.write(() => this.save(directory, extension, data));
-  }
-
-  private async save(
+  async saveFile(
     directory: StorageDirectory,
     extension: string,
     data: Buffer,
@@ -150,11 +99,7 @@ export class LocalStorageService {
    * Writes a stream of any length to `temp` without holding it in memory, and calculates
    * its checksum on the way. Nothing is left behind when it fails.
    */
-  receiveFile(source: Readable, maxBytes: number): Promise<ReceivedFile> {
-    return this.write(() => this.receive(source, maxBytes));
-  }
-
-  private async receive(source: Readable, maxBytes: number): Promise<ReceivedFile> {
+  async receiveFile(source: Readable, maxBytes: number): Promise<ReceivedFile> {
     const key = `temp/${randomUUID()}`;
     const target = this.resolve(key);
     const hash = createHash('sha256');
@@ -199,7 +144,7 @@ export class LocalStorageService {
   async moveFile(key: string, directory: StorageDirectory, extension: string): Promise<string> {
     if (!/^[a-z0-9]{1,8}$/.test(extension)) throw new Error('Invalid file extension');
     const moved = `${directory}/${randomUUID()}.${extension}`;
-    await this.write(() => rename(this.resolve(key), this.resolve(moved)));
+    await rename(this.resolve(key), this.resolve(moved));
     return moved;
   }
 
@@ -223,7 +168,7 @@ export class LocalStorageService {
   }
 
   async deleteFile(key: string): Promise<void> {
-    await this.write(() => rm(this.resolve(key), { force: true }));
+    await rm(this.resolve(key), { force: true });
   }
 
   /** All stored files, including unfinished uploads. */

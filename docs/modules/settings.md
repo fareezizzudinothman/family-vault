@@ -9,5 +9,5 @@
 - **Modules:** turn Family tree or Documents off for everyone. Data is kept.
 - **Uploads:** largest file and allowed types.
 - **Security:** when people are logged out, and the shortest password.
-- **File storage:** state, use, free space, and moving the files to another folder. See [STORAGE_ARCHITECTURE.md](../STORAGE_ARCHITECTURE.md).
+- **File storage:** state, use and free space. The folder is set on the server: see [STORAGE_ARCHITECTURE.md](../STORAGE_ARCHITECTURE.md).
 - **Database:** connection details and a test. Change them in `.env`.

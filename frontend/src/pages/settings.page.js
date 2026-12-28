@@ -217,78 +217,18 @@ function logoSection(onChange) {
   );
 }
 
-function storageSection({ storage, move }) {
+/** Only shows. The folder is set on the server and cannot be changed here. */
+function storageSection({ storage }) {
   const usage = storage.usage ?? [];
   const total = usage.reduce((sum, { bytes }) => sum + bytes, 0);
-  const progress = el('p', { role: 'status' });
-  const next = el('div');
-
-  async function follow() {
-    try {
-      const state = await api.getMove();
-      if (state.status === 'copying') {
-        progress.textContent = `Copying and checking: ${state.copied} of ${state.total} files…`;
-        // Stops by itself when the page is left.
-        if (progress.isConnected) setTimeout(follow, 1000);
-      } else {
-        progress.textContent = state.message;
-      }
-    } catch (error) {
-      progress.textContent = error.message;
-    }
-  }
-
-  const folderForm = form({
-    submitLabel: 'Check folder',
-    fields: [
-      {
-        name: 'path',
-        label: 'Move files to another folder',
-        placeholder: '/mnt/disk/family-vault',
-        autocomplete: 'off',
-        hint: 'An empty folder that already exists on the server.',
-      },
-    ],
-    onSubmit: async ({ path }) => {
-      next.replaceChildren();
-      progress.textContent = '';
-      const result = await api.checkFolder(path);
-      const confirm = async () => {
-        next.replaceChildren();
-        try {
-          await api.moveStorage(result.path);
-          await follow();
-        } catch (error) {
-          progress.textContent = error.message;
-        }
-      };
-      next.replaceChildren(
-        el(
-          'p',
-          {},
-          `${result.files} files (${formatSize(result.bytes)}) will be copied to ${result.path}, ` +
-            `which has ${formatSize(result.freeBytes)} free. The files in the current folder stay. ` +
-            'Nobody can add files until it is finished.',
-        ),
-        el('button', { type: 'button', onclick: confirm }, 'Copy and switch'),
-      );
-    },
-  });
-  if (move.status !== 'idle') follow();
-
   return card(
     'File storage',
     facts([
       ['Status', storage.ok ? 'Working' : 'Not available'],
-      ['Folder', storage.root],
       ['Used', formatSize(total)],
       ...usage.map(({ folder, files, bytes }) => [folder, `${files} files, ${formatSize(bytes)}`]),
       ...(storage.ok ? [['Free on disk', formatSize(storage.freeBytes)]] : []),
     ]),
-    el('hr'),
-    folderForm,
-    next,
-    progress,
   );
 }
 

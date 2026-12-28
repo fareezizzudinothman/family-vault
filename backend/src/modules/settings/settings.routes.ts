@@ -8,9 +8,8 @@ import type { LocalStorageService } from '../../services/storage/local-storage.s
 import { AppError } from '../../utils/app-error.js';
 import { validate } from '../../utils/validate.js';
 import { PHOTO_MAX_BYTES, PHOTO_TYPES } from '../members/photo.js';
-import { MODULES, pathSchema, updateSchema, type ModuleName } from './settings.schemas.js';
+import { MODULES, updateSchema, type ModuleName } from './settings.schemas.js';
 import type { SettingsService } from './settings.service.js';
-import type { StorageMover } from './storage-move.js';
 
 /** Blocks the routes of a module that was turned off. Its data stays. */
 export function requireModule(settings: SettingsService, name: ModuleName): RequestHandler {
@@ -38,7 +37,6 @@ export function publicSettingsRoutes(settings: SettingsService): Router {
 
 export function settingsRoutes(
   settings: SettingsService,
-  mover: StorageMover,
   pool: pg.Pool,
   storage: LocalStorageService,
 ): Router {
@@ -80,20 +78,8 @@ export function settingsRoutes(
       }),
     ]);
     res.json({
-      data: { database, storage: { root: storage.root, ...disk, usage }, move: mover.state },
+      data: { database, storage: { root: storage.root, ...disk, usage } },
     });
-  });
-
-  router.get('/storage/move', (_req, res) => {
-    res.json({ data: { move: mover.state } });
-  });
-  router.post('/storage/check', async (req, res) => {
-    res.json({ data: await mover.check(validate(pathSchema, req.body).path) });
-  });
-  router.post('/storage/move', async (req, res) => {
-    const { path } = validate(pathSchema, req.body);
-    await mover.start(getAuth(req), path, clientOf(req).ip);
-    res.status(202).json({ data: { move: mover.state } });
   });
 
   return router;

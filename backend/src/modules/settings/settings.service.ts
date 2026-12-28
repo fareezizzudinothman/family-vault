@@ -42,8 +42,7 @@ export class SettingsService {
   }
 
   /**
-   * Loads once. A database error is thrown, because continuing with the wrong storage
-   * folder would be worse than failing. Before the patch is applied, defaults are used.
+   * Loads once. A database error is thrown. Before the patch is applied, defaults are used.
    */
   async ensureLoaded(): Promise<void> {
     if (this.loaded) return;
@@ -63,7 +62,10 @@ export class SettingsService {
     }
     if (!row) return;
     this.use(row);
-    if (row.storageRoot) this.storage.useRoot(row.storageRoot);
+    if (row.storageRoot) {
+      // An earlier version could move the files. They are not looked for there any more.
+      this.logger.error('system_settings.storage_root is set but not used. Set STORAGE_ROOT.');
+    }
     this.loaded = true;
   }
 
@@ -120,12 +122,6 @@ export class SettingsService {
     return this.storage.getFile(this.row.logoKey);
   }
 
-  /** Called after all files were copied and checked. */
-  async setStorageRoot(auth: AuthContext, root: string, ip: string): Promise<void> {
-    await this.save(auth, null, 'settings.storage_moved', {}, ip, 'storage_root = $2', root);
-    this.storage.useRoot(root);
-  }
-
   /** `assignment` is always a constant from this class, never user input. */
   private async save(
     auth: AuthContext,
@@ -133,7 +129,7 @@ export class SettingsService {
     action: string,
     details: Record<string, unknown>,
     ip: string,
-    assignment: 'settings = $2' | 'logo_key = $2' | 'storage_root = $2',
+    assignment: 'settings = $2' | 'logo_key = $2',
     value: unknown,
   ): Promise<void> {
     const row = await withTransaction(this.pool, async (db) => {

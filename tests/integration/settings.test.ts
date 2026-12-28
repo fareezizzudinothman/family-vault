@@ -1,9 +1,7 @@
-import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { PROJECT_ROOT } from '../../backend/src/config/paths.js';
 import type { Settings } from '../../backend/src/modules/settings/settings.schemas.js';
 import {
   defaultSettings,
@@ -240,107 +238,13 @@ describe('effects', () => {
   });
 });
 
-describe('moving the storage folder', () => {
-  let outside: string;
-  let target: string;
-  beforeEach(async () => {
-    outside = await mkdtemp(path.join(tmpdir(), 'family-vault-move-'));
-    target = path.join(outside, 'new');
-    await mkdir(target);
-  });
-  afterEach(async () => {
-    f.test.storage.useRoot(f.test.storageRoot);
-    await f.db.owner.query('UPDATE system_settings SET storage_root = NULL');
-    await rm(outside, { recursive: true, force: true });
-  });
-  const check = (folder: string) =>
-    admin.as.post('/api/settings/storage/check').send({ path: folder });
-  async function move() {
-    const response = await admin.as.post('/api/settings/storage/move').send({ path: target });
-    expect(response.status).toBe(202);
-    let state = { status: 'copying', message: '' };
-    await expect
-      .poll(async () => {
-        const response = await admin.as.get('/api/settings/storage/move');
-        state = (response.body as { data: { move: typeof state } }).data.move;
-        return state.status;
-      })
-      .not.toBe('copying');
-    return state;
-  }
-
-  it('refuses unsuitable folders', async () => {
-    const full = path.join(outside, 'full');
-    await mkdir(full);
-    await writeFile(path.join(full, 'someone-elses-file'), 'x');
-    const link = path.join(outside, 'link');
-    await symlink(f.test.storageRoot, link);
-    for (const folder of [
-      'relative',
-      path.join(outside, 'missing'),
-      path.join(full, 'someone-elses-file'),
-      full,
-      f.test.storageRoot,
-      path.join(f.test.storageRoot, 'temp'),
-      link,
-      '/',
-      path.join(PROJECT_ROOT, 'frontend/public/assets'),
-    ]) {
-      const response = await check(folder);
-      expect([folder, response.status]).toEqual([folder, 400]);
-    }
-    expect(await readdir(full)).toEqual(['someone-elses-file']);
-  });
-
-  it('copies, switches, keeps the originals and remembers it', async () => {
-    const id = await addDocument(admin, 'precious');
-    const folder = 'documents/family';
-    const before = await readdir(path.join(f.test.storageRoot, folder));
-    expect((await check(target)).body).toMatchObject({ data: { path: target } });
-
-    expect(await move()).toMatchObject({ status: 'done' });
-    expect(f.test.storage.root).toBe(target);
-    expect((await admin.as.get(`/api/documents/${id}/content`)).text).toBe('precious');
-    expect(await readdir(path.join(f.test.storageRoot, folder))).toEqual(before);
-    const later = await addDocument(admin, 'later');
-    expect(await readdir(path.join(target, folder))).toHaveLength(before.length + 1);
-    // Its file disappears with the temporary folder.
-    await f.db.owner.query('DELETE FROM documents WHERE id = $1', [later]);
-
-    const storage = new LocalStorageService(f.test.storageRoot);
-    const logger = createLogger('silent');
-    await new SettingsService(f.test.pool, storage, original, logger).ensureLoaded();
-    expect(storage.root).toBe(target);
-    // The activity log is also read by people who may not know server folders.
-    expect((await admin.as.get('/api/audit')).text).not.toContain(outside);
-  });
-
-  it('changes nothing when a file is missing', async () => {
-    const id = await addDocument(admin, 'lost');
-    const { rows } = await f.db.owner.query<{ key: string }>(
-      'SELECT storage_key AS key FROM document_versions WHERE document_id = $1',
-      [id],
-    );
-    const file = path.join(f.test.storageRoot, rows[0]!.key);
-    const data = await readFile(file);
-    await rm(file);
-    const state = await move();
-    expect(state.status).toBe('failed');
-    expect(state.message).toContain('missing on the disk (1)');
-    expect(f.test.storage.root).toBe(f.test.storageRoot);
-    expect(await readdir(target)).toEqual([]);
-    await writeFile(file, data);
-    // Saving works again afterwards.
-    expect((await upload(admin)).status).toBe(201);
-  });
-
-  it('blocks saving but not reading while it runs', async () => {
-    const id = await addDocument(admin, 'readable');
-    const unlock = await f.test.storage.lockWrites(1000);
-    expect((await upload(admin)).body).toMatchObject({ error: { code: 'STORAGE_BUSY' } });
-    expect((await admin.as.get(`/api/documents/${id}/content`)).status).toBe(200);
-    await expect(f.test.storage.lockWrites(10)).rejects.toThrow('being moved');
-    unlock();
-    expect((await upload(admin)).status).toBe(201);
-  });
+it('keeps the storage folder of the server', async () => {
+  // Left over from an earlier version, which could move the files.
+  await f.db.owner.query("UPDATE system_settings SET storage_root = '/somewhere/else'");
+  const storage = new LocalStorageService(f.test.storageRoot);
+  await new SettingsService(f.test.pool, storage, original, createLogger('silent')).ensureLoaded();
+  expect(storage.root).toBe(f.test.storageRoot);
+  await f.db.owner.query('UPDATE system_settings SET storage_root = NULL');
+  const response = await admin.as.post('/api/settings/storage/move').send({ path: '/tmp' });
+  expect(response.status).toBe(404);
 });

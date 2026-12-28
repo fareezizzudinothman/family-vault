@@ -1678,7 +1678,7 @@ Last updated: 2026-12-28
 - User verified phases: 01, 02, 03, 04, 05.
 - Built and tested, awaiting verification: 06, System Settings and Dashboard, 07, 08, 09.
 - Owner to do: try the app at http://localhost:3100. The demo login comes from `npm run demo:add`.
-- Outstanding issues: none (limitations are in docs/PROJECT_STATUS.md).
+- Outstanding issues: the browser test "add a policy, a payment and a claim" failed once on 2026-12-28 while the container was being built, and could not be made to fail again. Look at it if it returns. Limitations are in docs/PROJECT_STATUS.md.
 - Before Phase 10: the owner must review and approve the redesigned interface. Do not start Phase 10 before that, even though all tests pass.
 
 ## Continuing on Another Computer
@@ -1688,7 +1688,7 @@ The owner is moving to another laptop. On a new computer, before other work:
 1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/premium-redesign`, and each phase branches from the one before.
 2. `.env`, the database and `storage/` are not in Git. If `.env` is missing, run `npm run setup:env`. Never ask for or write down the old passwords.
 3. On a new, empty database, apply all patches in `databases/patches/pending/` in order. "Applied to the local database" in the changelog means the old laptop.
-4. Run `npm test` and `npm run test:e2e`. Expected after the redesign: 434 server tests and 32 browser tests pass.
+4. Run `npm test` and `npm run test:e2e`. Expected after the redesign: 428 server tests and 32 browser tests pass.
 5. Start the app with `docker compose --profile app up -d --build --wait app`, then `npm run demo:add`.
 
 ## Owner Decisions
@@ -1704,6 +1704,7 @@ These came after the master information and take priority over it where they dif
 - 2026-12-24: The owner asked to push the project to GitHub, to move development to another device. Keep sensitive files and the owner's email address out of it. Later pushes still need a request.
 - 2026-12-28: Interface components are in `frontend/src/js/components/<name>/`: listed in `docs/ui-ux/DESIGN_SYSTEM.md`. Use them for new pages.
 - 2026-12-28: The owner rejected the metro map design as childish. The interface is a calm, professional product: warm white, charcoal, deep navy, emerald as second accent. No metaphors, cartoons, large headings or many colours. Each module has a layout that suits its content. Rules and components: `docs/ui-ux/DESIGN_SYSTEM.md`. Backend, database and data stay as they are for design work.
+- 2026-12-28: The storage folder is `storage/` in the project. The setting to move it from the app was removed; this replaces "Storage path management" in section 7. Do not add it again.
 - Unchanged: no deploying.
 
 ## Phase Status
@@ -1734,6 +1735,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-28: Removed moving the storage folder from Settings, asked for by the owner. Default folder: `storage/`. No database patch; the column `system_settings.storage_root` is unused.
 - 2026-12-28: Second complete redesign, now premium and calm, of all pages on branch `feature/premium-redesign` (from `feature/ui-redesign`, not on GitHub yet). Awaiting the owner's approval. Pictures: `docs/ui-ux/FINAL_REDESIGN_REPORT.md`. New demo pictures. No backend change and no database patch.
 - 2026-12-28: README.md is now a landing page with pictures for sharing. Setup and commands are in its lower half. Update it and `docs/images/` when a module is added.
 - 2026-12-28: Complete visual redesign of all pages as a metro map, on branch `feature/ui-redesign` (from `feature/component-library`). Rejected by the owner and replaced. No backend change and no database patch.

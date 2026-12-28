@@ -1,6 +1,3 @@
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { accountFor, E2E_PASSWORD } from './accounts.js';
 import { answer, newestToast, openPage } from './navigation.js';
@@ -54,15 +51,12 @@ test('see the start page and change settings', async ({ page }, info) => {
 
   await page.getByRole('button', { name: 'Test connection' }).click();
   await expect(page.getByText(/^Working\. Answered in/)).toBeVisible();
-  await page.getByLabel('Move files to another folder').fill('/does/not/exist');
-  await page.getByRole('button', { name: 'Check folder' }).click();
-  await expect(page.getByText('This folder does not exist on the server.')).toBeVisible();
-  const folder = await mkdtemp(path.join(tmpdir(), 'family-vault-e2e-move-'));
-  await mkdir(path.join(folder, 'empty'));
-  await page.getByLabel('Move files to another folder').fill(path.join(folder, 'empty'));
-  await page.getByRole('button', { name: 'Check folder' }).click();
-  await expect(page.getByRole('button', { name: 'Copy and switch' })).toBeVisible();
-  await rm(folder, { recursive: true });
+  // The storage folder is set on the server, so there is nothing to change here.
+  const storage = page.locator('section', {
+    has: page.getByRole('heading', { name: 'File storage' }),
+  });
+  await expect(storage.getByText('Working')).toBeVisible();
+  await expect(storage.locator('input, button')).toHaveCount(0);
 
   const fits = await page.evaluate<boolean>(
     'document.documentElement.scrollWidth <= window.innerWidth',
