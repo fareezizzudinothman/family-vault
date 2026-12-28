@@ -1,3 +1,6 @@
+import { toast } from '../js/components/toast/toast.js';
+import { confirmAction } from '../js/components/modal/modal.js';
+import { card } from '../js/components/cards/cards.js';
 import { form } from '../js/components/form.js';
 import {
   getPerson,
@@ -21,10 +24,8 @@ export async function renderPeoplePage(container, { user, onUserChange }) {
   container.replaceChildren(
     el('h1', {}, 'Accounts'),
     el('p', { class: 'lead' }, user.familyName),
-    el(
-      'section',
-      { class: 'card' },
-      el('h2', {}, 'Who can log in'),
+    card(
+      'Who can log in',
       el('ul', { class: 'list' }, ...users.map((person) => personRow(person, user))),
     ),
   );
@@ -116,14 +117,12 @@ async function invitationsSection(roles) {
   inviteForm.querySelector('select').value = defaultRole;
 
   await refresh();
-  return el('section', { class: 'card' }, el('h2', {}, 'Invite someone'), inviteForm, result, list);
+  return card('Invite someone', inviteForm, result, list);
 }
 
 function familySection(user, onUserChange) {
-  return el(
-    'section',
-    { class: 'card' },
-    el('h2', {}, 'Family name'),
+  return card(
+    'Family name',
     form({
       submitLabel: 'Save name',
       fields: [{ name: 'name', label: 'Name', value: user.familyName, maxlength: '100' }],
@@ -142,13 +141,13 @@ export async function renderPersonPage(container, { user, id }) {
   ]);
   show(person);
 
-  function show(current, notice = '') {
+  function show(current, notice) {
+    if (notice) toast(notice);
     const editable = current.canManage && can(user, 'users.manage');
     container.replaceChildren(
       el('p', {}, el('a', { href: '#/people' }, 'All accounts')),
       el('h1', {}, current.displayName),
       el('p', { class: 'lead' }, `${current.email} · ${ROLE_NAMES[current.role]}`),
-      el('p', { class: 'success', role: 'status' }, notice),
       ...(editable ? [detailsSection(current), accessSection(current)] : []),
       permissionsSection(current),
     );
@@ -164,7 +163,7 @@ export async function renderPersonPage(container, { user, id }) {
       onSubmit: async (values) => show(await updatePerson(id, values), 'Saved.'),
     });
     details.querySelector('select').value = current.role;
-    return el('section', { class: 'card' }, el('h2', {}, 'Details'), details);
+    return card('Details', details);
   }
 
   function accessSection(current) {
@@ -187,14 +186,12 @@ export async function renderPersonPage(container, { user, id }) {
       );
     const toggle = async () => {
       const question = `Deactivate ${current.displayName}? They are logged out and cannot log in. Nothing is deleted.`;
-      if (current.isActive && !window.confirm(question)) return;
+      if (current.isActive && !(await confirmAction(question, 'Deactivate'))) return;
       const updated = await updatePerson(id, { isActive: !current.isActive });
       show(updated, updated.isActive ? 'Account activated.' : 'Account deactivated.');
     };
-    return el(
-      'section',
-      { class: 'card' },
-      el('h2', {}, 'Access'),
+    return card(
+      'Access',
       error,
       el(
         'div',
@@ -242,6 +239,6 @@ export async function renderPersonPage(container, { user, id }) {
       select.value = override === undefined ? 'default' : override ? 'yes' : 'no';
       return el('div', { class: 'check' }, `${label} (now: ${allowed ? 'yes' : 'no'})`, select);
     });
-    return el('section', { class: 'card' }, el('h2', {}, 'Permissions'), error, ...rows);
+    return card('Permissions', error, ...rows);
   }
 }

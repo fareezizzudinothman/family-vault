@@ -1,3 +1,7 @@
+import { toastProblem } from '../js/components/toast/toast.js';
+import { dropZone, uploadProgress } from '../js/components/upload/upload.js';
+import { confirmAction } from '../js/components/modal/modal.js';
+import { card } from '../js/components/cards/cards.js';
 import { filePreview } from '../js/components/file-preview.js';
 import { form } from '../js/components/form.js';
 import { addPeopleChoice, splitTags } from '../js/components/people-choice.js';
@@ -26,8 +30,6 @@ const SOON_DAYS = 90;
 
 const nameOf = (options, value) => options.find(([key]) => key === value)?.[1];
 const can = (user, permission) => user.permissions.includes(permission);
-const section = (title, ...content) =>
-  el('section', { class: 'card' }, el('h2', {}, title), ...content);
 const secondary = (label, onclick) =>
   el('button', { type: 'button', class: 'secondary', onclick }, label);
 
@@ -167,7 +169,7 @@ export async function renderDocumentsPage(container, { user, trashed = false, me
       : []),
     controls,
     error,
-    el('section', { class: 'card' }, count, list, pager),
+    card(null, count, list, pager),
     el(
       'p',
       { class: 'links' },
@@ -189,7 +191,7 @@ export async function renderDocumentPage(container, { user, id }) {
       await work();
       await after();
     } catch (error) {
-      window.alert(error.message);
+      toastProblem(error);
     }
   };
   const toList = () => {
@@ -223,9 +225,9 @@ export async function renderDocumentPage(container, { user, id }) {
   if (mayDelete && item.trashed) {
     const remove = act(() => api.deleteDocument(id), toList);
     actions.push(
-      secondary('Delete for good', () => {
+      secondary('Delete for good', async () => {
         const question = `Delete "${item.title}" and all its versions for good? This cannot be undone.`;
-        if (window.confirm(question)) remove();
+        if (await confirmAction(question, 'Delete')) remove();
       }),
     );
   }
@@ -252,7 +254,7 @@ export async function renderDocumentPage(container, { user, id }) {
       mimeType: item.mimeType,
       name: item.title,
     }),
-    section(
+    card(
       'Details',
       el(
         'dl',
@@ -301,9 +303,10 @@ function versionsSection(item, manage, reload) {
         if (saved) await reload();
       },
     });
+    dropZone(editor.elements.file);
     content.push(editor);
   }
-  return section('Versions', ...content);
+  return card('Versions', ...content);
 }
 
 /** Uploads a file and saves it, asking first if it is already stored. False if declined. */
@@ -313,7 +316,8 @@ async function saveFile(file, save) {
     return { result: await save({ uploadId }) };
   } catch (error) {
     if (error.code !== 'DUPLICATE_FILE') throw error;
-    if (!window.confirm(`${file.name}: ${error.message} Save it again anyway?`)) return false;
+    const question = `${file.name}: ${error.message} Save it again anyway?`;
+    if (!(await confirmAction(question, 'Save again', 'Already stored'))) return false;
     return { result: await save({ uploadId, allowDuplicate: true }) };
   }
 }
@@ -348,7 +352,7 @@ export async function renderDocumentAddPage(container, { user }) {
     api.listDocuments({}),
     can(user, 'members.view') ? listMembers() : [],
   ]);
-  const progress = el('p', { class: 'success', role: 'status' });
+  const progress = uploadProgress();
   // Files saved before another one failed are not sent again.
   const saved = new Set();
 
@@ -380,7 +384,7 @@ export async function renderDocumentAddPage(container, { user }) {
       let lastId;
       for (const [index, file] of files.entries()) {
         if (saved.has(file)) continue;
-        progress.textContent = `Saving ${index + 1} of ${files.length}…`;
+        progress.step(index, files.length, `Saving ${index + 1} of ${files.length}…`);
         try {
           if (file.size > limits.maxFileSize) {
             throw new Error(`Larger than ${formatSize(limits.maxFileSize)}.`);
@@ -400,24 +404,25 @@ export async function renderDocumentAddPage(container, { user }) {
         } catch (error) {
           // A wrong detail is the same for every file, so it is shown at its field.
           if (Object.keys(error.fields ?? {}).length) {
-            progress.textContent = '';
+            progress.end();
             throw error;
           }
           problems.push(`${file.name}: ${error.message}`);
         }
       }
-      progress.textContent = '';
+      progress.end();
       if (problems.length) throw new Error(problems.join(' '));
       if (files.length === 1 && lastId) location.hash = `#/documents/${lastId}`;
       else location.hash = '#/documents';
     },
   });
+  dropZone(editor.elements.files);
   const readPeople = addPeopleChoice(editor, members);
 
   container.replaceChildren(
     el('p', {}, el('a', { href: '#/documents' }, 'Cancel')),
     el('h1', {}, 'Add documents'),
-    el('section', { class: 'card' }, editor, progress),
+    card(null, editor, progress.element),
   );
 }
 
@@ -444,6 +449,6 @@ export async function renderDocumentEditPage(container, { user, id }) {
   container.replaceChildren(
     el('p', {}, el('a', { href: `#/documents/${id}` }, 'Cancel')),
     el('h1', {}, `Edit ${item.title}`),
-    el('section', { class: 'card' }, editor),
+    card(null, editor),
   );
 }

@@ -1,3 +1,7 @@
+import { timeline } from '../js/components/timeline/timeline.js';
+import { toast, toastProblem } from '../js/components/toast/toast.js';
+import { confirmAction } from '../js/components/modal/modal.js';
+import { card } from '../js/components/cards/cards.js';
 import { form, listEditor } from '../js/components/form.js';
 import * as api from '../js/services/members.service.js';
 import { listChildren } from '../js/services/children.service.js';
@@ -21,8 +25,6 @@ const RELATIONS = { parent: 'Parent', child: 'Child', spouse: 'Spouse', sibling:
 
 const nameOf = (options, value) => options.find(([key]) => key === value)?.[1];
 const can = (user, permission) => user.permissions.includes(permission);
-const section = (title, ...content) =>
-  el('section', { class: 'card' }, el('h2', {}, title), ...content);
 
 export function avatar(member, large = false) {
   const className = large ? 'avatar large' : 'avatar';
@@ -89,7 +91,7 @@ export async function renderMembersPage(container, { user, archived = false }) {
       ? [el('p', {}, el('a', { class: 'button-link', href: '#/members/new' }, 'Add a person'))]
       : []),
     el('div', { class: 'field' }, el('label', { for: 'member-search' }, 'Search by name'), search),
-    el('section', { class: 'card' }, list),
+    card(null, list),
     el(
       'p',
       { class: 'links' },
@@ -159,8 +161,8 @@ export async function renderMemberPage(container, { user, id }) {
         : []),
       ...(manage ? [archiveButton(member, reload)] : []),
     ),
-    section('About', factList(facts)),
-    section(
+    card('About', factList(facts)),
+    card(
       'Emergency contacts',
       factList(
         member.emergencyContacts.map(({ name, relationship, phone }) => [
@@ -171,7 +173,7 @@ export async function renderMemberPage(container, { user, id }) {
     ),
     ...(member.identifications
       ? [
-          section(
+          card(
             'Identification',
             factList(
               member.identifications.map(({ type, number, country, expiresOn }) => [
@@ -207,12 +209,12 @@ function archiveButton(member, reload) {
   const button = el('button', { type: 'button', class: 'secondary' }, label);
   button.addEventListener('click', async () => {
     const question = `Archive ${member.fullName}? Nothing is deleted and you can restore it later.`;
-    if (!member.archived && !window.confirm(question)) return;
+    if (!member.archived && !(await confirmAction(question, 'Archive'))) return;
     try {
       await (member.archived ? api.restoreMember(member.id) : api.archiveMember(member.id));
       await reload();
     } catch (error) {
-      window.alert(error.message);
+      toastProblem(error);
     }
   });
   return button;
@@ -220,7 +222,7 @@ function archiveButton(member, reload) {
 
 function removeButton(description, work, reload) {
   const remove = async () => {
-    if (!window.confirm(`Remove ${description}?`)) return;
+    if (!(await confirmAction(`Remove ${description}?`, 'Remove'))) return;
     // If it was already removed, reloading shows that.
     await work().catch(() => {});
     await reload();
@@ -237,7 +239,7 @@ async function insuranceSection(member, user) {
   );
   if (own.length === 0) return [];
   return [
-    section(
+    card(
       'Insurance',
       el(
         'ul',
@@ -306,30 +308,21 @@ async function relativesSection(member, manage, reload) {
       );
     }
   }
-  return section('Family', ...content);
+  return card('Family', ...content);
 }
 
 function timelineSection(member, manage, reload) {
-  const rows = member.timeline.map((event) =>
-    el(
-      'li',
-      { class: 'row' },
-      el(
-        'div',
-        {},
-        el('strong', {}, event.title),
-        el('div', { class: 'muted' }, formatDate(event.happenedOn)),
-        event.description ?? '',
-      ),
-      ...(manage && event.id
-        ? [removeButton(event.title, () => api.removeEvent(member.id, event.id), reload)]
-        : []),
-    ),
-  );
+  const items = member.timeline.map((event) => ({
+    title: el('strong', {}, event.title),
+    when: formatDate(event.happenedOn),
+    text: event.description,
+    action:
+      manage && event.id
+        ? removeButton(event.title, () => api.removeEvent(member.id, event.id), reload)
+        : null,
+  }));
   const content = [
-    rows.length
-      ? el('ul', { class: 'list' }, ...rows)
-      : el('p', { class: 'muted' }, 'Nothing added yet.'),
+    items.length ? timeline(items) : el('p', { class: 'muted' }, 'Nothing added yet.'),
   ];
   if (manage) {
     content.push(
@@ -347,7 +340,7 @@ function timelineSection(member, manage, reload) {
       }),
     );
   }
-  return section('Timeline', ...content);
+  return card('Timeline', ...content);
 }
 
 export async function renderMemberEditPage(container, { user, id }) {
@@ -356,20 +349,12 @@ export async function renderMemberEditPage(container, { user, id }) {
     id ? api.getMember(id) : {},
     manage && can(user, 'users.view') ? listPeople().then(({ users }) => users) : [],
   ]);
-  const notice = el('p', { class: 'success', role: 'status' });
 
   /** After each save the profile has a new version, which the next save must send. */
   const save = async (work) => {
-    notice.textContent = 'Saving…';
-    try {
-      await work();
-      member.version = (await api.getMember(id)).version;
-    } catch (error) {
-      notice.textContent = '';
-      throw error;
-    }
-    notice.textContent = 'Saved.';
-    notice.scrollIntoView({ block: 'center' });
+    await work();
+    member.version = (await api.getMember(id)).version;
+    toast('Saved.');
   };
 
   const details = () =>
@@ -386,7 +371,7 @@ export async function renderMemberEditPage(container, { user, id }) {
       },
     });
   const list = (title, name, itemName, fields) =>
-    section(
+    card(
       title,
       listEditor({
         fields,
@@ -401,9 +386,8 @@ export async function renderMemberEditPage(container, { user, id }) {
   container.replaceChildren(
     el('p', {}, el('a', { href: id ? `#/members/${id}` : '#/members' }, id ? 'Done' : 'Cancel')),
     el('h1', {}, id ? `Edit ${member.fullName}` : 'Add a person'),
-    notice,
     ...(manage && id ? [photoSection(member, save)] : []),
-    ...(manage ? [section('Details', details())] : []),
+    ...(manage ? [card('Details', details())] : []),
     ...(manage && id
       ? [
           list('Phone numbers', 'phones', 'phone', [
@@ -502,10 +486,11 @@ function photoSection(member, save) {
     const [file] = input.files;
     if (file) change(() => api.setPhoto(member.id, file), true);
   });
-  remove.addEventListener('click', () => {
-    if (window.confirm('Remove this photo?')) change(() => api.removePhoto(member.id), false);
+  remove.addEventListener('click', async () => {
+    if (await confirmAction('Remove this photo?', 'Remove'))
+      change(() => api.removePhoto(member.id), false);
   });
-  return section(
+  return card(
     'Photo',
     preview,
     el('div', { class: 'field' }, el('label', { for: 'photo' }, 'Choose a photo'), input, error),

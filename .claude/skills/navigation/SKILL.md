@@ -5,7 +5,7 @@ description: Change or debug the Family Vault menu, including the bottom bar and
 
 # Navigation
 
-Code: `NAV` and `PAGES` in `frontend/src/js/main.js`, `components/navigation.js`, `components/icons.js`, `css/layout.css`.
+Code: `NAV` and `PAGES` in `frontend/src/js/main.js`, `components/navigation/navigation.js`, `components/icons.js`, `components/navigation/navigation.css`.
 
 - A menu entry has a path, label, icon, tone, and optionally a permission and module. The first four allowed entries are in the bottom bar on phones.
 - Hiding an entry is not protection. The API checks permissions itself.

@@ -1,3 +1,4 @@
+import { card } from '../js/components/cards/cards.js';
 import { listActivity } from '../js/services/people.service.js';
 import { el } from '../js/utils/dom.js';
 import { formatDateTime, ROLE_NAMES } from '../js/utils/format.js';
@@ -120,7 +121,7 @@ export async function renderActivityPage(container) {
   container.replaceChildren(
     el('h1', {}, 'Activity'),
     el('p', { class: 'lead' }, 'Logins and account changes, newest first.'),
-    el('section', { class: 'card' }, list, error, more),
+    card(null, list, error, more),
   );
   await load();
 }

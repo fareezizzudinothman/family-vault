@@ -1,0 +1,54 @@
+/* Choosing and sending files. */
+
+.drop-zone {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 1.25rem 1rem;
+  border: 2px dashed var(--border);
+  border-radius: 1rem;
+}
+
+.drop-zone.over {
+  border-color: var(--tone);
+  background: color-mix(in oklab, var(--tone) 10%, var(--surface));
+}
+
+.drop-zone .icon {
+  width: 2rem;
+  height: 2rem;
+  color: var(--tone);
+}
+
+.drop-hint {
+  margin: 0;
+  color: var(--muted);
+}
+
+.drop-files {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drop-files li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}
+
+/* A finger cannot drop files. */
+@media (pointer: coarse) {
+  .drop-hint {
+    display: none;
+  }
+}
+
+.upload-progress progress {
+  width: 100%;
+  margin-top: 1rem;
+}

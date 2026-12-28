@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 import { createPdf } from '../../frontend/src/js/utils/export-image.js';
 import { accountFor, E2E_PASSWORD } from './accounts.js';
-import { openPage } from './navigation.js';
+import { answer, openPage } from './navigation.js';
 
 /** A red picture of 64 × 48 pixels. */
 const JPEG_2000 = Buffer.from(
@@ -94,11 +94,9 @@ test('add, preview, find, change and delete documents', async ({ page }, info) =
   await expect(page.getByRole('alert').filter({ hasText: 'bad.pdf' })).toBeVisible();
   // A duplicate asks first.
   await page.getByLabel('Files').setInputFiles(file('copy.txt', Buffer.from('Hello family')));
-  page.once('dialog', (dialog) => {
-    expect(dialog.message()).toContain('already stored as "notes"');
-    void dialog.dismiss();
-  });
   await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('dialog')).toContainText('already stored as "notes"');
+  await answer(page, 'Cancel');
   await expect(page.getByText('2 documents')).toBeVisible();
 
   await page.getByLabel('Search').fill('important');
@@ -116,8 +114,8 @@ test('add, preview, find, change and delete documents', async ({ page }, info) =
   await page.getByRole('button', { name: 'Move to trash' }).click();
   await page.getByRole('link', { name: 'Trash' }).click();
   await page.getByRole('link', { name: 'Family notes' }).click();
-  page.once('dialog', (dialog) => void dialog.accept());
   await page.getByRole('button', { name: 'Delete for good' }).click();
+  await answer(page, 'Delete');
   await expect(page.getByText('1 document', { exact: true })).toBeVisible();
 
   const fits = await page.evaluate<boolean>(

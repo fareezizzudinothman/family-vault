@@ -1,3 +1,6 @@
+import { dropdown } from '../js/components/dropdown/dropdown.js';
+import { toastProblem } from '../js/components/toast/toast.js';
+import { card } from '../js/components/cards/cards.js';
 import { drawTree } from '../js/components/family-tree.js';
 import { getTree } from '../js/services/members.service.js';
 import { el } from '../js/utils/dom.js';
@@ -28,7 +31,6 @@ export async function renderTreePage(container, { user }) {
     role: 'group',
     'aria-label': 'Tree view',
   });
-  const error = el('p', { class: 'form-error', role: 'alert' });
   const focus = el(
     'select',
     { id: 'tree-focus', onchange: () => draw() },
@@ -79,6 +81,7 @@ export async function renderTreePage(container, { user }) {
     { passive: false },
   );
 
+  const attempt = (work) => () => work().catch(toastProblem);
   const button = (label, action, name) =>
     el(
       'button',
@@ -86,14 +89,7 @@ export async function renderTreePage(container, { user }) {
         type: 'button',
         class: 'secondary',
         'aria-label': name,
-        onclick: async () => {
-          error.textContent = '';
-          try {
-            await action();
-          } catch (problem) {
-            error.textContent = problem.message;
-          }
-        },
+        onclick: action,
       },
       label,
     );
@@ -112,17 +108,16 @@ export async function renderTreePage(container, { user }) {
       button('−', () => zoomTo(zoom / ZOOM.step), 'Zoom out'),
       button('+', () => zoomTo(zoom * ZOOM.step), 'Zoom in'),
       button('Fit', fit),
-      button('Save image', () => downloadPng(frame.firstChild, FILE_NAME)),
-      button('Save PDF', () => downloadPdf(frame.firstChild, FILE_NAME)),
+      dropdown('Save', [
+        { label: 'As an image', onSelect: attempt(() => downloadPng(frame.firstChild, FILE_NAME)) },
+        { label: 'As a PDF', onSelect: attempt(() => downloadPdf(frame.firstChild, FILE_NAME)) },
+      ]),
     ),
-    error,
     frame,
     ...(problems.length
       ? [
-          el(
-            'section',
-            { class: 'card' },
-            el('h2', {}, 'Please check'),
+          card(
+            'Please check',
             el(
               'ul',
               { class: 'list' },

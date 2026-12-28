@@ -71,14 +71,23 @@ test('explore the family tree and save it', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Zoom in' }).click();
   expect(await width()).toBeCloseTo(before * 1.25, 0);
 
+  // The menu closes with Escape and gives the focus back.
+  const menu = page.getByRole('button', { name: 'Save', exact: true });
+  await menu.click();
+  await expect(page.getByRole('button', { name: 'As a PDF' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'As a PDF' })).toBeHidden();
+  await expect(menu).toBeFocused();
+
   const save = async (button: string) => {
+    await menu.click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.getByRole('button', { name: button }).click(),
     ]);
     return { name: download.suggestedFilename(), data: await readFile(await download.path()) };
   };
-  const image = await save('Save image');
+  const image = await save('As an image');
   expect(image.name).toBe('family-tree.png');
   // Really drawn: not one flat colour.
   expect((await sharp(image.data).stats()).entropy).toBeGreaterThan(0.1);
@@ -89,7 +98,7 @@ test('explore the family tree and save it', async ({ page }, info) => {
     if (pixels[i]! > 200 && pixels[i + 1]! < 50 && pixels[i + 2]! < 60) reds++;
   }
   expect(reds).toBeGreaterThan(5000);
-  const pdf = await save('Save PDF');
+  const pdf = await save('As a PDF');
   expect(pdf.name).toBe('family-tree.pdf');
   expect(pdf.data.subarray(0, 5).toString()).toBe('%PDF-');
   await sharp(image.data).toFile(info.outputPath('export.png'));

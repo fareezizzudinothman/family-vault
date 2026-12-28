@@ -8,3 +8,10 @@ export async function openPage(page: Page, name: string): Promise<void> {
   if (!(await link.isVisible())) await menu.click();
   await link.click();
 }
+
+/** Presses a button in the window that asks for confirmation. */
+export const answer = (page: Page, label: string) =>
+  page.locator('dialog.modal').getByRole('button', { name: label, exact: true }).click();
+
+/** The newest short message. */
+export const newestToast = (page: Page) => page.locator('.toast').last();

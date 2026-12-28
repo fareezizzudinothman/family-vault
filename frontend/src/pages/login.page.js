@@ -1,4 +1,4 @@
-import { houseScene, timeOfDay } from '../js/components/house-scene.js';
+import { houseScene, timeOfDay } from '../js/components/animations/house-scene.js';
 import { form } from '../js/components/form.js';
 import { login, loginWithCode } from '../js/services/auth.service.js';
 import { el } from '../js/utils/dom.js';

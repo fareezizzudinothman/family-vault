@@ -1,4 +1,4 @@
-import { el } from '../utils/dom.js';
+import { el } from '../../utils/dom.js';
 
 /** Compares amounts as bars. `items`: [{ label, value, text }], largest first. */
 export function barList(items) {

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { accountFor, E2E_PASSWORD } from './accounts.js';
-import { openPage } from './navigation.js';
+import { answer, newestToast, openPage } from './navigation.js';
 
 // Settings apply to the whole server, so this test must leave shared ones as they were.
 test('see the start page and change settings', async ({ page }, info) => {
@@ -27,14 +27,14 @@ test('see the start page and change settings', async ({ page }, info) => {
       await general.getByLabel('Name of the app').fill('Rumah Kita');
       await general.getByRole('button').click();
     }
-    await expect(general.getByRole('status')).toHaveText('Saved.', { timeout: 1000 });
+    await expect(newestToast(page)).toContainText('Saved.', { timeout: 1000 });
   }).toPass();
   await expect(page.locator('.app-name')).toHaveText('Rumah Kita');
 
   const modules = page.locator('section', { has: page.getByRole('heading', { name: 'Modules' }) });
   await modules.getByLabel('Documents').selectOption('off');
-  page.once('dialog', (dialog) => void dialog.dismiss());
   await modules.getByRole('button').click();
+  await answer(page, 'Cancel');
   await expect(modules.getByText('Nothing was changed.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Test connection' }).click();

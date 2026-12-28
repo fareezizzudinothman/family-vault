@@ -1,0 +1,21 @@
+/* Links between the parts of one page. */
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin: 1rem 0;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs a {
+  padding: 0.625rem 0.875rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.tabs a[aria-current] {
+  border-bottom: 3px solid var(--accent);
+  color: var(--text);
+  font-weight: 600;
+}

@@ -37,7 +37,7 @@ import { renderStatusPage } from '../pages/status.page.js';
 import { renderTreePage } from '../pages/tree.page.js';
 import { renderDashboardPage } from '../pages/dashboard.page.js';
 import { renderSettingsPage } from '../pages/settings.page.js';
-import { drawNavigation } from './components/navigation.js';
+import { drawNavigation } from './components/navigation/navigation.js';
 import { loadSettings, settings } from './core/settings.js';
 import { getSessionUser, logout } from './services/auth.service.js';
 import { el } from './utils/dom.js';
@@ -46,7 +46,7 @@ const main = document.getElementById('main');
 const nav = document.getElementById('nav');
 const logoutButton = document.getElementById('logout');
 let user = null;
-/** At least as long as the slowest entrance in motion.css. */
+/** At least as long as the slowest entrance in animations.css. */
 const ENTER_MS = 1000;
 
 /** Hiding links is only convenience. The server checks every request itself. */

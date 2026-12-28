@@ -1,12 +1,15 @@
 import { mediaUrl } from '../services/gallery.service.js';
 import { el } from '../utils/dom.js';
+import { openDrawer } from './drawer/drawer.js';
 import { form } from './form.js';
+import { confirmAction } from './modal/modal.js';
+import { toast, toastProblem } from './toast/toast.js';
 
 const secondary = (label, onclick, description) =>
   el('button', { type: 'button', class: 'secondary', onclick, 'aria-label': description }, label);
 
 /**
- * A card with similar records that can be added, changed and deleted in place.
+ * A card with similar records that can be added, changed and deleted.
  *
  * `kind`: { title, item, fields, lines, warn }. `fields` are those of `form`. `lines(record,
  * context)` gives the heading and the details below it, `warn(record)` a short warning.
@@ -26,7 +29,7 @@ export function recordSection({
 }) {
   const { title, item, lines, warn } = kind;
 
-  async function recordForm(record, close) {
+  async function openForm(record) {
     const more = await extra?.(record);
     const editor = form({
       submitLabel: record ? 'Save' : `Save ${item}`,
@@ -38,42 +41,30 @@ export function recordSection({
         const input = { ...values, ...more?.read() };
         if (record) await onSave(record, { ...input, version: record.version });
         else await onAdd(input);
+        close();
+        toast('Saved.');
         await reload();
       },
     });
     if (more) editor.querySelector('.form-error').before(more.element);
-    return el('div', { class: 'record-form' }, editor, secondary('Cancel', close));
+    const close = openDrawer({ title: `${record ? 'Change' : 'Add'} ${item}`, content: editor });
   }
-
-  const adding = el('div');
-  const add = secondary(`Add ${item}`, async () => {
-    add.hidden = true;
-    const close = () => {
-      adding.replaceChildren();
-      add.hidden = false;
-    };
-    adding.replaceChildren(await recordForm(null, close));
-    adding.querySelector('input, select').focus();
-  });
 
   const row = (record) => {
     const [heading, ...details] = lines(record, context);
     const warning = warn?.(record);
-    const view = el('li', { class: 'row' });
-    const edit = async () => {
-      const close = () => view.replaceChildren(...content);
-      view.replaceChildren(await recordForm(record, close));
-    };
     const remove = async () => {
-      if (!window.confirm(`Delete "${heading}"? This cannot be undone.`)) return;
+      if (!(await confirmAction(`Delete "${heading}"? This cannot be undone.`, 'Delete'))) return;
       try {
         await onDelete(record);
       } catch (error) {
-        window.alert(error.message);
+        toastProblem(error);
       }
       await reload();
     };
-    const content = [
+    return el(
+      'li',
+      { class: 'row' },
       el(
         'div',
         { class: 'record' },
@@ -105,14 +96,12 @@ export function recordSection({
             el(
               'div',
               { class: 'actions' },
-              secondary('Edit', edit, `Edit ${heading}`),
+              secondary('Edit', () => openForm(record), `Edit ${heading}`),
               secondary('Delete', remove, `Delete ${heading}`),
             ),
           ]
         : []),
-    ];
-    view.append(...content);
-    return view;
+    );
   };
 
   return el(
@@ -122,6 +111,6 @@ export function recordSection({
     records.length
       ? el('ul', { class: 'list' }, ...records.map(row))
       : el('p', { class: 'muted' }, 'Nothing added yet.'),
-    ...(manage ? [adding, add] : []),
+    ...(manage ? [secondary(`Add ${item}`, () => openForm(null))] : []),
   );
 }

@@ -1,0 +1,108 @@
+/* Boxes with content: sections of a page, numbers and policies. */
+
+.card {
+  margin-bottom: 1.5rem;
+  padding: 1.25rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem 2rem;
+  margin: 0 0 1.5rem;
+}
+
+.figure strong {
+  display: block;
+  color: var(--tone);
+  font-family: var(--display);
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.policies {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+
+.policy {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto auto 1fr auto;
+  column-gap: 0.875rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.policy > * {
+  grid-column: 2;
+  overflow-wrap: anywhere;
+}
+
+.policy .badge {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+}
+
+.policy strong {
+  font-family: var(--display);
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+
+.policy-kind {
+  color: var(--tone);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.policy-people {
+  font-size: 0.875rem;
+}
+
+.policy .policy-end {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 1rem;
+}
+
+.tile {
+  display: grid;
+  gap: 0.125rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.tile strong {
+  margin-top: 0.5rem;
+  color: var(--text);
+  font-family: var(--display);
+  font-size: 2.25rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}

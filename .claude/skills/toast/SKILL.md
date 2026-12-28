@@ -1,0 +1,14 @@
+---
+name: toast
+description: Show short messages such as "Saved." or an error in Family Vault. Use for the result of an action, or when a message does not appear or does not go away.
+---
+
+# Toast
+
+Code: `frontend/src/js/components/toast/`.
+
+- `toast('Saved.')` disappears after five seconds. `toastProblem(error)` stays until it is closed.
+- Errors about a field belong in the form, not here.
+- It is shown above drawers and is read out by screen readers.
+
+In browser tests: `newestToast(page)` from `tests/e2e/navigation.ts`.

@@ -1685,7 +1685,7 @@ Last updated: 2026-12-28
 
 The owner is moving to another laptop. On a new computer, before other work:
 
-1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/family-tree-photos`, and each phase branches from the one before.
+1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/component-library`, and each phase branches from the one before.
 2. `.env`, the database and `storage/` are not in Git. If `.env` is missing, run `npm run setup:env`. Never ask for or write down the old passwords.
 3. On a new, empty database, apply all patches in `databases/patches/pending/` in order. "Applied to the local database" in the changelog means the old laptop.
 4. Run `npm test` and `npm run test:e2e`. Expected after Phase 09: 438 server tests and 32 browser tests pass.
@@ -1702,6 +1702,7 @@ These came after the master information and take priority over it where they dif
 - 2026-12-23: Keep made-up demo data for trying the app (`npm run demo:add`), and add samples for each new module. The interface should be lively and animated.
 - 2026-12-23: Claude Code may apply SQL patches to the local development database itself. Production is patched separately and manually during migration, so patches stay in `pending/` until then. The app itself still never runs patches.
 - 2026-12-24: The owner asked to push the project to GitHub, to move development to another device. Keep sensitive files and the owner's email address out of it. Later pushes still need a request.
+- 2026-12-28: Interface components are in `frontend/src/js/components/<name>/`: modal, drawer, wizard, toast, dropdown, tabs, cards, timeline, navigation, upload, charts, animations. Use them for new pages.
 - Unchanged: no deploying.
 
 ## Phase Status
@@ -1732,6 +1733,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-28: Interface components in their own folders, with new modal, drawer, wizard, toast, dropdown and drop zone, on branch `feature/component-library`. No database patch needed.
 - 2026-12-28: Photos in the family tree, asked for by the owner, on branch `feature/family-tree-photos` (from `feature/phase-09-insurance` on GitHub). No database patch needed.
 - 2026-12-24: Prepared for GitHub: stricter `.gitignore`, `prompt.md` for setting up a new device. The history on GitHub uses a private email address, so its commit numbers differ from the old laptop. Continue from GitHub, not from the old laptop's copy.
 - 2026-12-23: Added instructions for continuing on another computer to README.md and this file.

@@ -17,6 +17,8 @@ export default tseslint.config(
     rules: {
       // Leaving a property out with `{ skipped, ...rest }` is intended.
       'no-unused-vars': ['error', { ignoreRestSiblings: true }],
+      // Use confirmAction() and toast() from the components.
+      'no-alert': 'error',
       // Building HTML from strings is how XSS gets in. Use utils/dom.js instead.
       'no-restricted-properties': [
         'error',

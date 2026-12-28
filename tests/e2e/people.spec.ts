@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { accountFor, E2E_PASSWORD } from './accounts.js';
-import { openPage } from './navigation.js';
+import { answer, newestToast, openPage } from './navigation.js';
 
 async function logIn(page: Page, email: string) {
   await page.goto('/');
@@ -35,15 +35,15 @@ test('invite someone, give them access, then deactivate them', async ({ page, br
   await page.reload();
   await page.getByRole('link', { name: 'Siti' }).click();
   await page.getByLabel('See who has an account').selectOption('yes');
-  await expect(page.getByRole('status')).toHaveText('Saved.');
+  await expect(newestToast(page)).toContainText('Saved.');
   await guest.reload();
   await openPage(guest, 'Accounts');
   await expect(guest.getByRole('heading', { name: 'Who can log in' })).toBeVisible();
   await expect(guest.getByRole('heading', { name: 'Invite someone' })).toBeHidden();
 
-  page.on('dialog', (dialog) => void dialog.accept());
   await page.getByRole('button', { name: 'Deactivate account' }).click();
-  await expect(page.getByRole('status')).toHaveText('Account deactivated.');
+  await answer(page, 'Deactivate');
+  await expect(newestToast(page)).toContainText('Account deactivated.');
   // The next thing the guest does ends their visit.
   await openPage(guest, 'My account');
   await expect(guest.getByRole('status')).toContainText('You were logged out');

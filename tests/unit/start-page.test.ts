@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { timeOfDay } from '../../frontend/src/js/components/house-scene.js';
+import { timeOfDay } from '../../frontend/src/js/components/animations/house-scene.js';
 import { inDays } from '../../frontend/src/js/utils/format.js';
 
 beforeEach(() => {

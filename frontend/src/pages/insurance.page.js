@@ -1,4 +1,8 @@
-import { barList } from '../js/components/bar-list.js';
+import { toastProblem } from '../js/components/toast/toast.js';
+import { wizard } from '../js/components/wizard/wizard.js';
+import { confirmAction } from '../js/components/modal/modal.js';
+import { card, figure } from '../js/components/cards/cards.js';
+import { barList } from '../js/components/charts/bar-list.js';
 import { form } from '../js/components/form.js';
 import { icon } from '../js/components/icons.js';
 import { addPeopleChoice } from '../js/components/people-choice.js';
@@ -9,7 +13,6 @@ import * as api from '../js/services/insurance.service.js';
 import { listMembers } from '../js/services/members.service.js';
 import { el } from '../js/utils/dom.js';
 import { formatDate, formatMoney, inDays, today } from '../js/utils/format.js';
-import { countUp } from '../js/utils/motion.js';
 
 const CATEGORIES = [
   ['life', 'Life'],
@@ -40,8 +43,6 @@ const URGENT_DAYS = 30;
 const nameOf = (options, value) => options.find(([key]) => key === value)?.[1];
 const can = (user, permission) => user.permissions.includes(permission);
 const join = (...parts) => parts.filter(Boolean).join(' · ');
-const section = (title, ...content) =>
-  el('section', { class: 'card' }, el('h2', {}, title), ...content);
 const wholeMoney = (value) => formatMoney(value, 0);
 const titleOf = ({ plan, provider }) => plan ?? provider;
 /** The date that needs attention first. */
@@ -128,13 +129,6 @@ function policyCard(policy) {
 export async function renderInsurancePage(container, { user, ended = false }) {
   const { policies, totals } = await api.getOverview();
   const shown = policies.filter(({ archived }) => archived === ended);
-  const figure = (value, label, show) =>
-    el(
-      'div',
-      { class: 'figure' },
-      countUp(el('strong', {}), value, show),
-      el('span', { class: 'muted' }, label),
-    );
 
   const overview = [
     el(
@@ -147,7 +141,7 @@ export async function renderInsurancePage(container, { user, ended = false }) {
     el(
       'div',
       { class: 'columns' },
-      section(
+      card(
         'Cover by kind',
         totals.categories.length
           ? barList(
@@ -159,7 +153,7 @@ export async function renderInsurancePage(container, { user, ended = false }) {
             )
           : el('p', { class: 'muted' }, 'Add a policy to see this.'),
       ),
-      section(
+      card(
         'Who is covered',
         totals.people.length
           ? el(
@@ -225,12 +219,12 @@ export async function renderPolicyPage(container, { user, id }) {
   const reload = () => renderPolicyPage(container, { user, id });
   const end = async () => {
     const question = 'Mark this policy as ended? Its claims and payments stay.';
-    if (!policy.archived && !window.confirm(question)) return;
+    if (!policy.archived && !(await confirmAction(question, 'Mark as ended'))) return;
     try {
       await api.setPolicyEnded(id, !policy.archived);
       await reload();
     } catch (error) {
-      window.alert(error.message);
+      toastProblem(error);
     }
   };
   const link = (href, text) => el('a', { href }, text);
@@ -281,7 +275,7 @@ export async function renderPolicyPage(container, { user, id }) {
           ),
         ]
       : []),
-    section(
+    card(
       'Policy',
       el(
         'dl',
@@ -291,7 +285,7 @@ export async function renderPolicyPage(container, { user, id }) {
     ),
     ...(can(user, 'documents.view') && settings.modules.documents
       ? [
-          section(
+          card(
             'Documents',
             policy.documents.length
               ? el(
@@ -375,9 +369,31 @@ export async function renderPolicyEditPage(container, { user, id }) {
     policy.documents.map(named),
     'Documents',
   );
+  if (!id) {
+    wizard(editor, [
+      { title: 'Policy', fields: ['category', 'provider', 'plan', 'policyNumber'] },
+      { title: 'People', fields: ['holderId'], choices: ['Who is insured'] },
+      {
+        title: 'Cover and dates',
+        fields: [
+          'coverageAmount',
+          'premiumAmount',
+          'frequency',
+          'startsOn',
+          'renewsOn',
+          'expiresOn',
+        ],
+      },
+      {
+        title: 'Agent and papers',
+        fields: ['agentName', 'agentPhone', 'agentEmail', 'notes'],
+        choices: ['Documents'],
+      },
+    ]);
+  }
   container.replaceChildren(
     el('p', {}, el('a', { href: `#/insurance${id ? `/${id}` : ''}` }, 'Cancel')),
     el('h1', {}, id ? 'Edit policy' : 'Add policy'),
-    el('section', { class: 'card' }, editor),
+    card(null, editor),
   );
 }

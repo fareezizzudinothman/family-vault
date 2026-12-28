@@ -1,0 +1,41 @@
+/* Events in order, joined by a line. */
+
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  padding: 0 0 1rem 1.5rem;
+}
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  top: 0.4375rem;
+  left: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.timeline li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  bottom: -0.25rem;
+  left: 0.25rem;
+  width: 2px;
+  background: var(--border);
+}
+
+.timeline li {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}

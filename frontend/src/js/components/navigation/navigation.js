@@ -1,5 +1,5 @@
-import { el } from '../utils/dom.js';
-import { icon } from './icons.js';
+import { el } from '../../utils/dom.js';
+import { icon } from '../icons.js';
 
 const IN_BAR = 4;
 

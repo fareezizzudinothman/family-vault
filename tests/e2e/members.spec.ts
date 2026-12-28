@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 import { accountFor, E2E_PASSWORD } from './accounts.js';
-import { openPage } from './navigation.js';
+import { newestToast, openPage } from './navigation.js';
 
 test('add people, details, a photo and a relationship', async ({ page }, info) => {
   await page.goto('/');
@@ -37,11 +37,12 @@ test('add people, details, a photo and a relationship', async ({ page }, info) =
   await expect(phones.getByText('Enter a valid phone number.')).toBeVisible();
   await phones.getByLabel('Number', { exact: true }).fill('+60 12-345 6789');
   await phones.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('status')).toHaveText('Saved.');
+  await expect(newestToast(page)).toContainText('Saved.');
+  await page.getByRole('button', { name: 'Close message' }).last().click();
   // A second save on the same page must know the new version.
   await page.getByLabel('Nickname').fill('Mina');
   await page.getByRole('button', { name: 'Save details' }).click();
-  await expect(page.getByRole('status')).toHaveText('Saved.');
+  await expect(newestToast(page)).toContainText('Saved.');
   await page.getByRole('link', { name: 'Done' }).click();
 
   // Names are shown as text, never as HTML.

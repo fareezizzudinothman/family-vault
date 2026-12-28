@@ -1,3 +1,5 @@
+import { toast } from '../js/components/toast/toast.js';
+import { card } from '../js/components/cards/cards.js';
 import { form, newPasswordField } from '../js/components/form.js';
 import {
   changePassword,
@@ -64,11 +66,10 @@ function devicesSection() {
   }
 
   refresh();
-  return el('section', { class: 'card' }, el('h2', {}, 'Logged-in devices'), message, list);
+  return card('Logged-in devices', message, list);
 }
 
 function passwordSection() {
-  const done = el('p', { class: 'success', role: 'status' });
   const passwordForm = form({
     submitLabel: 'Change password',
     fields: [
@@ -76,13 +77,12 @@ function passwordSection() {
       { name: 'newPassword', label: 'New password', ...newPasswordField() },
     ],
     onSubmit: async ({ currentPassword, newPassword }) => {
-      done.textContent = '';
       await changePassword(currentPassword, newPassword);
       passwordForm.reset();
-      done.textContent = 'Password changed. Your other devices were logged out.';
+      toast('Password changed. Your other devices were logged out.');
     },
   });
-  return el('section', { class: 'card' }, el('h2', {}, 'Password'), passwordForm, done);
+  return card('Password', passwordForm);
 }
 
 function mfaSection(user, onUserChange) {

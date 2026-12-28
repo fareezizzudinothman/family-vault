@@ -114,9 +114,33 @@
     animation: arrive 0.3s var(--glide);
   }
 
-  .record-form,
-  .select-bar {
+  .select-bar,
+  .modal[open],
+  .toast,
+  .dropdown-list,
+  .wizard-step {
     animation: arrive 0.3s var(--glide);
+  }
+
+  .drawer[open] {
+    animation: slide-in 0.3s var(--glide);
+  }
+
+  :is(.modal, .drawer)::backdrop {
+    animation: appear 0.3s;
+  }
+
+  .drop-zone,
+  .wizard-steps li {
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+
+  @media (width < 40rem) {
+    .drawer[open] {
+      animation-name: slide-up;
+    }
   }
 
   dialog.slideshow img {
@@ -147,6 +171,18 @@
   from {
     opacity: 0;
     transform: translateY(14px);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
   }
 }
 

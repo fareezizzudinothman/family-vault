@@ -7,7 +7,7 @@
 - Success responses: `{ "data": ... }`. Errors: `{ "error": { "code", "message", "requestId" } }`.
 - Throw `AppError` for expected failures. Its message is shown to users. Anything else becomes a generic 500.
 - Never log personal data, request bodies or query strings.
-- Frontend: build elements with `el()`. ESLint blocks `innerHTML`.
+- Frontend: build elements with `el()`. ESLint blocks `innerHTML`, `alert` and `confirm`. Reusable parts go in `frontend/src/js/components/<name>/`.
 - Authorization is always decided on the backend: `requirePermission` on every private route, and `family_id` in every query.
 - Record changes with `recordAudit` in the same transaction.
 - Each function has a skill in `.claude/skills/`. Update it with the code.

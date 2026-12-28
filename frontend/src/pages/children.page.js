@@ -1,6 +1,10 @@
+import { tabs } from '../js/components/tabs/tabs.js';
+import { toastProblem } from '../js/components/toast/toast.js';
+import { confirmAction } from '../js/components/modal/modal.js';
+import { card } from '../js/components/cards/cards.js';
 import { form } from '../js/components/form.js';
 import { recordSection } from '../js/components/record-list.js';
-import { lineChart } from '../js/components/line-chart.js';
+import { lineChart } from '../js/components/charts/line-chart.js';
 import { settings } from '../js/core/settings.js';
 import * as api from '../js/services/children.service.js';
 import { listMedia, mediaUrl } from '../js/services/gallery.service.js';
@@ -37,8 +41,6 @@ const SEVERITIES = [
 const nameOf = (options, value) => options.find(([key]) => key === value)?.[1];
 const can = (user, permission) => user.permissions.includes(permission);
 const join = (...parts) => parts.filter(Boolean).join(' · ');
-const section = (title, ...content) =>
-  el('section', { class: 'card' }, el('h2', {}, title), ...content);
 const secondary = (label, onclick, description) =>
   el('button', { type: 'button', class: 'secondary', onclick, 'aria-label': description }, label);
 const period = (from, to) =>
@@ -288,7 +290,7 @@ export async function renderChildrenPage(container, { user, archived = false }) 
     ),
     ...(mayAdd
       ? [
-          section(
+          card(
             'Add a child',
             adding,
             el(
@@ -315,17 +317,17 @@ export async function renderChildPage(container, { user, id, tab = '' }) {
   const child = await api.getChild(id);
   const manage = can(user, 'children.manage');
   const reload = () => renderChildPage(container, { user, id, tab });
-  const tabs = TABS.filter(([, , kinds]) => kinds.some((kind) => child.records[kind]));
-  const [, , kinds] = tabs.find(([key]) => key === tab) ?? TABS[0];
+  const shown = TABS.filter(([, , kinds]) => kinds.some((kind) => child.records[kind]));
+  const [, , kinds] = shown.find(([key]) => key === tab) ?? TABS[0];
 
   const archive = async () => {
     const question = `Archive the records of ${child.fullName}? Nothing is deleted.`;
-    if (!child.archived && !window.confirm(question)) return;
+    if (!child.archived && !(await confirmAction(question, 'Archive'))) return;
     try {
       await api.setChildArchived(id, !child.archived);
       await reload();
     } catch (error) {
-      window.alert(error.message);
+      toastProblem(error);
     }
   };
 
@@ -338,19 +340,13 @@ export async function renderChildPage(container, { user, id, tab = '' }) {
       el('div', {}, el('h1', {}, child.fullName), el('div', { class: 'muted' }, ageLine(child))),
     ),
     ...(child.archived ? [el('p', { class: 'lead' }, 'These records are archived.')] : []),
-    el(
-      'nav',
-      { class: 'tabs', 'aria-label': 'Records' },
-      ...tabs.map(([key, label]) =>
-        el(
-          'a',
-          {
-            href: `#/children/${id}${key && `/${key}`}`,
-            'aria-current': key === tab ? 'page' : null,
-          },
-          label,
-        ),
-      ),
+    tabs(
+      'Records',
+      shown.map(([key, label]) => ({
+        href: `#/children/${id}${key && `/${key}`}`,
+        label,
+        current: key === tab,
+      })),
     ),
     ...(tab === '' ? [birthSection(child, manage)] : []),
     ...(tab === 'growth' ? [growthCharts(child)] : []),
@@ -391,7 +387,7 @@ function birthSection(child, manage) {
     ['Pregnancy', child.birthWeeks && `${child.birthWeeks} weeks`],
     ['Notes', child.notes],
   ].filter(([, value]) => value);
-  return section(
+  return card(
     'Birth',
     facts.length
       ? el(
@@ -416,7 +412,7 @@ function birthSection(child, manage) {
 function growthCharts(child) {
   const { dateOfBirth } = child;
   if (!dateOfBirth) {
-    return section(
+    return card(
       'Charts',
       el('p', { class: 'muted' }, 'Add the date of birth to the family profile to see charts.'),
     );
@@ -456,7 +452,7 @@ function growthCharts(child) {
           }),
         ];
   });
-  return section(
+  return card(
     'Charts',
     ...(charts.length
       ? charts
@@ -543,6 +539,6 @@ export async function renderChildEditPage(container, { id }) {
     el('p', {}, el('a', { href: `#/children/${id}` }, 'Cancel')),
     el('h1', {}, `Birth of ${child.fullName}`),
     el('p', { class: 'muted' }, 'Name and date of birth are changed in the family profile.'),
-    el('section', { class: 'card' }, editor),
+    card(null, editor),
   );
 }

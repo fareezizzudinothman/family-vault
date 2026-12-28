@@ -1,0 +1,34 @@
+/* A small window that asks something. */
+
+.modal {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.modal::backdrop,
+.drawer::backdrop {
+  background: rgb(10 20 20 / 55%);
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+button.danger {
+  background: var(--bad);
+  color: light-dark(#ffffff, #2a0f0c);
+}
+
+/* The page behind stays where it is. */
+html:has(dialog:modal) {
+  overflow: hidden;
+}

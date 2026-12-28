@@ -1,5 +1,5 @@
-import { settings } from '../core/settings.js';
-import { svg } from '../utils/dom.js';
+import { settings } from '../../core/settings.js';
+import { svg } from '../../utils/dom.js';
 
 const hourNow = () =>
   Number(

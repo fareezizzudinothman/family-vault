@@ -48,6 +48,7 @@ export function form({ fields, submitLabel, onSubmit }) {
       slot.textContent = message;
       input.setAttribute('aria-invalid', String(Boolean(message)));
       if (message && !shown) {
+        input.dispatchEvent(new Event('field-error', { bubbles: true }));
         input.focus();
         shown = true;
       }

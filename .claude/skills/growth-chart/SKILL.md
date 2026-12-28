@@ -5,7 +5,7 @@ description: Change or debug growth measurements and line charts in Family Vault
 
 # Growth chart
 
-`lineChart({ title, points, xTitle, inMonths })` in `frontend/src/js/components/line-chart.js` draws one line as SVG. Touching, hovering or the arrow keys show each value. List the values on the page too, for people who cannot see the chart.
+`lineChart({ title, points, xTitle, inMonths })` in `frontend/src/js/components/charts/line-chart.js` draws one line as SVG. Touching, hovering or the arrow keys show each value. List the values on the page too, for people who cannot see the chart.
 
 - One chart per measurement, because the units differ. Never two scales in one chart.
 - It appears from two points on. Birth measurements are the first point. Without a date of birth there is no chart.

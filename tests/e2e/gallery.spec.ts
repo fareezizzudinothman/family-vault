@@ -37,9 +37,21 @@ test('add photos and a video, sort them into albums and watch them', async ({ pa
   await page.getByRole('link', { name: 'Add photos' }).click();
   // A private album suggests private photos.
   await expect(page.getByLabel('Who can see them')).toHaveValue('private');
-  await page
-    .getByLabel('Photos and videos')
-    .setInputFiles([await file('one.jpg', 200), await file('two.jpg', 40)]);
+  // Dropped, as from a folder on the desktop.
+  const files = [await file('one.jpg', 200), await file('two.jpg', 40)];
+  const dataTransfer = await page.evaluateHandle(
+    (items) => {
+      const transfer = new DataTransfer();
+      for (const { name, bytes } of items) {
+        transfer.items.add(new File([new Uint8Array(bytes)], name, { type: 'image/jpeg' }));
+      }
+      return transfer;
+    },
+    files.map(({ name, buffer }) => ({ name, bytes: [...buffer] })),
+  );
+  await page.locator('.drop-zone').dispatchEvent('drop', { dataTransfer });
+  await expect(page.locator('.drop-files li')).toHaveCount(2);
+  await page.screenshot({ path: info.outputPath('upload.png') });
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByText('2 items')).toBeVisible();
   await expect

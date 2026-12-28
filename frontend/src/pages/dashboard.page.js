@@ -1,5 +1,7 @@
-import { barList } from '../js/components/bar-list.js';
-import { houseScene, timeOfDay } from '../js/components/house-scene.js';
+import { tile } from '../js/components/cards/cards.js';
+import { timeline } from '../js/components/timeline/timeline.js';
+import { barList } from '../js/components/charts/bar-list.js';
+import { houseScene, timeOfDay } from '../js/components/animations/house-scene.js';
 import { icon } from '../js/components/icons.js';
 import { settings } from '../js/core/settings.js';
 import { getDashboard } from '../js/services/settings.service.js';
@@ -13,12 +15,11 @@ import {
   inDays,
   today,
 } from '../js/utils/format.js';
-import { countUp } from '../js/utils/motion.js';
 import { describeAction } from './activity.page.js';
 import { thumbnail } from './gallery.page.js';
 import { avatar } from './members.page.js';
 
-const card = (className, title, content, link) =>
+const area = (className, title, content, link) =>
   el(
     'section',
     { class: `card ${className}` },
@@ -28,14 +29,6 @@ const card = (className, title, content, link) =>
   );
 const list = (rows, empty) =>
   rows.length ? el('ul', { class: 'list' }, ...rows) : el('p', { class: 'muted' }, empty);
-const tile = (tone, iconName, href, number, label) =>
-  el(
-    'a',
-    { class: `tile tone-${tone}`, href },
-    el('span', { class: 'badge' }, icon(iconName)),
-    countUp(el('strong', {}), number),
-    label,
-  );
 
 function hero(user, actions) {
   return el(
@@ -130,16 +123,14 @@ export async function renderDashboardPage(container, { user }) {
   const can = (permission) => user.permissions.includes(permission);
 
   const tiles = [
-    ...(members ? [tile('family', 'family', '#/members', members.count, 'Family members')] : []),
-    ...(documents
-      ? [tile('documents', 'documents', '#/documents', documents.count, 'Documents')]
-      : []),
-    ...(gallery ? [tile('photos', 'photos', '#/gallery', gallery.photos, 'Photos')] : []),
-    ...(gallery?.videos ? [tile('photos', 'photos', '#/gallery', gallery.videos, 'Videos')] : []),
-    ...(insurance
-      ? [tile('insurance', 'insurance', '#/insurance', insurance.active, 'Active policies')]
-      : []),
-  ];
+    members && ['family', 'family', '#/members', members.count, 'Family members'],
+    documents && ['documents', 'documents', '#/documents', documents.count, 'Documents'],
+    gallery && ['photos', 'photos', '#/gallery', gallery.photos, 'Photos'],
+    gallery?.videos && ['photos', 'photos', '#/gallery', gallery.videos, 'Videos'],
+    insurance && ['insurance', 'insurance', '#/insurance', insurance.active, 'Active policies'],
+  ]
+    .filter(Boolean)
+    .map(([tone, icon, href, value, label]) => tile({ tone, icon, href, value, label }));
   const actions = [
     [can('gallery.manage') && gallery, '#/gallery/new', 'Add photos'],
     [can('documents.manage') && documents, '#/documents/new', 'Add documents'],
@@ -157,7 +148,7 @@ export async function renderDashboardPage(container, { user }) {
       ...(tiles.length ? [el('div', { class: 'tiles' }, ...tiles)] : []),
       ...(seesDates
         ? [
-            card(
+            area(
               'wide',
               'Needs attention',
               due.length
@@ -173,7 +164,7 @@ export async function renderDashboardPage(container, { user }) {
         : []),
       ...(members
         ? [
-            card(
+            area(
               'narrow',
               'Upcoming birthdays',
               list(
@@ -207,7 +198,7 @@ export async function renderDashboardPage(container, { user }) {
         : []),
       ...(gallery?.newest.length
         ? [
-            card(
+            area(
               'wide',
               'Newest photos and videos',
               el(
@@ -230,7 +221,7 @@ export async function renderDashboardPage(container, { user }) {
         : []),
       ...(insurance?.active
         ? [
-            card(
+            area(
               'narrow',
               'Insurance cover',
               el(
@@ -250,7 +241,7 @@ export async function renderDashboardPage(container, { user }) {
         : []),
       ...(documents
         ? [
-            card(
+            area(
               'half',
               'Newest documents',
               list(
@@ -269,20 +260,14 @@ export async function renderDashboardPage(container, { user }) {
         : []),
       ...(activity
         ? [
-            card(
+            area(
               'half',
               'Recent activity',
-              el(
-                'ol',
-                { class: 'trail' },
-                ...activity.map((entry) =>
-                  el(
-                    'li',
-                    {},
-                    describeAction(entry),
-                    el('div', { class: 'muted' }, formatDateTime(entry.createdAt)),
-                  ),
-                ),
+              timeline(
+                activity.map((entry) => ({
+                  title: describeAction(entry),
+                  when: formatDateTime(entry.createdAt),
+                })),
               ),
               ['#/activity', 'All activity'],
             ),

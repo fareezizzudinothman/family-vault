@@ -1,0 +1,122 @@
+/* The house, and the colours of the sky around it. */
+
+.scene {
+  overflow: visible;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sky-dawn {
+  --sky-top: light-dark(#ffd9b8, #51405a);
+  --sky-low: light-dark(#fff0d6, #8c5f5b);
+  --sky-ink: light-dark(#3d2417, #fff3e6);
+  --sun: light-dark(#ff9d5c, #ffb27d);
+  --hill: light-dark(#8fae6b, #3f5a3f);
+  --hill-far: light-dark(#bccd99, #54694f);
+  --window: light-dark(#ffe9a8, #ffdc80);
+  --star: 0;
+}
+
+.sky-day {
+  --sky-top: light-dark(#a9dcf2, #21506b);
+  --sky-low: light-dark(#e6f6f5, #3f7a86);
+  --sky-ink: light-dark(#0f3340, #f1fbff);
+  --sun: light-dark(#ffcf4d, #ffd970);
+  --hill: light-dark(#6fae6a, #2f6245);
+  --hill-far: light-dark(#a6d19a, #437558);
+  --window: light-dark(#cfeaf5, #a8d4e2);
+  --star: 0;
+}
+
+.sky-dusk {
+  --sky-top: light-dark(#6b4c8c, #38294f);
+  --sky-low: light-dark(#f08c6c, #8f4a4a);
+  --sky-ink: #fff6ee;
+  --sun: #ffb35c;
+  --hill: light-dark(#3f6350, #26443a);
+  --hill-far: light-dark(#6d6f73, #45485a);
+  --window: #ffdf8a;
+  --star: 0.5;
+}
+
+.sky-night {
+  --sky-top: #101f3c;
+  --sky-low: #2c4a6e;
+  --sky-ink: #f2f6ff;
+  --sun: #f4efd9;
+  --hill: #1d3d3b;
+  --hill-far: #28505a;
+  --window: #ffdb7a;
+  --star: 1;
+}
+
+.hero,
+.welcome {
+  --sky-button: light-dark(#ffffffd9, #0f1b1ecc);
+  --sky-button-ink: light-dark(#173a3a, #f1f7f6);
+}
+
+.scene-sun {
+  fill: var(--sun);
+}
+
+.scene-stars {
+  fill: #fff;
+  opacity: var(--star);
+}
+
+.scene-cloud {
+  fill: #fff;
+  opacity: 0.55;
+}
+
+.sky-night .scene-cloud {
+  opacity: 0.12;
+}
+
+.sky-dusk .scene-cloud {
+  opacity: 0.25;
+}
+
+.scene-hill {
+  fill: var(--hill);
+}
+
+.scene-hill-far {
+  fill: var(--hill-far);
+}
+
+.scene-leaves {
+  fill: color-mix(in oklab, var(--hill) 82%, #0a3a20);
+}
+
+.scene-trunk {
+  stroke: #6d4c35;
+  stroke-width: 4;
+}
+
+.scene-wall {
+  fill: #fff4e2;
+}
+
+.scene-roof {
+  fill: #b9502c;
+}
+
+.scene-chimney {
+  fill: #8f3d22;
+}
+
+.scene-door {
+  fill: #1f5f5b;
+}
+
+.scene-window {
+  fill: var(--window);
+}
+
+.sky-night .scene-wall {
+  fill: #c9c5c0;
+}

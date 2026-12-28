@@ -1,14 +1,13 @@
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
 import { accountFor, E2E_PASSWORD } from './accounts.js';
-import { openPage } from './navigation.js';
+import { answer, openPage } from './navigation.js';
 
 test("record a child's birth, growth, health, school and milestones", async ({ page }, info) => {
   const problems: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') problems.push(message.text());
   });
-  page.on('dialog', (dialog) => void dialog.accept());
   await page.goto('/');
   await page.getByLabel('Email').fill(accountFor('children', info.project.name));
   await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD);
@@ -108,6 +107,7 @@ test("record a child's birth, growth, health, school and milestones", async ({ p
   await expect(page.getByRole('link', { name: `${name}: Nursery` })).toBeVisible();
   await page.getByRole('link', { name: `${name}: Nursery` }).click();
   await page.getByRole('button', { name: /Delete Nursery/ }).click();
+  await answer(page, 'Delete');
   await expect(page.getByText(/Nursery/)).toHaveCount(0);
 
   const fits = await page.evaluate<boolean>(

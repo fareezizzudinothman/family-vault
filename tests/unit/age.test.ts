@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { monthTicks, niceTicks } from '../../frontend/src/js/components/line-chart.js';
+import { monthTicks, niceTicks } from '../../frontend/src/js/components/charts/line-chart.js';
 import { describeAge } from '../../frontend/src/js/utils/age.js';
 
 describe('describeAge', () => {

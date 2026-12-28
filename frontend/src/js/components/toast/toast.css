@@ -1,0 +1,57 @@
+/* Short messages: at the bottom right, on phones above the menu. */
+
+.toasts {
+  inset: auto 1.5rem 1.5rem auto;
+  width: min(24rem, calc(100vw - 2rem));
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding: 0.625rem 0.625rem 0.625rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--ok);
+  border-radius: 0.875rem;
+  background: var(--surface);
+  box-shadow: 0 0.75rem 2rem -0.75rem rgb(10 20 20 / 45%);
+  color: var(--text);
+}
+
+.toast .icon {
+  color: var(--ok);
+}
+
+.toast span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.toast button {
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 0;
+  font-size: 1.25rem;
+}
+
+.toast.problem {
+  border-left-color: var(--bad);
+}
+
+.toast.problem .icon {
+  color: var(--bad);
+}
+
+@media (width < 60rem) {
+  .toasts {
+    inset: auto 1rem calc(5rem + env(safe-area-inset-bottom)) 1rem;
+    margin: 0 auto;
+  }
+}

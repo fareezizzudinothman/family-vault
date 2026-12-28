@@ -1,3 +1,7 @@
+import { toast, toastProblem } from '../js/components/toast/toast.js';
+import { dropZone, uploadProgress } from '../js/components/upload/upload.js';
+import { confirmAction } from '../js/components/modal/modal.js';
+import { card } from '../js/components/cards/cards.js';
 import { form } from '../js/components/form.js';
 import { addPeopleChoice, splitTags } from '../js/components/people-choice.js';
 import { openSlideshow } from '../js/components/slideshow.js';
@@ -23,21 +27,19 @@ const ACCEPT = 'image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/
 
 const nameOf = (options, value) => options.find(([key]) => key === value)?.[1];
 const can = (user, permission) => user.permissions.includes(permission);
-const section = (title, ...content) =>
-  el('section', { class: 'card' }, el('h2', {}, title), ...content);
 const secondary = (label, onclick) =>
   el('button', { type: 'button', class: 'secondary', onclick }, label);
 const link = (href, label) => el('a', { class: 'button-link', href }, label);
 const describe = ({ kind, caption, takenAt }) =>
   caption ?? `${kind === 'video' ? 'Video' : 'Photo'} from ${formatClockTime(takenAt)}`;
 
-/** Runs `work` and shows a problem in a message box. True if it succeeded. */
+/** Runs `work` and shows a problem as a message. True if it succeeded. */
 async function attempt(work) {
   try {
     await work();
     return true;
   } catch (error) {
-    window.alert(error.message);
+    toastProblem(error);
     return false;
   }
 }
@@ -237,7 +239,7 @@ export async function renderGalleryPage(container, options) {
           ]
         : []),
       act('Move to trash', async (ids) => {
-        if (!window.confirm(`Move ${ids.length} to the trash?`)) return;
+        if (!(await confirmAction(`Move ${ids.length} to the trash?`, 'Move to trash'))) return;
         for (const id of ids) await api.trashMedia(id);
       }),
     );
@@ -329,8 +331,9 @@ export async function renderMediaPage(container, { user, id }) {
   if (mayDelete && item.trashed) {
     const remove = act(() => api.deleteMedia(id), toGallery);
     actions.push(
-      secondary('Delete for good', () => {
-        if (window.confirm('Delete this for good? This cannot be undone.')) remove();
+      secondary('Delete for good', async () => {
+        if (await confirmAction('This cannot be undone.', 'Delete', 'Delete this for good?'))
+          remove();
       }),
     );
   }
@@ -358,7 +361,7 @@ export async function renderMediaPage(container, { user, id }) {
     ...(item.trashed ? [el('p', { class: 'lead' }, 'This is in the trash.')] : []),
     el('div', { class: 'preview' }, viewer(item)),
     el('div', { class: 'actions quick' }, ...actions),
-    section(
+    card(
       'Details',
       el(
         'dl',
@@ -438,7 +441,7 @@ export async function renderMediaEditPage(container, { user, id }) {
     el('p', {}, el('a', { href: `#/gallery/${id}` }, 'Cancel')),
     el('h1', {}, 'Edit details'),
     el('div', { class: 'edit-thumbnail' }, thumbnail(item)),
-    el('section', { class: 'card' }, editor),
+    card(null, editor),
   );
 }
 
@@ -449,9 +452,7 @@ const clockTime = (milliseconds) =>
 export async function renderMediaAddPage(container, { albumId }) {
   const [{ limits }, albums] = await Promise.all([api.listMedia({}), api.listAlbums()]);
   const back = albumId ? `#/gallery/albums/${albumId}` : '#/gallery';
-  const progress = el('progress', { max: 1, value: 0, 'aria-label': 'Upload progress' });
-  progress.hidden = true;
-  const status = el('p', { role: 'status' });
+  const progress = uploadProgress();
   const problems = el('ul', { class: 'list form-error' });
 
   const editor = form({
@@ -477,13 +478,10 @@ export async function renderMediaAddPage(container, { albumId }) {
     onSubmit: async ({ album, visibility }) => {
       const files = [...editor.elements.files.files];
       problems.replaceChildren();
-      progress.hidden = false;
-      progress.max = files.length;
       let known = 0;
       let failed = 0;
       for (const [index, file] of files.entries()) {
-        progress.value = index;
-        status.textContent = `Adding ${index + 1} of ${files.length}…`;
+        progress.step(index, files.length, `Adding ${index + 1} of ${files.length}…`);
         try {
           const { id, duplicate } = await api.uploadMedia(file, {
             album,
@@ -498,15 +496,19 @@ export async function renderMediaAddPage(container, { albumId }) {
           if (error.code === 'NOT_LOGGED_IN') return;
         }
       }
-      progress.value = files.length;
       const added = files.length - known - failed;
-      status.textContent =
+      const result =
         `${added} added.` + (known ? ` ${known} were already here and not stored again.` : '');
-      if (failed === 0 && known === 0) location.hash = back;
+      progress.end(result);
+      if (failed === 0 && known === 0) {
+        toast(result);
+        location.hash = back;
+      }
       // Choosing the same files again then only sends what is missing.
-      else editor.elements.files.value = '';
+      else chosenFiles.clear();
     },
   });
+  const chosenFiles = dropZone(editor.elements.files);
   const albumField = editor.elements.album;
   albumField.addEventListener('change', followAlbum);
   function followAlbum() {
@@ -519,7 +521,7 @@ export async function renderMediaAddPage(container, { albumId }) {
   container.replaceChildren(
     el('p', {}, el('a', { href: back }, 'Back')),
     el('h1', {}, 'Add photos and videos'),
-    el('section', { class: 'card' }, editor, progress, status, problems),
+    card(null, editor, progress.element, problems),
   );
 }
 
@@ -596,13 +598,14 @@ export async function renderAlbumEditPage(container, { id }) {
     },
   });
   const remove = secondary('Delete album', async () => {
-    if (!window.confirm(`Delete the album "${album.title}"? Its photos and videos stay.`)) return;
+    const question = `Delete the album "${album.title}"? Its photos and videos stay.`;
+    if (!(await confirmAction(question, 'Delete'))) return;
     if (await attempt(() => api.deleteAlbum(id))) location.hash = '#/gallery/albums';
   });
   container.replaceChildren(
     el('p', {}, el('a', { href: `#/gallery/albums${id ? `/${id}` : ''}` }, 'Cancel')),
     el('h1', {}, id ? 'Edit album' : 'New album'),
-    el('section', { class: 'card' }, editor),
+    card(null, editor),
     ...(id ? [remove] : []),
   );
 }

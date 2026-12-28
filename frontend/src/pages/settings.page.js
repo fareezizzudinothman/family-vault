@@ -1,3 +1,6 @@
+import { toast } from '../js/components/toast/toast.js';
+import { confirmAction } from '../js/components/modal/modal.js';
+import { card } from '../js/components/cards/cards.js';
 import { form } from '../js/components/form.js';
 import { loadSettings, settings as shown } from '../js/core/settings.js';
 import * as api from '../js/services/settings.service.js';
@@ -17,8 +20,6 @@ const ON_OFF = [
 ];
 const CURRENCIES = ['MYR', 'SGD', 'IDR', 'BND', 'THB', 'USD', 'EUR', 'GBP', 'AUD', 'SAR'];
 
-const section = (title, ...content) =>
-  el('section', { class: 'card' }, el('h2', {}, title), ...content);
 const facts = (rows) =>
   el(
     'dl',
@@ -31,30 +32,26 @@ export async function renderSettingsPage(container, { onChange }) {
   let { settings, version } = loaded;
 
   /** Saves one part. The others are sent as they were loaded. */
-  const save = async (name, values, notice) => {
-    notice.textContent = 'Saving…';
+  const save = async (name, values) => {
     try {
       await api.saveSettings(version, { ...settings, [name]: values });
       ({ settings, version } = await api.getSettings());
       await loadSettings();
     } catch (error) {
-      notice.textContent = '';
       throw withoutPrefix(error, `settings.${name}.`);
     }
     onChange();
-    notice.textContent = 'Saved.';
+    toast('Saved.');
   };
   const part = (title, name, intro, fields, read = (values) => values) => {
-    const notice = el('p', { class: 'success', role: 'status' });
-    return section(
+    return card(
       title,
       ...(intro ? [el('p', { class: 'muted' }, intro)] : []),
       form({
         fields: fields.map((field) => ({ value: settings[name][field.name], ...field })),
         submitLabel: `Save ${title.toLowerCase()}`,
-        onSubmit: (values) => save(name, read(values), notice),
+        onSubmit: async (values) => save(name, await read(values)),
       }),
-      notice,
     );
   };
 
@@ -106,13 +103,16 @@ export async function renderSettingsPage(container, { onChange }) {
         options: ON_OFF,
         value: settings.modules[name] ? 'on' : 'off',
       })),
-      (values) => {
+      async (values) => {
         const next = Object.fromEntries(
           Object.entries(values).map(([name, value]) => [name, value === 'on']),
         );
         const off = Object.keys(next).filter((name) => settings.modules[name] && !next[name]);
         const names = off.map((name) => MODULE_NAMES[name]).join(', ');
-        if (off.length && !window.confirm(`Turn off ${names} for everyone? No data is deleted.`)) {
+        if (
+          off.length &&
+          !(await confirmAction(`Turn off ${names} for everyone? No data is deleted.`, 'Turn off'))
+        ) {
           throw new Error('Nothing was changed.');
         }
         return next;
@@ -215,7 +215,7 @@ function logoSection(onChange) {
     if (file) change(() => api.setLogo(file));
   });
   remove.addEventListener('click', () => change(api.removeLogo));
-  return section(
+  return card(
     'Logo',
     el('div', { class: 'field' }, el('label', { for: 'logo' }, 'Choose a picture'), input, error),
     remove,
@@ -281,7 +281,7 @@ function storageSection({ storage, move }) {
   });
   if (move.status !== 'idle') follow();
 
-  return section(
+  return card(
     'File storage',
     facts([
       ['Status', storage.ok ? 'Working' : 'Not available'],
@@ -323,7 +323,7 @@ function databaseSection(database) {
     }
   };
   show(database);
-  return section(
+  return card(
     'Database',
     list,
     el('p', { class: 'muted' }, 'Change these in the .env file on the server.'),
