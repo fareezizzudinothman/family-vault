@@ -4,6 +4,13 @@ import { icon } from '../icons.js';
 
 const SOON_DAYS = 30;
 
+/** Green is in order, amber within 30 days, red late. Grey means that no date is known. */
+export function dateChip(date) {
+  if (!date) return el('span', { class: 'chip' }, 'Not recorded');
+  const state = date < today() ? 'urgent' : date <= today(SOON_DAYS) ? 'soon' : 'ok';
+  return el('span', { class: `chip ${state}` }, inDays(date));
+}
+
 /**
  * Something with a date. `what` says what happens then and, once the date has passed, what
  * was missed: ['Expires', 'Expired']. `tone` is the section it belongs to, and `happy` is for birthdays.

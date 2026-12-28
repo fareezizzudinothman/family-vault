@@ -174,7 +174,7 @@ a.stat:focus-visible {
     text-align: right;
   }
 
-  .table td:empty {
+  .table tr td:empty {
     display: none;
   }
 

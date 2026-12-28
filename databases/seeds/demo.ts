@@ -288,12 +288,12 @@ async function add(pool: pg.Pool): Promise<void> {
     category: 'everyday',
     memberIds: [son, grandfather],
   });
-  await photo('city', at(-5, '20:40:00'), {
+  const cityPhoto = await photo('city', at(-5, '20:40:00'), {
     caption: 'Dinner in the city',
     category: 'everyday',
     memberIds: [father, mother],
   });
-  await photo('garden', at(-2), {
+  const gardenPhoto = await photo('garden', at(-2), {
     caption: "Tok Mak's garden",
     category: 'everyday',
     memberIds: [grandmother, daughter],
@@ -471,7 +471,7 @@ async function add(pool: pg.Pool): Promise<void> {
     },
     [60],
   );
-  await policy({
+  const homePolicy = await policy({
     category: 'home',
     provider: 'Rumah General',
     plan: 'House owner',
@@ -611,6 +611,160 @@ async function add(pool: pg.Pool): Promise<void> {
     },
     { tax: [{ expiresOn: day(-6), paidOn: day(-371), amount: 2 }] },
   );
+  // Property and assets
+  const owned = async (
+    base: 'properties' | 'assets',
+    input: Record<string, unknown>,
+    records: Record<string, Record<string, unknown>[]> = {},
+    mediaIds: string[] = [],
+  ): Promise<string> => {
+    const { id } = await call('POST', `/${base}`, input);
+    for (const [kind, list] of Object.entries(records)) {
+      for (const item of list) await call('POST', `/${base}/${id}/${kind}`, item);
+    }
+    if (mediaIds.length) await call('PUT', `/${base}/${id}/photos`, { mediaIds });
+    return id;
+  };
+  const house = await owned(
+    'properties',
+    {
+      name: 'Shah Alam house',
+      type: 'house',
+      usage: 'home',
+      address: '12 Jalan Contoh, 40000 Shah Alam',
+      size: '1,650 sq ft',
+      titleNumber: 'DEMO-GERAN-12',
+      tenure: 'freehold',
+      owners: [
+        { memberId: father, share: 60 },
+        { memberId: mother, share: 40 },
+      ],
+      policyId: homePolicy,
+      purchasedOn: yearsAgo(8, 60),
+      purchasePrice: 520_000,
+      loanLender: 'Bank Contoh',
+      loanReference: 'DEMO-HL-1',
+      loanAmount: 468_000,
+      loanMonthly: 2_150,
+      loanStartsOn: yearsAgo(8, 60),
+      loanEndsOn: yearsAgo(-22, 60),
+    },
+    {
+      valuations: [
+        { valuedOn: day(-90), amount: 690_000, source: 'Bank valuation' },
+        { valuedOn: yearsAgo(3, 0), amount: 610_000, source: 'Property agent' },
+      ],
+      maintenance: [
+        {
+          title: 'Air conditioners cleaned',
+          doneOn: day(-25),
+          cost: 320,
+          contractor: 'Sejuk Contoh',
+          phone: '+60 3-0000 0012',
+        },
+        { title: 'Roof leak repaired', doneOn: day(-140), cost: 1_450, contractor: 'Bina Contoh' },
+      ],
+      utilities: [
+        {
+          kind: 'electricity',
+          provider: 'Tenaga Contoh',
+          accountNumber: 'DEMO-E-1',
+          amount: 260,
+          frequency: 'monthly',
+        },
+        {
+          kind: 'water',
+          provider: 'Air Contoh',
+          accountNumber: 'DEMO-W-1',
+          amount: 45,
+          frequency: 'monthly',
+        },
+        {
+          kind: 'assessment',
+          provider: 'City council',
+          amount: 380,
+          frequency: 'half_yearly',
+          dueOn: day(26),
+        },
+      ],
+    },
+    [gardenPhoto],
+  );
+  await owned(
+    'properties',
+    {
+      name: 'Studio apartment',
+      type: 'apartment',
+      usage: 'rented_out',
+      address: 'Block B, Menara Contoh, 50000 Kuala Lumpur',
+      size: '850 sq ft',
+      tenure: 'leasehold',
+      leaseEndsOn: yearsAgo(-78, 0),
+      owners: [{ memberId: mother, share: 100 }],
+      purchasedOn: yearsAgo(5, 10),
+      purchasePrice: 380_000,
+      rentMonthly: 1_900,
+      rentContact: 'Sample Tenant',
+      rentPhone: '+60 3-0000 0013',
+      rentStartsOn: day(-300),
+      rentEndsOn: day(65),
+      loanLender: 'Bank Contoh',
+      loanMonthly: 1_420,
+      loanEndsOn: yearsAgo(-25, 10),
+    },
+    {
+      valuations: [{ valuedOn: day(-200), amount: 415_000, source: 'Property agent' }],
+      utilities: [
+        {
+          kind: 'management',
+          provider: 'Menara Contoh',
+          amount: 280,
+          frequency: 'monthly',
+          dueOn: day(8),
+        },
+      ],
+    },
+    [cityPhoto],
+  );
+  await owned('assets', {
+    name: 'Washing machine',
+    category: 'appliance',
+    brand: 'Contoh',
+    model: 'WM-9',
+    serialNumber: 'DEMO-WM-9',
+    propertyId: house,
+    place: 'Kitchen',
+    purchasedOn: yearsAgo(2, 33),
+    purchasePrice: 1_899,
+    seller: 'Kedai Contoh',
+    warrantyUntil: day(33),
+    warrantyContact: 'Contoh service, +60 3-0000 0014',
+  });
+  await owned(
+    'assets',
+    {
+      name: 'Gold bracelet',
+      category: 'jewellery',
+      ownerId: mother,
+      propertyId: house,
+      place: 'Safe',
+      purchasedOn: yearsAgo(6, 0),
+      purchasePrice: 4_200,
+    },
+    { valuations: [{ valuedOn: day(-30), amount: 7_600, source: 'Weight times gold price' }] },
+  );
+  await owned('assets', {
+    name: 'Laptop',
+    category: 'electronics',
+    brand: 'Contoh',
+    ownerId: father,
+    propertyId: house,
+    place: 'Study',
+    purchasedOn: yearsAgo(1, 200),
+    purchasePrice: 4_999,
+    warrantyUntil: day(200),
+  });
+
   process.stdout.write('Demo family added.\n');
 }
 

@@ -81,6 +81,9 @@ In `frontend/src/js/components/`, one folder each. Check here before building so
 | Files             | `dropZone()`, `uploadProgress()`       |                                                                     |
 | Theme             | `themePicker()`                        | At the top right of every page                                      |
 | Vehicles          | `vehicleCard()`, `plate()`             |                                                                     |
+| Property          | `propertyCard()`, `cover()`            | `cover()` is a photo, or a symbol without one                       |
+| Loan and facts    | `loanCard()`, `factList()`             | Names with values; empty ones are left out                          |
+| Linked photos     | `photoLinks()`                         | Photos of the gallery that show something                           |
 | Panel at a button | `popover()`                            | What `dropdown()` and `themePicker()` are built on                  |
 | Menu of actions   | `dropdown()`                           |                                                                     |
 | Tabs              | `tabs()`                               | Parts of one subject                                                |

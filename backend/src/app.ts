@@ -22,6 +22,9 @@ import { documentsRoutes } from './modules/documents/documents.routes.js';
 import { MembersService } from './modules/members/members.service.js';
 import { membersRoutes } from './modules/members/members.routes.js';
 import { insuranceRoutes } from './modules/insurance/insurance.routes.js';
+import { ownedItemRoutes } from './modules/property/property.routes.js';
+import { assetSchema, propertySchema } from './modules/property/property.schemas.js';
+import { AssetService, PropertyService } from './modules/property/property.service.js';
 import { vehiclesRoutes } from './modules/vehicles/vehicles.routes.js';
 import { VehiclesService } from './modules/vehicles/vehicles.service.js';
 import { InsuranceService } from './modules/insurance/insurance.service.js';
@@ -129,6 +132,11 @@ export function createApp({
     requireModule(settings, 'vehicles'),
     vehiclesRoutes(vehicles),
   );
+  const property = new PropertyService(pool, settings);
+  const propertyOn = [requireAuth, requireModule(settings, 'property')];
+  app.use('/api/properties', propertyOn, ownedItemRoutes(property, propertySchema));
+  const assets = new AssetService(pool, settings);
+  app.use('/api/assets', propertyOn, ownedItemRoutes(assets, assetSchema));
   app.use(
     '/api/children',
     requireAuth,
@@ -137,7 +145,7 @@ export function createApp({
   );
   app.use(
     '/api/dashboard',
-    dashboardRoutes(pool, documents, gallery, children, insurance, vehicles, settings),
+    dashboardRoutes(pool, documents, gallery, children, insurance, vehicles, property, settings),
   );
   app.use('/api/settings', settingsRoutes(settings, pool, storage));
   app.use('/api', notFound);

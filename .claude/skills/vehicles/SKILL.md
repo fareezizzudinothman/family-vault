@@ -11,6 +11,6 @@ Code: `backend/src/modules/vehicles/`, `frontend/src/pages/vehicles.page.js`, `c
 - A new column goes in a database patch, `vehicleSchema`, `COLUMNS` and `SELECT` in the repository, and a step of the form.
 - Vehicles are marked as sold, never deleted.
 - Someone without `insurance.view` never sees the linked policy, and saving must not remove it.
-- Linked documents use `DocumentLinks` in `modules/documents/document-links.ts`. Use it for other modules too.
+- Linked documents: see the `photo-links` skill. The loan card is in `components/loan-card/`.
 
 Tests: `npx vitest run tests/integration/vehicles.test.ts`, `npx playwright test vehicles`.

@@ -19,7 +19,7 @@ export type Vehicle = Omit<VehicleInput, 'documentIds' | 'ownerId' | 'policyId'>
 };
 
 /** Every column of `vehicles` that a person fills in, with its field. */
-const COLUMNS = {
+export const COLUMNS = {
   registrationNumber: 'registration_number',
   type: 'type',
   brand: 'brand',
@@ -43,9 +43,6 @@ const COLUMNS = {
   loanEndsOn: 'loan_ends_on',
   notes: 'notes',
 } as const satisfies Partial<Record<keyof VehicleInput, string>>;
-const names = Object.values(COLUMNS);
-const values = (input: VehicleInput) =>
-  (Object.keys(COLUMNS) as (keyof typeof COLUMNS)[]).map((field) => input[field]);
 
 /** $1 is the family and $2 today's date. */
 const SELECT = `
@@ -102,56 +99,4 @@ export async function findVehicle(
 ): Promise<Vehicle | undefined> {
   const { rows } = await db.query<Vehicle>(`${SELECT} AND v.id = $3`, [familyId, today, id]);
   return rows[0];
-}
-
-export async function insertVehicle(
-  db: Db,
-  familyId: string,
-  userId: string,
-  input: VehicleInput,
-): Promise<string> {
-  const { rows } = await db.query<{ id: string }>(
-    `INSERT INTO vehicles (family_id, created_by, ${names.join(', ')})
-     VALUES ($1, $2, ${names.map((_, index) => `$${index + 3}`).join(', ')}) RETURNING id`,
-    [familyId, userId, ...values(input)],
-  );
-  return rows[0]!.id;
-}
-
-/**
- * False if someone else changed it since `version` was loaded. Without `withPolicy` the
- * linked policy stays as it is.
- */
-export async function updateVehicle(
-  db: Db,
-  familyId: string,
-  id: string,
-  version: number,
-  input: VehicleInput,
-  withPolicy: boolean,
-): Promise<boolean> {
-  const changes = names.map((name, index) =>
-    name === 'policy_id'
-      ? `policy_id = CASE WHEN $4 THEN $${index + 5}::uuid ELSE policy_id END`
-      : `${name} = $${index + 5}`,
-  );
-  const { rowCount } = await db.query(
-    `UPDATE vehicles SET ${changes.join(', ')}, version = version + 1
-      WHERE family_id = $1 AND id = $2 AND version = $3`,
-    [familyId, id, version, withPolicy, ...values(input)],
-  );
-  return rowCount === 1;
-}
-
-export async function setArchived(
-  db: Db,
-  familyId: string,
-  id: string,
-  archived: boolean,
-): Promise<void> {
-  await db.query(
-    `UPDATE vehicles SET archived_at = CASE WHEN $3 THEN now() END
-      WHERE family_id = $1 AND id = $2`,
-    [familyId, id, archived],
-  );
 }

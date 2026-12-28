@@ -1,38 +1,28 @@
 import type pg from 'pg';
 import { withTransaction } from '../../../../databases/connection/database.pool.js';
 import { AppError } from '../../utils/app-error.js';
-import * as records from '../../utils/records.js';
-import type { StoredRecord } from '../../utils/records.js';
+import { conflict, explainConflicts, insertRow, setArchived, updateRow } from '../../utils/rows.js';
 import { recordAudit } from '../audit/audit.repository.js';
 import type { AuthContext } from '../auth/auth.types.js';
-import { DocumentLinks } from '../documents/document-links.js';
+import { OwnedRecords } from '../records/owned-records.js';
+import { DocumentLinks } from '../records/private-links.js';
 import { todayIn, type SettingsService } from '../settings/settings.service.js';
 import * as repository from './vehicles.repository.js';
 import type { Vehicle } from './vehicles.repository.js';
-import {
-  RECORD_TYPE_NAMES,
-  RECORD_TYPES,
-  type RecordTypeName,
-  type VehicleInput,
-} from './vehicles.schemas.js';
+import { RECORD_TYPES, type RecordTypeName, type VehicleInput } from './vehicles.schemas.js';
 
 type Db = pg.Pool | pg.PoolClient;
 
-const changedMeanwhile = () =>
-  new AppError(
-    409,
-    'CHANGED_MEANWHILE',
-    'Someone else changed this. Reload the page and try again.',
-  );
-const listOf = ({ user }: AuthContext, ownerId: string, name: RecordTypeName) => ({
-  type: RECORD_TYPES[name],
-  familyId: user.familyId,
-  ownerId,
-});
+const CONFLICTS = {
+  vehicles_registration_key: ['registrationNumber', 'There is already a vehicle with this number.'],
+  vehicles_owner_fkey: ['ownerId', 'The chosen family member was not found.'],
+  vehicles_policy_fkey: ['policyId', 'The chosen policy was not found.'],
+} as const;
 const mileageReached = ({ currentMileage, serviceDueMileage }: Vehicle) =>
   currentMileage !== null && serviceDueMileage !== null && currentMileage >= serviceDueMileage;
 
 export class VehiclesService {
+  readonly records: OwnedRecords<RecordTypeName>;
   private readonly documents: DocumentLinks;
 
   constructor(
@@ -41,6 +31,10 @@ export class VehiclesService {
   ) {
     const link = { table: 'vehicle_documents', owner: 'vehicle_id' };
     this.documents = new DocumentLinks(pool, settings, link);
+    this.records = new OwnedRecords(pool, RECORD_TYPES, {
+      assertExists: (auth, id) => this.find(auth, id),
+      audit: (db, auth, event, id, ip) => this.audit(db, auth, `vehicles.${event}`, id, ip),
+    });
   }
 
   async list(auth: AuthContext) {
@@ -73,26 +67,25 @@ export class VehiclesService {
 
   async get(auth: AuthContext, id: string) {
     const vehicle = await this.find(auth, id);
-    const [documents, ...lists] = await Promise.all([
+    const [documents, records] = await Promise.all([
       this.documents.list(auth, id),
-      ...RECORD_TYPE_NAMES.map((name) => records.listRecords(this.pool, listOf(auth, id, name))),
+      this.records.all(auth, id),
     ]);
     return {
       ...this.present(auth, vehicle),
       documents,
-      records: Object.fromEntries(
-        RECORD_TYPE_NAMES.map((name, index) => [name, lists[index]!]),
-      ) as Record<RecordTypeName, StoredRecord[]>,
+      records,
     };
   }
 
   async create(auth: AuthContext, input: VehicleInput, ip: string): Promise<string> {
     const { familyId, id: userId } = auth.user;
-    if (input.policyId && !this.seesInsurance(auth)) throw policyNotFound();
+    if (input.policyId && !this.seesInsurance(auth))
+      throw conflict(...CONFLICTS.vehicles_policy_fkey);
     await this.documents.assertUsable(auth, input.documentIds);
     return withTransaction(this.pool, async (db) => {
-      const id = await explainConflicts(() =>
-        repository.insertVehicle(db, familyId, userId, input),
+      const id = await explainConflicts(CONFLICTS, () =>
+        insertRow(db, 'vehicles', repository.COLUMNS, { familyId, userId }, input),
       );
       await this.documents.replace(db, familyId, id, [], input.documentIds);
       await this.audit(db, auth, 'vehicles.created', id, ip);
@@ -111,11 +104,13 @@ export class VehiclesService {
     await this.find(auth, id);
     await this.documents.assertUsable(auth, input.documentIds);
     const known = await this.documents.list(auth, id);
+    // Someone who cannot see the policy sends none, and must not remove it that way.
+    const { policyId, ...others } = repository.COLUMNS;
+    const columns = this.seesInsurance(auth) ? { ...others, policyId } : others;
     await withTransaction(this.pool, async (db) => {
-      const saved = await explainConflicts(() =>
-        repository.updateVehicle(db, familyId, id, version, input, this.seesInsurance(auth)),
+      await explainConflicts(CONFLICTS, () =>
+        updateRow(db, 'vehicles', columns, { familyId, id, version }, input),
       );
-      if (!saved) throw changedMeanwhile();
       await this.documents.replace(db, familyId, id, known, input.documentIds);
       await this.audit(db, auth, 'vehicles.updated', id, ip);
     });
@@ -125,58 +120,10 @@ export class VehiclesService {
     const vehicle = await this.find(auth, id);
     if (vehicle.archived === archived) return;
     await withTransaction(this.pool, async (db) => {
-      await explainConflicts(() => repository.setArchived(db, auth.user.familyId, id, archived));
+      await explainConflicts(CONFLICTS, () =>
+        setArchived(db, 'vehicles', auth.user.familyId, id, archived),
+      );
       await this.audit(db, auth, archived ? 'vehicles.sold' : 'vehicles.restored', id, ip);
-    });
-  }
-
-  async addRecord(
-    auth: AuthContext,
-    id: string,
-    name: RecordTypeName,
-    input: Record<string, unknown>,
-    ip: string,
-  ): Promise<string> {
-    await this.find(auth, id);
-    return withTransaction(this.pool, async (db) => {
-      const recordId = await records.insertRecord(db, listOf(auth, id, name), input);
-      await this.audit(db, auth, `vehicles.${name}_added`, id, ip);
-      return recordId;
-    });
-  }
-
-  async updateRecord(
-    auth: AuthContext,
-    id: string,
-    name: RecordTypeName,
-    recordId: string,
-    version: number,
-    input: Record<string, unknown>,
-    ip: string,
-  ): Promise<void> {
-    await this.find(auth, id);
-    await withTransaction(this.pool, async (db) => {
-      const list = listOf(auth, id, name);
-      if (!(await records.updateRecord(db, list, recordId, version, input))) {
-        throw changedMeanwhile();
-      }
-      await this.audit(db, auth, `vehicles.${name}_updated`, id, ip);
-    });
-  }
-
-  async deleteRecord(
-    auth: AuthContext,
-    id: string,
-    name: RecordTypeName,
-    recordId: string,
-    ip: string,
-  ): Promise<void> {
-    await this.find(auth, id);
-    await withTransaction(this.pool, async (db) => {
-      if (!(await records.deleteRecord(db, listOf(auth, id, name), recordId))) {
-        throw new AppError(404, 'NOT_FOUND', 'This record was not found.');
-      }
-      await this.audit(db, auth, `vehicles.${name}_deleted`, id, ip);
     });
   }
 
@@ -209,26 +156,5 @@ export class VehiclesService {
   private audit(db: Db, auth: AuthContext, action: string, id: string, ip: string): Promise<void> {
     const { familyId, id: actorId } = auth.user;
     return recordAudit(db, { familyId, actorId, action, target: { type: 'vehicle', id }, ip });
-  }
-}
-
-const conflict = (field: string, message: string) =>
-  new AppError(409, 'CONFLICT', message, { [field]: message });
-const policyNotFound = () => conflict('policyId', 'The chosen policy was not found.');
-
-async function explainConflicts<T>(work: () => Promise<T>): Promise<T> {
-  try {
-    return await work();
-  } catch (error) {
-    switch ((error as { constraint?: string }).constraint) {
-      case 'vehicles_registration_key':
-        throw conflict('registrationNumber', 'There is already a vehicle with this number.');
-      case 'vehicles_owner_fkey':
-        throw conflict('ownerId', 'The chosen family member was not found.');
-      case 'vehicles_policy_fkey':
-        throw policyNotFound();
-      default:
-        throw error;
-    }
   }
 }

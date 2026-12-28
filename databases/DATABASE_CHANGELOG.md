@@ -2,6 +2,14 @@
 
 Newest first. Production is patched separately and by hand.
 
+## 0011_property (Phase 11)
+
+- Status: applied to the local database on 2026-12-28. **Pending** for production.
+- Creates `properties`, `property_owners`, `property_documents`, `property_photos`, `property_valuations`, `property_maintenance`, `property_utilities`, `assets`, `asset_documents`, `asset_photos` and `asset_valuations`. Changes no existing table.
+- Depends on: `0004_family_members`, `0005_documents`, `0007_gallery`, `0009_insurance`.
+- Rollback: **deletes every property and asset with its owners, bills, maintenance and valuations**. Documents, photos and policies stay.
+- Tested: applied, used and rolled back in temporary databases.
+
 ## 0010_vehicles (Phase 10)
 
 - Status: applied to the local database on 2026-12-28. **Pending** for production.

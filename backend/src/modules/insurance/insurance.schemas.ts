@@ -62,7 +62,6 @@ export const policySchema = z
     message: 'This is before the start.',
   });
 export type PolicyInput = z.infer<typeof policySchema>;
-export const versionSchema = z.object({ version: z.number().int().min(1) });
 
 export const RECORD_TYPES = {
   claims: {
@@ -106,4 +105,3 @@ export const RECORD_TYPES = {
   },
 } as const satisfies Record<string, RecordType>;
 export type RecordTypeName = keyof typeof RECORD_TYPES;
-export const RECORD_TYPE_NAMES = Object.keys(RECORD_TYPES) as RecordTypeName[];

@@ -7,6 +7,7 @@ import type { ChildrenService } from '../children/children.service.js';
 import type { DocumentsService } from '../documents/documents.service.js';
 import type { GalleryService } from '../gallery/gallery.service.js';
 import type { InsuranceService } from '../insurance/insurance.service.js';
+import type { PropertyService } from '../property/property.service.js';
 import type { VehiclesService } from '../vehicles/vehicles.service.js';
 import type { SettingsService } from '../settings/settings.service.js';
 import { todayIn } from '../settings/settings.service.js';
@@ -24,6 +25,7 @@ export function dashboardRoutes(
   children: ChildrenService,
   insurance: InsuranceService,
   vehicles: VehiclesService,
+  property: PropertyService,
   settings: SettingsService,
 ): Router {
   const router = Router();
@@ -43,6 +45,7 @@ export function dashboardRoutes(
       childParts,
       insuranceParts,
       vehicleParts,
+      propertyParts,
       activity,
     ] = await Promise.all([
       may('members.view')
@@ -56,6 +59,7 @@ export function dashboardRoutes(
       may('children.view') && modules.children ? children.summary(auth, soon, ITEMS) : undefined,
       may('insurance.view') && modules.insurance ? insurance.summary(auth, soon, ITEMS) : undefined,
       may('vehicles.view') && modules.vehicles ? vehicles.summary(auth, soon, ITEMS) : undefined,
+      may('property.view') && modules.property ? property.summary(auth, soon, ITEMS) : undefined,
       may('audit.view') ? listAudit(pool, familyId, { limit: ITEMS }) : undefined,
     ]);
     res.json({
@@ -67,6 +71,7 @@ export function dashboardRoutes(
         children: childParts,
         insurance: insuranceParts,
         vehicles: vehicleParts,
+        property: propertyParts,
         activity,
       },
     });

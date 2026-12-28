@@ -103,6 +103,10 @@
   --tone: light-dark(#6d5230, #d2ba92);
 }
 
+.tone-property {
+  --tone: light-dark(#4f5f3c, #b5c79c);
+}
+
 /* Behind initials. */
 .tint-0 {
   --tint: light-dark(#dfe5ec, #2e3a47);

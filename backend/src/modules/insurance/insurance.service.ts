@@ -1,17 +1,16 @@
 import type pg from 'pg';
 import { withTransaction } from '../../../../databases/connection/database.pool.js';
 import { AppError } from '../../utils/app-error.js';
-import * as records from '../../utils/records.js';
-import type { StoredRecord } from '../../utils/records.js';
+import { changedMeanwhile } from '../../utils/rows.js';
 import { recordAudit } from '../audit/audit.repository.js';
 import type { AuthContext } from '../auth/auth.types.js';
-import { DocumentLinks } from '../documents/document-links.js';
+import { OwnedRecords } from '../records/owned-records.js';
+import { DocumentLinks } from '../records/private-links.js';
 import { todayIn, type SettingsService } from '../settings/settings.service.js';
 import * as repository from './insurance.repository.js';
 import type { Policy } from './insurance.repository.js';
 import {
   PAYMENTS_PER_YEAR,
-  RECORD_TYPE_NAMES,
   RECORD_TYPES,
   type PolicyInput,
   type RecordTypeName,
@@ -20,19 +19,9 @@ import {
 type Db = pg.Pool | pg.PoolClient;
 
 const notFound = () => new AppError(404, 'NOT_FOUND', 'This policy was not found.');
-const changedMeanwhile = () =>
-  new AppError(
-    409,
-    'CHANGED_MEANWHILE',
-    'Someone else changed this. Reload the page and try again.',
-  );
-const listOf = ({ user }: AuthContext, ownerId: string, name: RecordTypeName) => ({
-  type: RECORD_TYPES[name],
-  familyId: user.familyId,
-  ownerId,
-});
 
 export class InsuranceService {
+  readonly records: OwnedRecords<RecordTypeName>;
   private readonly documents: DocumentLinks;
 
   constructor(
@@ -41,6 +30,10 @@ export class InsuranceService {
   ) {
     const link = { table: 'insurance_documents', owner: 'policy_id' };
     this.documents = new DocumentLinks(pool, settings, link);
+    this.records = new OwnedRecords(pool, RECORD_TYPES, {
+      assertExists: (auth, id) => this.find(this.pool, auth, id),
+      audit: (db, auth, event, id, ip) => this.audit(db, auth, `insurance.${event}`, id, ip),
+    });
   }
 
   /** All policies, and what the active ones add up to. */
@@ -73,16 +66,14 @@ export class InsuranceService {
 
   async get(auth: AuthContext, id: string) {
     const policy = await this.find(this.pool, auth, id);
-    const [documents, ...lists] = await Promise.all([
+    const [documents, records] = await Promise.all([
       this.documents.list(auth, id),
-      ...RECORD_TYPE_NAMES.map((name) => records.listRecords(this.pool, listOf(auth, id, name))),
+      this.records.all(auth, id),
     ]);
     return {
       ...policy,
       documents,
-      records: Object.fromEntries(
-        RECORD_TYPE_NAMES.map((name, index) => [name, lists[index]!]),
-      ) as Record<RecordTypeName, StoredRecord[]>,
+      records,
     };
   }
 
@@ -124,56 +115,6 @@ export class InsuranceService {
     await withTransaction(this.pool, async (db) => {
       await repository.setArchived(db, auth.user.familyId, id, archived);
       await this.audit(db, auth, archived ? 'insurance.ended' : 'insurance.restored', id, ip);
-    });
-  }
-
-  async addRecord(
-    auth: AuthContext,
-    id: string,
-    name: RecordTypeName,
-    input: Record<string, unknown>,
-    ip: string,
-  ): Promise<string> {
-    await this.find(this.pool, auth, id);
-    return withTransaction(this.pool, async (db) => {
-      const recordId = await records.insertRecord(db, listOf(auth, id, name), input);
-      await this.audit(db, auth, `insurance.${name}_added`, id, ip);
-      return recordId;
-    });
-  }
-
-  async updateRecord(
-    auth: AuthContext,
-    id: string,
-    name: RecordTypeName,
-    recordId: string,
-    version: number,
-    input: Record<string, unknown>,
-    ip: string,
-  ): Promise<void> {
-    await this.find(this.pool, auth, id);
-    await withTransaction(this.pool, async (db) => {
-      const list = listOf(auth, id, name);
-      if (!(await records.updateRecord(db, list, recordId, version, input))) {
-        throw changedMeanwhile();
-      }
-      await this.audit(db, auth, `insurance.${name}_updated`, id, ip);
-    });
-  }
-
-  async deleteRecord(
-    auth: AuthContext,
-    id: string,
-    name: RecordTypeName,
-    recordId: string,
-    ip: string,
-  ): Promise<void> {
-    await this.find(this.pool, auth, id);
-    await withTransaction(this.pool, async (db) => {
-      if (!(await records.deleteRecord(db, listOf(auth, id, name), recordId))) {
-        throw new AppError(404, 'NOT_FOUND', 'This record was not found.');
-      }
-      await this.audit(db, auth, `insurance.${name}_deleted`, id, ip);
     });
   }
 

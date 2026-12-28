@@ -51,7 +51,6 @@ export const vehicleSchema = z
     message: 'This is before the start.',
   });
 export type VehicleInput = z.infer<typeof vehicleSchema>;
-export const versionSchema = z.object({ version: z.number().int().min(1) });
 
 const owner = 'vehicle_id';
 const permission = 'vehicles.view';
@@ -131,4 +130,3 @@ export const RECORD_TYPES = {
   },
 } as const satisfies Record<string, RecordType>;
 export type RecordTypeName = keyof typeof RECORD_TYPES;
-export const RECORD_TYPE_NAMES = Object.keys(RECORD_TYPES) as RecordTypeName[];

@@ -29,6 +29,13 @@ import {
   renderVehiclePage,
   renderVehiclesPage,
 } from '../pages/vehicles.page.js';
+import {
+  renderAssetEditPage,
+  renderAssetPage,
+  renderPropertyDetailPage,
+  renderPropertyEditPage,
+  renderPropertyPage,
+} from '../pages/property.page.js';
 import { renderInvitePage } from '../pages/invite.page.js';
 import { renderLoginPage } from '../pages/login.page.js';
 import { renderForgotPage, renderResetPage } from '../pages/password.page.js';
@@ -129,6 +136,15 @@ const NAV = [
     tone: 'vehicles',
   },
   {
+    path: '/property',
+    label: 'Property',
+    group: 'Library',
+    permission: 'property.view',
+    module: 'property',
+    icon: 'property',
+    tone: 'property',
+  },
+  {
     path: '/people',
     label: 'Accounts',
     group: 'Manage',
@@ -211,6 +227,17 @@ const PAGES = [
   [/^\/vehicles\/new$/, (view) => renderVehicleEditPage(view, { user })],
   [/^\/vehicles\/([\da-f-]{36})$/, (view, id) => renderVehiclePage(view, { user, id })],
   [/^\/vehicles\/([\da-f-]{36})\/edit$/, (view, id) => renderVehicleEditPage(view, { user, id })],
+  [/^\/property$/, (view) => renderPropertyPage(view, { user })],
+  [/^\/property\/former$/, (view) => renderPropertyPage(view, { user, former: true })],
+  [/^\/property\/new$/, (view) => renderPropertyEditPage(view, { user })],
+  [/^\/property\/([\da-f-]{36})$/, (view, id) => renderPropertyDetailPage(view, { user, id })],
+  [/^\/property\/([\da-f-]{36})\/edit$/, (view, id) => renderPropertyEditPage(view, { user, id })],
+  [/^\/property\/assets\/new$/, (view) => renderAssetEditPage(view, { user })],
+  [/^\/property\/assets\/([\da-f-]{36})$/, (view, id) => renderAssetPage(view, { user, id })],
+  [
+    /^\/property\/assets\/([\da-f-]{36})\/edit$/,
+    (view, id) => renderAssetEditPage(view, { user, id }),
+  ],
   [/^\/people$/, (view) => renderPeoplePage(view, { user, onUserChange: updateUser })],
   [/^\/people\/([\da-f-]{36})$/, (view, id) => renderPersonPage(view, { user, id })],
   [/^\/activity$/, (view) => renderActivityPage(view)],

@@ -2,6 +2,7 @@ import { card, stats } from '../js/components/cards/cards.js';
 import { barList } from '../js/components/charts/bar-list.js';
 import { emptyState } from '../js/components/empty-state/empty-state.js';
 import { form } from '../js/components/form.js';
+import { factList, loanCard, loanPerMonth } from '../js/components/loan-card/loan-card.js';
 import { confirmAction } from '../js/components/modal/modal.js';
 import { pageHeader } from '../js/components/page-header/page-header.js';
 import { addPeopleChoice } from '../js/components/people-choice.js';
@@ -156,7 +157,7 @@ export async function renderVehiclesPage(container, { user, sold = false }) {
             },
             {
               label: 'Loans per month',
-              value: total((vehicle) => (paymentsLeft(vehicle) === 0 ? 0 : vehicle.loanMonthly)),
+              value: total(loanPerMonth),
               show: wholeMoney,
             },
           ]),
@@ -176,25 +177,6 @@ export async function renderVehiclesPage(container, { user, sold = false }) {
     ...(sold ? [] : [el('p', { class: 'links' }, link('#/vehicles/sold', 'Sold vehicles'))]),
   );
 }
-
-/** Monthly payments from today until the end of the loan, or null when the end is unknown. */
-function paymentsLeft({ loanEndsOn }) {
-  if (!loanEndsOn) return null;
-  const now = today();
-  if (loanEndsOn < now) return 0;
-  const [endYear, endMonth, endDay] = loanEndsOn.split('-').map(Number);
-  const [year, month, day] = now.split('-').map(Number);
-  return (endYear - year) * 12 + endMonth - month + (endDay >= day ? 1 : 0);
-}
-
-const factList = (facts) =>
-  el(
-    'dl',
-    { class: 'facts' },
-    ...facts
-      .filter(([, value]) => value)
-      .flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, value)]),
-  );
 
 function vehicleFigures(vehicle, showInsurance) {
   const { currentMileage, roadTaxExpiresOn, policy, serviceDueOn, serviceDueMileage } = vehicle;
@@ -235,33 +217,6 @@ function vehicleFigures(vehicle, showInsurance) {
     },
     { label: 'Spent in 12 months', value: vehicle.yearCost, show: wholeMoney },
   ]);
-}
-
-function loanCard(vehicle) {
-  const { loanLender, loanReference, loanAmount, loanMonthly, loanStartsOn, loanEndsOn } = vehicle;
-  if (!loanLender && loanAmount === null && loanMonthly === null && !loanEndsOn) return [];
-  const left = paymentsLeft(vehicle);
-  return [
-    card(
-      'Loan',
-      factList([
-        ['Bank', loanLender],
-        ['Reference', loanReference],
-        ['Amount', loanAmount !== null && formatMoney(loanAmount)],
-        ['Every month', loanMonthly !== null && formatMoney(loanMonthly)],
-        ['Started', loanStartsOn && formatDate(loanStartsOn)],
-        ['Ends', loanEndsOn && formatDate(loanEndsOn)],
-        [
-          'Still to pay',
-          left === 0
-            ? 'Nothing, the loan has ended'
-            : left &&
-              loanMonthly !== null &&
-              `About ${wholeMoney(left * loanMonthly)}, in ${left} ${left === 1 ? 'payment' : 'payments'}`,
-        ],
-      ]),
-    ),
-  ];
 }
 
 /** Everything ever paid for it, by kind. */

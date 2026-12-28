@@ -7,6 +7,12 @@
 - The Settings page shows the database address, but never the password. The activity log does not contain folders.
 - Passwords can never be shorter than 12 characters, and activity logging cannot be turned off.
 
+## Property and assets (Phase 11)
+
+- Properties and assets need `property.view`, which viewers and children do not have. This includes loans, title numbers and where valuables are kept.
+- Linked photos and documents follow their own privacy. Someone who cannot see one is not told about it and cannot remove the link. The same goes for the linked policy without `insurance.view`.
+- The activity log says that something changed, without names, addresses or amounts.
+
 ## Vehicles (Phase 10)
 
 - Vehicles need `vehicles.view`, which viewers and children do not have. This includes loans and chassis numbers.

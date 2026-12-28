@@ -1,0 +1,15 @@
+/* Photos linked to something, such as a property or an asset. */
+
+.linked-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0.5rem;
+}
+
+.linked-photos .photo {
+  border-radius: var(--radius);
+}
+
+.choices.photo-choices {
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+}

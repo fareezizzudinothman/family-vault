@@ -12,6 +12,7 @@ export const REQUIRED_PATCHES = [
   '0008_children',
   '0009_insurance',
   '0010_vehicles',
+  '0011_property',
 ] as const;
 
 /** Returns the required patches that are missing. Only reads; never changes the schema. */

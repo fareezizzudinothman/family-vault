@@ -1,18 +1,9 @@
 import { el } from '../../utils/dom.js';
-import { inDays, today } from '../../utils/format.js';
-
-const SOON_DAYS = 30;
+import { dateChip } from '../due-list/due-list.js';
 
 export const nameOfVehicle = ({ brand, model }) => [brand, model].filter(Boolean).join(' ');
 export const formatDistance = (kilometres) => `${kilometres.toLocaleString()}\u00a0km`;
 export const plate = (number) => el('span', { class: 'plate' }, number);
-
-/** Green is in order, amber within 30 days, red late. Grey means that no date is known. */
-export function dateChip(date) {
-  if (!date) return el('span', { class: 'chip' }, 'Not recorded');
-  const state = date < today() ? 'urgent' : date <= today(SOON_DAYS) ? 'soon' : 'ok';
-  return el('span', { class: `chip ${state}` }, inDays(date));
-}
 
 /** By date or by distance, whichever is known. */
 export function serviceChip({ serviceDueOn, serviceDueMileage, mileageReached }) {

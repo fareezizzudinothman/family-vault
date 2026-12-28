@@ -398,7 +398,8 @@ export async function removeFromAlbum(db: Db, albumId: string, mediaId: string):
 export async function visibleMedia(db: Db, viewer: Viewer, ids: string[]): Promise<Set<string>> {
   const { rows } = await db.query<{ id: string }>(
     `SELECT m.id FROM media m
-      WHERE ${VISIBLE_MEDIA} AND m.trashed_at IS NULL AND m.id = ANY($3::uuid[])`,
+      WHERE ${VISIBLE_MEDIA} AND m.trashed_at IS NULL AND m.id = ANY($3::uuid[])
+      ORDER BY m.taken_at, m.id`,
     [...viewerValues(viewer), ids],
   );
   return new Set(rows.map((row) => row.id));

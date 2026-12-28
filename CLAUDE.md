@@ -1674,9 +1674,9 @@ Last updated: 2026-12-28
 
 ## Current State
 
-- Current phase: PHASE 10 (built and tested). Next: PHASE 11.
+- Current phase: PHASE 11 (built and tested). Next: PHASE 12.
 - User verified phases: 01, 02, 03, 04, 05.
-- Built and tested, awaiting verification: 06, System Settings and Dashboard, 07, 08, 09, 10.
+- Built and tested, awaiting verification: 06, System Settings and Dashboard, 07, 08, 09, 10, 11.
 - Owner to do: try the app at http://localhost:3100. The demo login comes from `npm run demo:add`.
 - Outstanding issues: none. Never start, stop or rebuild containers while browser tests run: Chrome then cancels requests (`ERR_NETWORK_CHANGED`) and random tests fail. Limitations are in docs/PROJECT_STATUS.md.
 
@@ -1684,10 +1684,10 @@ Last updated: 2026-12-28
 
 The owner is moving to another laptop. On a new computer, before other work:
 
-1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-10-vehicles` (local until the owner asks to push), and each phase branches from the one before.
+1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-11-property` (local until the owner asks to push; GitHub has everything up to `feature/phase-10-vehicles`), and each phase branches from the one before.
 2. `.env`, the database and `storage/` are not in Git. If `.env` is missing, run `npm run setup:env`. Never ask for or write down the old passwords.
 3. On a new, empty database, apply all patches in `databases/patches/pending/` in order. "Applied to the local database" in the changelog means the old laptop.
-4. Run `npm test` and `npm run test:e2e`. Expected: 456 server tests and 36 browser tests pass.
+4. Run `npm test` and `npm run test:e2e`. Expected: 500 server tests and 38 browser tests pass.
 5. Start the app with `docker compose --profile app up -d --build --wait app`, then `npm run demo:add`.
 
 ## Owner Decisions
@@ -1722,7 +1722,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 - [x] PHASE 08 - Children Management
 - [x] PHASE 09 - Insurance Management
 - [x] PHASE 10 - Vehicle Management
-- [ ] PHASE 11 - Property and Assets
+- [x] PHASE 11 - Property and Assets
 - [ ] PHASE 12 - Financial Management
 - [ ] PHASE 13 - Contacts and Emergency
 - [ ] PHASE 14 - Calendar and Reminders
@@ -1735,6 +1735,8 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-28: Phase 11 built and tested on branch `feature/phase-11-property` (from `feature/phase-10-vehicles`). New patch: `0011_property`, applied to the local database. Code for records, linked photos and documents is now shared: skills `family-records` and `photo-links`.
+- 2026-12-28: `feature/premium-redesign` and `feature/phase-10-vehicles` pushed to GitHub, asked for by the owner.
 - 2026-12-28: Phase 10 and six colour themes built and tested on branch `feature/phase-10-vehicles` (from `feature/premium-redesign`). New patch: `0010_vehicles`, applied to the local database.
 - 2026-12-28: Removed moving the storage folder from Settings, asked for by the owner. Default folder: `storage/`. No database patch; the column `system_settings.storage_root` is unused.
 - 2026-12-28: Second complete redesign, now premium and calm, of all pages on branch `feature/premium-redesign` (from `feature/ui-redesign`, not on GitHub yet). Approved by the owner. Pictures: `docs/ui-ux/FINAL_REDESIGN_REPORT.md`. New demo pictures. No backend change and no database patch.

@@ -150,7 +150,8 @@ describe('who sees what', () => {
     const seen = await viewer.as.get(`/api/children/${id}`);
     const { records } = (seen.body as { data: { child: Child } }).data.child;
     expect(Object.keys(records)).toEqual(['growth', 'schools', 'milestones']);
-    expect(seen.text).not.toMatch(/Peanuts|MMR|Dr Lim|350/);
+    // Not the amount itself, because random ids can contain the same digits.
+    expect(seen.text).not.toMatch(/Peanuts|MMR|Dr Lim|"amount"/);
     const url = `/api/children/${id}`;
     expect((await viewer.as.post(`${url}/growth`).send(SAMPLES.growth)).status).toBe(403);
     expect((await helper.as.post(`${url}/allergies`).send(SAMPLES.allergies)).status).toBe(403);
