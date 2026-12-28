@@ -331,7 +331,7 @@ it('returns the tree of one family, keeping archived people who connect others',
   expect(response.body).toMatchObject({
     data: {
       members: [
-        { id: grandpa, archived: true },
+        { id: grandpa, archived: true, hasPhoto: false },
         { id: father, archived: false },
       ],
       links: [{ type: 'parent', from: grandpa, to: father }],

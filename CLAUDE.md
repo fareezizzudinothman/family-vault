@@ -1670,7 +1670,7 @@ Build Family Vault as a secure, reliable, modular, and maintainable long-term fa
 
 This section is maintained by Claude Code. Everything above it is the project owner's master information: do not edit it unless the owner asks. Update this section whenever progress changes.
 
-Last updated: 2026-12-24
+Last updated: 2026-12-28
 
 ## Current State
 
@@ -1685,7 +1685,7 @@ Last updated: 2026-12-24
 
 The owner is moving to another laptop. On a new computer, before other work:
 
-1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-09-insurance`, and each phase branches from the one before.
+1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/family-tree-photos`, and each phase branches from the one before.
 2. `.env`, the database and `storage/` are not in Git. If `.env` is missing, run `npm run setup:env`. Never ask for or write down the old passwords.
 3. On a new, empty database, apply all patches in `databases/patches/pending/` in order. "Applied to the local database" in the changelog means the old laptop.
 4. Run `npm test` and `npm run test:e2e`. Expected after Phase 09: 438 server tests and 32 browser tests pass.
@@ -1732,6 +1732,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-28: Photos in the family tree, asked for by the owner, on branch `feature/family-tree-photos` (from `feature/phase-09-insurance` on GitHub). No database patch needed.
 - 2026-12-24: Prepared for GitHub: stricter `.gitignore`, `prompt.md` for setting up a new device. The history on GitHub uses a private email address, so its commit numbers differ from the old laptop. Continue from GitHub, not from the old laptop's copy.
 - 2026-12-23: Added instructions for continuing on another computer to README.md and this file.
 - 2026-12-23: Phase 09, demo data and a new animated design built and tested on branch `feature/phase-09-insurance`. New patch: `0009_insurance`, applied to the local database.

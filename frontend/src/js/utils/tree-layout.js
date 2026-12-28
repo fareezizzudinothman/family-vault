@@ -1,4 +1,4 @@
-export const BOX = { width: 180, height: 76 };
+export const BOX = { width: 180, height: 142 };
 const GAP = { person: 28, group: 48, generation: 84 };
 const SWEEPS = 12;
 

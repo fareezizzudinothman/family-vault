@@ -40,6 +40,15 @@ test('explore the family tree and save it', async ({ page }, info) => {
     await link(ids.mother, 'child', child);
   }
   await link(ids.aunt, 'child', ids.cousin);
+  const red = { r: 230, g: 10, b: 20 };
+  const photo = await sharp({ create: { width: 90, height: 90, channels: 3, background: red } })
+    .jpeg()
+    .toBuffer();
+  const uploaded = await api.put(`/api/members/${ids.me}/photo`, {
+    data: photo,
+    headers: { ...headers, 'Content-Type': 'image/jpeg' },
+  });
+  expect(uploaded.ok()).toBe(true);
 
   await page.goto('/#/tree');
   const tree = page.getByLabel('Tree view');
@@ -47,6 +56,8 @@ test('explore the family tree and save it', async ({ page }, info) => {
   await page.getByLabel('Show how people are related to').selectOption({ label: 'Aminah' });
   await expect(tree.getByText('Grandmother')).toBeVisible();
   await expect(tree.getByText('First cousin')).toBeVisible();
+  await expect(tree.locator('image')).toHaveCount(1);
+  await expect(tree.getByText('F', { exact: true })).toHaveCount(2); // Fatimah and Farid
   await page.screenshot({ path: info.outputPath('tree.png') });
 
   await page.getByRole('button', { name: 'Hide descendants of Ahmad' }).press('Enter');
@@ -71,6 +82,13 @@ test('explore the family tree and save it', async ({ page }, info) => {
   expect(image.name).toBe('family-tree.png');
   // Really drawn: not one flat colour.
   expect((await sharp(image.data).stats()).entropy).toBeGreaterThan(0.1);
+  // The photo is in the saved picture too.
+  const pixels = await sharp(image.data).removeAlpha().raw().toBuffer();
+  let reds = 0;
+  for (let i = 0; i < pixels.length; i += 3) {
+    if (pixels[i]! > 200 && pixels[i + 1]! < 50 && pixels[i + 2]! < 60) reds++;
+  }
+  expect(reds).toBeGreaterThan(5000);
   const pdf = await save('Save PDF');
   expect(pdf.name).toBe('family-tree.pdf');
   expect(pdf.data.subarray(0, 5).toString()).toBe('%PDF-');

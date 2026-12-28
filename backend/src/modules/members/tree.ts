@@ -8,6 +8,7 @@ export interface TreeMember {
   dateOfBirth: string | null;
   dateOfDeath: string | null;
   userId: string | null;
+  hasPhoto: boolean;
   archived: boolean;
 }
 /** parent: `from` is a parent of `to`. spouse: the order has no meaning. */
@@ -32,7 +33,8 @@ export async function loadTree(pool: pg.Pool, familyId: string): Promise<FamilyT
     pool.query<TreeMember>(
       `SELECT m.id, m.full_name AS "fullName", m.nickname, m.gender,
               m.date_of_birth AS "dateOfBirth", m.date_of_death AS "dateOfDeath",
-              m.user_id AS "userId", m.archived_at IS NOT NULL AS archived
+              m.user_id AS "userId", m.photo_key IS NOT NULL AS "hasPhoto",
+              m.archived_at IS NOT NULL AS archived
          FROM family_members m
         WHERE m.family_id = $1 AND (m.archived_at IS NULL OR EXISTS (
           SELECT 1 FROM member_relationships r WHERE m.id IN (r.member_id, r.related_id)))

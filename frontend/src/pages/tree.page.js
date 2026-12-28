@@ -2,6 +2,7 @@ import { drawTree } from '../js/components/family-tree.js';
 import { getTree } from '../js/services/members.service.js';
 import { el } from '../js/utils/dom.js';
 import { downloadPdf, downloadPng } from '../js/utils/export-image.js';
+import { loadPhotos } from '../js/utils/tree-photos.js';
 import { buildGraph } from '../js/utils/tree-graph.js';
 
 const ZOOM = { min: 0.2, max: 2.5, step: 1.25 };
@@ -35,6 +36,7 @@ export async function renderTreePage(container, { user }) {
   );
   focus.value = members.find(({ userId }) => userId === user.id)?.id ?? members[0].id;
   let zoom = 1;
+  let photos = new Map();
 
   function draw() {
     const { scrollLeft, scrollTop } = frame;
@@ -44,7 +46,9 @@ export async function renderTreePage(container, { user }) {
       // Redrawing replaced the button that had the focus.
       frame.querySelector(`[data-person="${id}"]`)?.focus();
     };
-    frame.replaceChildren(drawTree({ graph, focus: focus.value, collapsed, zoom, onToggle }));
+    frame.replaceChildren(
+      drawTree({ graph, focus: focus.value, collapsed, zoom, photos, onToggle }),
+    );
     frame.scrollLeft = scrollLeft;
     frame.scrollTop = scrollTop;
   }
@@ -132,4 +136,12 @@ export async function renderTreePage(container, { user }) {
   );
   draw();
   fit();
+
+  // The tree is useful right away; the faces follow.
+  photos = await loadPhotos(members);
+  if (photos.size === 0) return;
+  const controls = () => [...frame.querySelectorAll('a, [role="button"]')];
+  const focused = controls().indexOf(document.activeElement);
+  draw();
+  controls()[focused]?.focus();
 }

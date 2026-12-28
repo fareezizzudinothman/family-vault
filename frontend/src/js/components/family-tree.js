@@ -1,16 +1,20 @@
 import { svg } from '../utils/dom.js';
+import { initials, tintOf } from '../utils/person.js';
 import { hiddenPeople, kinship } from '../utils/tree-graph.js';
 import { BOX, layoutTree } from '../utils/tree-layout.js';
 
 const PADDING = 24;
 const MAX_NAME = 21;
+const FACE = { y: 44, radius: 32 };
+/** The light colours of the tint- classes, for exports. */
+const TINTS = ['#f7d9c6', '#d5e6c0', '#cfe0f5', '#f5d2e2', '#f6e3ad', '#ddd7f7'];
 const shorten = (text) => (text.length > MAX_NAME ? `${text.slice(0, MAX_NAME - 1)}…` : text);
 
 /**
  * Draws the tree as an SVG element. Attributes hold light colours, which exports use;
- * on screen the stylesheet replaces them.
+ * on screen the stylesheet replaces them. `photos` holds a data URL per person.
  */
-export function drawTree({ graph, focus, collapsed, zoom, onToggle }) {
+export function drawTree({ graph, focus, collapsed, zoom, photos, onToggle }) {
   const { nodes, width, height } = layoutTree(graph, hiddenPeople(graph, collapsed));
   const names = focus ? kinship(graph, focus) : new Map();
   const total = { width: width + 2 * PADDING, height: height + 2 * PADDING };
@@ -27,9 +31,14 @@ export function drawTree({ graph, focus, collapsed, zoom, onToggle }) {
       'font-family': 'system-ui, sans-serif',
       'aria-label': 'Family tree',
     },
+    svg(
+      'clipPath',
+      { id: 'tree-face' },
+      svg('circle', { cx: BOX.width / 2, cy: FACE.y, r: FACE.radius }),
+    ),
     ...lines(graph, nodes),
     ...[...nodes].map(([id, position]) =>
-      personBox(graph.people.get(id), position, names.get(id), id === focus),
+      personBox(graph.people.get(id), position, names.get(id), id === focus, photos.get(id)),
     ),
     ...[...nodes]
       .filter(([id]) => graph.children.get(id).length > 0)
@@ -39,7 +48,7 @@ export function drawTree({ graph, focus, collapsed, zoom, onToggle }) {
   );
 }
 
-function personBox(person, { x, y }, relation, isFocus) {
+function personBox(person, { x, y }, relation, isFocus, photo) {
   const years = [person.dateOfBirth, person.dateOfDeath].map((date) => date?.slice(0, 4));
   const life = years[1] ? `${years[0] ?? '?'} – ${years[1]}` : years[0] ? `Born ${years[0]}` : '';
   const text = (content, offset, className, size, fill, weight) =>
@@ -74,10 +83,46 @@ function personBox(person, { x, y }, relation, isFocus) {
       stroke: isFocus ? '#1f5f5b' : '#55635f',
       'stroke-width': isFocus ? 3 : 1,
     }),
-    text(shorten(person.nickname ?? person.fullName), 27, 'tree-name', 15, '#1b2422', 600),
-    text(life, 46, 'tree-detail', 12, '#55635f'),
-    text(shorten(relation ?? ''), 63, 'tree-detail', 12, '#55635f'),
+    ...face(person, photo),
+    text(shorten(person.nickname ?? person.fullName), 98, 'tree-name', 15, '#1b2422', 600),
+    text(life, 116, 'tree-detail', 12, '#55635f'),
+    text(shorten(relation ?? ''), 132, 'tree-detail', 12, '#55635f'),
   );
+}
+
+/** A round photo, or coloured initials. */
+function face(person, photo) {
+  const center = { cx: BOX.width / 2, cy: FACE.y, r: FACE.radius };
+  if (photo) {
+    return [
+      svg('image', {
+        href: photo,
+        x: center.cx - center.r,
+        y: center.cy - center.r,
+        width: 2 * center.r,
+        height: 2 * center.r,
+        'clip-path': 'url(#tree-face)',
+      }),
+    ];
+  }
+  const tint = tintOf(person.id);
+  return [
+    svg('circle', { ...center, class: `tree-tint tint-${tint}`, fill: TINTS[tint] }),
+    svg(
+      'text',
+      {
+        x: center.cx,
+        y: center.cy + 8,
+        class: 'tree-name',
+        fill: '#1b2422',
+        'font-size': 22,
+        'font-weight': 600,
+        'text-anchor': 'middle',
+        'aria-hidden': 'true',
+      },
+      initials(person.fullName),
+    ),
+  ];
 }
 
 function toggle(person, { x, y }, isCollapsed, onToggle) {

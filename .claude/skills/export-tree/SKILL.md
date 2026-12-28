@@ -9,6 +9,7 @@ Code: `frontend/src/js/utils/export-image.js`. Everything happens in the browser
 
 - The SVG is drawn on a canvas, then saved as PNG, or as a JPEG inside a one-page A4 PDF made by `createPdf`.
 - Elements need colours as attributes. Styles from the stylesheet are not part of the export.
+- Pictures must be data URLs. A saved SVG cannot load anything from the server.
 - `data-width` and `data-height` on the SVG give its size without zoom.
 - Exports are limited to 8000 pixels per side, because browsers fail on larger canvases.
 

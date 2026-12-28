@@ -773,27 +773,36 @@ progress {
 }
 
 .tint-0 {
-  background: light-dark(#f7d9c6, #6b3a1f);
+  --tint: light-dark(#f7d9c6, #6b3a1f);
 }
 
 .tint-1 {
-  background: light-dark(#d5e6c0, #3c5420);
+  --tint: light-dark(#d5e6c0, #3c5420);
 }
 
 .tint-2 {
-  background: light-dark(#cfe0f5, #28476d);
+  --tint: light-dark(#cfe0f5, #28476d);
 }
 
 .tint-3 {
-  background: light-dark(#f5d2e2, #6a2a4a);
+  --tint: light-dark(#f5d2e2, #6a2a4a);
 }
 
 .tint-4 {
-  background: light-dark(#f6e3ad, #5d4708);
+  --tint: light-dark(#f6e3ad, #5d4708);
 }
 
 .tint-5 {
-  background: light-dark(#ddd7f7, #41387a);
+  --tint: light-dark(#ddd7f7, #41387a);
+}
+
+[class*='tint-'] {
+  background: var(--tint);
+}
+
+.tree .tree-tint {
+  background: none;
+  fill: var(--tint);
 }
 
 .bars {

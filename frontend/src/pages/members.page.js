@@ -6,6 +6,7 @@ import { listPeople } from '../js/services/people.service.js';
 import { el } from '../js/utils/dom.js';
 import { settings } from '../js/core/settings.js';
 import { ageAt, formatDate, formatMoney, ID_TYPES } from '../js/utils/format.js';
+import { initials, tintOf } from '../js/utils/person.js';
 
 const GENDERS = [
   ['', 'Not given'],
@@ -30,15 +31,8 @@ export function avatar(member, large = false) {
     const src = `${api.photoUrl(member.id)}?v=${Date.now()}`;
     return el('img', { class: className, src, alt: '', loading: 'lazy' });
   }
-  const initials = member.fullName
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => [...word][0])
-    .join('');
-  // The same person always has the same colour.
-  const tint = parseInt(member.id.slice(0, 4), 16) % 6;
-  const props = { class: `${className} tint-${tint}`, 'aria-hidden': 'true' };
-  return el('span', props, initials.toUpperCase());
+  const props = { class: `${className} tint-${tintOf(member.id)}`, 'aria-hidden': 'true' };
+  return el('span', props, initials(member.fullName));
 }
 
 function lifeSummary({ dateOfBirth, dateOfDeath }) {
