@@ -3,7 +3,9 @@ import { people, personCard } from '../js/components/person-card/person-card.js'
 import { tabs } from '../js/components/tabs/tabs.js';
 import { toastProblem } from '../js/components/toast/toast.js';
 import { confirmAction } from '../js/components/modal/modal.js';
-import { card } from '../js/components/cards/cards.js';
+import { card, stats } from '../js/components/cards/cards.js';
+import { dueList } from '../js/components/due-list/due-list.js';
+import { emptyState } from '../js/components/empty-state/empty-state.js';
 import { form } from '../js/components/form.js';
 import { recordSection } from '../js/components/record-list.js';
 import { lineChart } from '../js/components/charts/line-chart.js';
@@ -265,41 +267,45 @@ export async function renderChildrenPage(container, { user, archived = false }) 
       })
     : el('p', { class: 'muted' }, 'Everyone in the family list is already here.');
 
+  const list = children.length
+    ? people(
+        children.map((child) =>
+          personCard({
+            href: `#/children/${child.id}`,
+            name: child.fullName,
+            picture: avatar(child),
+            lines: [
+              child.dateOfBirth && `${describeAge(child.dateOfBirth, today())} old`,
+              child.dateOfBirth && `Born ${formatDate(child.dateOfBirth)}`,
+            ],
+          }),
+        ),
+      )
+    : emptyState({
+        icon: 'children',
+        title: archived ? 'Nobody is archived' : 'No children yet',
+        text: archived
+          ? null
+          : 'Choose a family member below to keep their milestones and records.',
+      });
+  const addCard = card(
+    'Add a child',
+    adding,
+    el(
+      'p',
+      { class: 'links' },
+      ...(can(user, 'members.manage')
+        ? [el('a', { href: '#/members/new' }, 'Someone not in the family list yet')]
+        : []),
+    ),
+  );
+
   container.replaceChildren(
     pageHeader({
       title: archived ? 'Archived children' : 'Children',
       lead: 'Milestones, growth, health and school.',
     }),
-    children.length
-      ? people(
-          children.map((child) =>
-            personCard({
-              href: `#/children/${child.id}`,
-              name: child.fullName,
-              picture: avatar(child),
-              lines: [
-                child.dateOfBirth && `${describeAge(child.dateOfBirth, today())} old`,
-                child.dateOfBirth && `Born ${formatDate(child.dateOfBirth)}`,
-              ],
-            }),
-          ),
-        )
-      : el('p', { class: 'muted' }, 'No children here.'),
-    ...(mayAdd
-      ? [
-          card(
-            'Add a child',
-            adding,
-            el(
-              'p',
-              { class: 'links' },
-              ...(can(user, 'members.manage')
-                ? [el('a', { href: '#/members/new' }, 'Someone not in the family list yet')]
-                : []),
-            ),
-          ),
-        ]
-      : []),
+    ...(mayAdd ? [el('div', { class: 'split' }, el('div', {}, list), addCard)] : [list]),
     el(
       'p',
       { class: 'links' },
@@ -332,7 +338,7 @@ export async function renderChildPage(container, { user, id, tab = '' }) {
     .filter((kind) => child.records[kind])
     .map((kind) => childRecords(kind, child, { user, manage, reload }));
   // The wide part comes first: the charts, or else the records.
-  const side = tab === '' ? [birthSection(child, manage)] : [];
+  const side = tab === '' ? [importantDates(child), birthSection(child, manage)] : [];
   if (tab === 'growth') side.push(...records.splice(0, records.length, growthCharts(child)));
 
   container.replaceChildren(
@@ -341,6 +347,7 @@ export async function renderChildPage(container, { user, id, tab = '' }) {
       title: child.fullName,
       lead: join(child.archived && 'Archived', ageLine(child)),
       media: avatar(child, true),
+      primary: false,
       actions: [
         ...(can(user, 'members.view')
           ? [el('a', { class: 'button-link', href: `#/members/${id}` }, 'Family profile')]
@@ -356,6 +363,7 @@ export async function renderChildPage(container, { user, id, tab = '' }) {
         current: key === tab,
       })),
     ),
+    ...(tab === '' ? [childFigures(child)] : []),
     ...(tab === 'health'
       ? [
           el(
@@ -368,6 +376,86 @@ export async function renderChildPage(container, { user, id, tab = '' }) {
     side.length
       ? el('div', { class: 'split' }, el('div', {}, ...records), el('div', {}, ...side))
       : el('div', { class: 'columns' }, ...records),
+  );
+}
+
+/** The latest measurements and what comes next. Only what this person may see is there. */
+function childFigures({ dateOfBirth, records }) {
+  const { growth, vaccinations, milestones } = records;
+  const latest = (field) => growth?.find((record) => record[field] !== null);
+  const [tall, heavy] = [latest('heightCm'), latest('weightKg')];
+  const given = vaccinations?.filter(({ givenOn }) => givenOn).length;
+  const none = { value: '–', detail: 'Not measured yet' };
+  return stats(
+    [
+      dateOfBirth && {
+        label: 'Age',
+        value: describeAge(dateOfBirth, today()),
+        detail: `Born ${formatDate(dateOfBirth)}`,
+      },
+      growth && {
+        label: 'Height',
+        ...(tall ? { value: `${tall.heightCm} cm`, detail: formatDate(tall.measuredOn) } : none),
+      },
+      growth && {
+        label: 'Weight',
+        ...(heavy ? { value: `${heavy.weightKg} kg`, detail: formatDate(heavy.measuredOn) } : none),
+      },
+      vaccinations && {
+        label: 'Vaccinations',
+        value: `${given} of ${vaccinations.length}`,
+        detail: 'given',
+      },
+      milestones && { label: 'Milestones', value: milestones.length, detail: 'recorded' },
+    ].filter(Boolean),
+  );
+}
+
+/** The next birthday, vaccinations that were not given and fees that were not paid. */
+function importantDates({ id, dateOfBirth, records }) {
+  const items = [];
+  if (dateOfBirth) {
+    // A birthday on 29 February is celebrated on 1 March in other years.
+    const [year, month, day] = dateOfBirth.split('-').map(Number);
+    const inYear = (y) => new Date(Date.UTC(y, month - 1, day)).toISOString().slice(0, 10);
+    const thisYear = Number(today().slice(0, 4));
+    const date = inYear(thisYear) < today() ? inYear(thisYear + 1) : inYear(thisYear);
+    const turns = Number(date.slice(0, 4)) - year;
+    items.push({
+      tone: 'family',
+      icon: 'cake',
+      title: `Turns ${turns}`,
+      what: ['Birthday'],
+      date,
+      happy: true,
+    });
+  }
+  for (const { vaccine, dose, dueOn, givenOn } of records.vaccinations ?? []) {
+    if (givenOn || !dueOn) continue;
+    items.push({
+      tone: 'children',
+      icon: 'vaccination',
+      href: `#/children/${id}/health`,
+      title: join(vaccine, dose),
+      what: ['Vaccination due', 'Vaccination overdue'],
+      date: dueOn,
+    });
+  }
+  for (const { description, dueOn, paidOn } of records.fees ?? []) {
+    if (paidOn || !dueOn) continue;
+    items.push({
+      tone: 'children',
+      icon: 'money',
+      href: `#/children/${id}/school`,
+      title: description,
+      what: ['Fee due', 'Fee overdue'],
+      date: dueOn,
+    });
+  }
+  items.sort((a, b) => a.date.localeCompare(b.date));
+  return card(
+    'Important dates',
+    items.length ? dueList(items) : el('p', { class: 'muted' }, 'Nothing planned.'),
   );
 }
 

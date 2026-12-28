@@ -1,10 +1,10 @@
 import { el } from '../../utils/dom.js';
 
 /**
- * A person as a portrait with their name. `picture` is an `avatar()`, `lines` are shown below
- * the name, and `action` is a button beside them.
+ * A person with their picture and name. `picture` is an `avatar()`, `lines` are shown below
+ * the name, and `actions` are links and buttons for this person.
  */
-export const personCard = ({ href, name, picture, lines = [], action }) =>
+export const personCard = ({ href, name, picture, lines = [], actions = [] }) =>
   el(
     'li',
     { class: 'person' },
@@ -12,11 +12,10 @@ export const personCard = ({ href, name, picture, lines = [], action }) =>
     el(
       'div',
       { class: 'person-text' },
-      // The link covers the whole card, except the action.
       el('a', { class: 'person-link', href }, name),
       ...lines.filter(Boolean).map((line) => el('div', { class: 'person-line' }, line)),
-      ...(action ? [action] : []),
     ),
+    ...(actions.length ? [el('div', { class: 'person-actions' }, ...actions)] : []),
   );
 
 export const people = (cards, className = '') =>

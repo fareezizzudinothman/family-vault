@@ -1,0 +1,38 @@
+import { el } from '../../utils/dom.js';
+import { formatDate, inDays, today } from '../../utils/format.js';
+import { icon } from '../icons.js';
+
+const SOON_DAYS = 30;
+
+/**
+ * Something with a date. `what` says what happens then and, once the date has passed, what
+ * was missed: ['Expires', 'Expired']. `tone` is the section it belongs to, and `happy` is for birthdays.
+ */
+export function dueRow({ tone, icon: iconName, href, title, what, date, happy }) {
+  const late = date < today();
+  const state = happy ? 'ok' : late ? 'urgent' : date <= today(SOON_DAYS) ? 'soon' : '';
+  return el(
+    'li',
+    { class: `due tone-${tone}` },
+    el('span', { class: 'badge' }, icon(iconName)),
+    el(
+      'div',
+      { class: 'due-text' },
+      href ? el('a', { href }, title) : el('strong', {}, title),
+      el('div', { class: 'muted' }, `${what[late ? 1 : 0]} · ${formatDate(date)}`),
+    ),
+    el('span', { class: `chip ${state}` }, inDays(date)),
+  );
+}
+
+export const dueList = (items) => el('ul', { class: 'due-list' }, ...items.map(dueRow));
+
+/** The same, divided into what is late, what is soon and the rest. */
+export const dueGroups = (items) =>
+  [
+    ['Overdue', items.filter(({ date }) => date < today())],
+    ['Next 30 days', items.filter(({ date }) => date >= today() && date <= today(SOON_DAYS))],
+    ['Later', items.filter(({ date }) => date > today(SOON_DAYS))],
+  ]
+    .filter(([, found]) => found.length)
+    .map(([name, found]) => el('div', { class: 'due-group' }, el('h3', {}, name), dueList(found)));

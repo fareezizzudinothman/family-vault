@@ -28,6 +28,7 @@ import { renderInvitePage } from '../pages/invite.page.js';
 import { renderLoginPage } from '../pages/login.page.js';
 import { renderForgotPage, renderResetPage } from '../pages/password.page.js';
 import {
+  avatar,
   renderMemberEditPage,
   renderMembersPage,
   renderMemberPage,
@@ -43,37 +44,32 @@ import { pageHeader } from './components/page-header/page-header.js';
 import { loadSettings, settings } from './core/settings.js';
 import { getSessionUser, logout } from './services/auth.service.js';
 import { el } from './utils/dom.js';
+import { ROLE_NAMES } from './utils/format.js';
 
 const main = document.getElementById('main');
 const nav = document.getElementById('nav');
+const userBox = document.getElementById('user');
 const logoutButton = document.getElementById('logout');
 let user = null;
 /** At least as long as the slowest entrance in animations.css. */
-const ENTER_MS = 1000;
+const ENTER_MS = 900;
 
 /** Hiding links is only convenience. The server checks every request itself. */
 const NAV = [
-  { path: '/', label: 'Home', icon: 'home', tone: 'home' },
-  { path: '/members', label: 'Family', permission: 'members.view', icon: 'family', tone: 'family' },
+  { path: '/', label: 'Home', icon: 'home', tone: 'home', bar: true },
   {
-    path: '/gallery',
-    label: 'Photos',
-    permission: 'gallery.view',
-    module: 'gallery',
-    icon: 'photos',
-    tone: 'photos',
-  },
-  {
-    path: '/documents',
-    label: 'Documents',
-    permission: 'documents.view',
-    module: 'documents',
-    icon: 'documents',
-    tone: 'documents',
+    path: '/members',
+    label: 'Family',
+    group: 'People',
+    permission: 'members.view',
+    icon: 'family',
+    tone: 'family',
+    bar: true,
   },
   {
     path: '/tree',
     label: 'Family tree',
+    group: 'People',
     permission: 'members.view',
     module: 'familyTree',
     icon: 'tree',
@@ -82,23 +78,53 @@ const NAV = [
   {
     path: '/children',
     label: 'Children',
+    group: 'People',
     permission: 'children.view',
     module: 'children',
     icon: 'children',
     tone: 'children',
   },
   {
+    path: '/documents',
+    label: 'Documents',
+    group: 'Library',
+    permission: 'documents.view',
+    module: 'documents',
+    icon: 'documents',
+    tone: 'documents',
+    bar: true,
+  },
+  {
+    path: '/gallery',
+    label: 'Photos',
+    group: 'Library',
+    permission: 'gallery.view',
+    module: 'gallery',
+    icon: 'photos',
+    tone: 'photos',
+    bar: true,
+  },
+  {
     path: '/insurance',
     label: 'Insurance',
+    group: 'Library',
     permission: 'insurance.view',
     module: 'insurance',
     icon: 'insurance',
     tone: 'insurance',
   },
-  { path: '/people', label: 'Accounts', permission: 'users.view', icon: 'accounts', tone: 'plain' },
+  {
+    path: '/people',
+    label: 'Accounts',
+    group: 'Manage',
+    permission: 'users.view',
+    icon: 'accounts',
+    tone: 'plain',
+  },
   {
     path: '/activity',
     label: 'Activity',
+    group: 'Manage',
     permission: 'audit.view',
     icon: 'activity',
     tone: 'plain',
@@ -106,11 +132,12 @@ const NAV = [
   {
     path: '/settings',
     label: 'Settings',
+    group: 'Manage',
     permission: 'settings.manage',
     icon: 'settings',
     tone: 'plain',
   },
-  { path: '/account', label: 'My account', icon: 'account', tone: 'plain' },
+  { path: '/account', label: 'My account', group: 'Manage', icon: 'account', tone: 'plain' },
 ];
 
 /** Pages for signed-in people. */
@@ -187,8 +214,16 @@ function settle() {
 
 function setUser(next) {
   user = next;
-  logoutButton.hidden = !user;
   nav.hidden = !user;
+  userBox.hidden = !user;
+  document.body.classList.toggle('signed-in', Boolean(user));
+  if (!user) return;
+  document
+    .getElementById('user-name')
+    .replaceChildren(
+      avatar({ id: user.id, fullName: user.displayName }),
+      el('div', {}, user.displayName, el('div', { class: 'muted' }, ROLE_NAMES[user.role] ?? '')),
+    );
 }
 
 function updateUser(next) {
@@ -207,10 +242,9 @@ function showNav(path) {
     link.path === '/' ? ['/', '/login'].includes(path) : path.startsWith(link.path);
   const shown = links.map((link) => ({ ...link, current: isCurrent(link) }));
   drawNavigation(nav, shown);
-  // Each section has its own colour.
+  // Each section has its own accent.
   const section = shown.find(({ current }) => current) ?? NAV[0];
   main.className = `tone-${section.tone}`;
-  main.dataset.icon = section.icon;
 }
 
 function showLogin(notice) {

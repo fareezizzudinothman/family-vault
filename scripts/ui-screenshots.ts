@@ -65,6 +65,32 @@ const PAGES: [name: string, address: string, find?: RegExp][] = [
   ['my-account', '/account'],
 ];
 
+/** Windows and panels that open on a page. */
+const OVERLAYS: [name: string, address: string, open: (page: Page) => Promise<unknown>][] = [
+  [
+    'document-preview',
+    '/documents',
+    (page) =>
+      page
+        .getByRole('button', { name: /^Preview/ })
+        .first()
+        .click(),
+  ],
+  ['drawer', '/children', openForm],
+  ['modal', '/children', openQuestion],
+  ['slideshow', '/gallery', (page) => page.getByRole('button', { name: 'Slideshow' }).click()],
+  ['select', '/settings', (page) => page.getByLabel('Time zone').fill('kuala')],
+  ['tree-menu', '/tree', (page) => page.getByRole('button', { name: 'Save', exact: true }).click()],
+];
+async function openForm(page: Page) {
+  await page.locator('.person-link').first().click();
+  await page.getByRole('button', { name: 'Add milestone' }).click();
+}
+async function openQuestion(page: Page) {
+  await page.locator('.person-link').first().click();
+  await page.getByRole('button', { name: 'Archive', exact: true }).click();
+}
+
 const problems: string[] = [];
 
 async function capture(browser: Browser, view: keyof typeof VIEWS, login: [string, string]) {
@@ -120,13 +146,27 @@ async function capture(browser: Browser, view: keyof typeof VIEWS, login: [strin
     found = links.find((link) => find.test(link)) ?? '';
     if (!found) throw new Error(`${view}/${name} has no link like ${find}.`);
   }
+  for (const [name, address, open] of view === 'tablet' ? [] : OVERLAYS) {
+    await page.goto(`/#${address}`);
+    await page.reload();
+    await open(page);
+    await wait(900);
+    await page.screenshot({ path: path.join(target, view, `${name}.png`) });
+  }
+  if (view === 'mobile') {
+    await page.goto('/#/');
+    await page.reload();
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await wait(500);
+    await page.screenshot({ path: path.join(target, view, 'menu.png') });
+  }
   await context.close();
 }
 
 /** Waits for requests and entrances, but not for endless movement. */
 async function settle(page: Page) {
   await page.waitForLoadState('networkidle');
-  await wait(1700);
+  await wait(1000);
 }
 
 const folder = await mkdtemp(path.join(tmpdir(), 'family-vault-screens-'));

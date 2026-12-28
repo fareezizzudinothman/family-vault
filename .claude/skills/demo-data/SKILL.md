@@ -11,6 +11,6 @@ description: Add or remove the made-up demo family in the local Family Vault. Us
 Code: `databases/seeds/demo.ts`, pictures in `demo-pictures.ts`. It works only with a local database and a local app.
 
 - Data goes in through the API, so it obeys the same rules as real use. Add samples there for every new module.
-- Everything must be clearly made up: numbers start with `DEMO-`, addresses end in example.com, faces are drawn.
+- Everything must be clearly made up: numbers start with `DEMO-`, addresses end in example.com, portraits are outlines. Pictures are drawn to look calm, not like cartoons.
 - New tables need no change for removal if they have a `family_id`. New columns with stored files must be added to the file query in `remove()`.
 - Never write a password in the code.

@@ -2,10 +2,10 @@ import { pageHeader } from '../js/components/page-header/page-header.js';
 import { toastProblem } from '../js/components/toast/toast.js';
 import { wizard } from '../js/components/wizard/wizard.js';
 import { confirmAction } from '../js/components/modal/modal.js';
-import { card, figure } from '../js/components/cards/cards.js';
+import { card, stats } from '../js/components/cards/cards.js';
 import { barList } from '../js/components/charts/bar-list.js';
+import { emptyState } from '../js/components/empty-state/empty-state.js';
 import { form } from '../js/components/form.js';
-import { icon } from '../js/components/icons.js';
 import { addPeopleChoice } from '../js/components/people-choice.js';
 import { recordSection } from '../js/components/record-list.js';
 import { settings } from '../js/core/settings.js';
@@ -39,7 +39,7 @@ const CLAIM_STATES = [
   ['paid', 'Paid out'],
   ['rejected', 'Rejected'],
 ];
-const URGENT_DAYS = 30;
+const SOON_DAYS = 30;
 
 const nameOf = (options, value) => options.find(([key]) => key === value)?.[1];
 const can = (user, permission) => user.permissions.includes(permission);
@@ -100,122 +100,173 @@ const RECORDS = {
   },
 };
 
+/** Where a policy stands: green is in order, amber is soon, red is late. */
 function dateChip(policy) {
   if (policy.archived) return el('span', { class: 'chip' }, 'Ended');
   const date = nextDate(policy);
-  if (!date) return el('span', { class: 'chip' }, 'No end date');
+  if (!date) return el('span', { class: 'chip ok' }, 'No end date');
   const label = date === policy.renewsOn ? 'Renews' : date < today() ? 'Expired' : 'Expires';
-  const urgent = date <= today(URGENT_DAYS);
-  return el('span', { class: urgent ? 'chip urgent' : 'chip' }, `${label} ${inDays(date)}`);
+  const state = date < today() ? 'urgent' : date <= today(SOON_DAYS) ? 'soon' : 'ok';
+  return el('span', { class: `chip ${state}` }, `${label} ${inDays(date)}`);
 }
 
-function policyCard(policy) {
-  return el(
-    'a',
-    { class: 'policy', href: `#/insurance/${policy.id}` },
+function policyTable(policies) {
+  const cell = (label, content, className) =>
+    el('td', { 'data-label': label, class: className }, ...(content ? [content] : []));
+  const row = (policy) =>
     el(
-      'span',
-      { class: 'policy-head' },
-      el('span', { class: 'policy-kind' }, icon('insurance'), nameOf(CATEGORIES, policy.category)),
-      el('strong', {}, titleOf(policy)),
-      el('span', {}, policy.plan ? policy.provider : ''),
-    ),
-    el(
-      'span',
-      { class: 'policy-rest' },
-      el('span', {}, policy.insured.map(({ name }) => name).join(', ') || 'Nobody chosen yet'),
+      'tr',
+      {},
       el(
-        'span',
-        { class: 'policy-end' },
-        el('b', {}, policy.coverageAmount === null ? '' : wholeMoney(policy.coverageAmount)),
-        dateChip(policy),
+        'td',
+        {},
+        el(
+          'div',
+          {},
+          el('a', { href: `#/insurance/${policy.id}` }, titleOf(policy)),
+          ...(policy.plan ? [el('div', { class: 'muted' }, policy.provider)] : []),
+        ),
+      ),
+      cell('Kind', nameOf(CATEGORIES, policy.category)),
+      cell('Insured', policy.insured.map(({ name }) => name).join(', ')),
+      cell(
+        'Cover',
+        policy.coverageAmount === null ? null : wholeMoney(policy.coverageAmount),
+        'number',
+      ),
+      cell('Status', dateChip(policy)),
+    );
+  const heads = ['Policy', 'Kind', 'Insured', 'Cover', 'Status'];
+  return el(
+    'table',
+    { class: 'table policies' },
+    el(
+      'thead',
+      {},
+      el(
+        'tr',
+        {},
+        ...heads.map((name) =>
+          el('th', { scope: 'col', class: name === 'Cover' ? 'number' : null }, name),
+        ),
       ),
     ),
+    el('tbody', {}, ...policies.map(row)),
   );
 }
+
+const coverByKind = (categories) =>
+  card(
+    'Cover by kind',
+    categories.length
+      ? barList(
+          categories.map(({ category, coverage }) => ({
+            label: nameOf(CATEGORIES, category),
+            value: coverage,
+            text: coverage ? wholeMoney(coverage) : 'No amount',
+          })),
+        )
+      : el('p', { class: 'muted' }, 'Add a policy to see this.'),
+  );
+
+const whoIsCovered = (people) =>
+  card(
+    'Who is covered',
+    people.length
+      ? el(
+          'ul',
+          { class: 'list' },
+          ...people.map(({ name, coverage, categories }) =>
+            el(
+              'li',
+              { class: 'row' },
+              el(
+                'div',
+                {},
+                el('strong', {}, name),
+                categories.length
+                  ? el(
+                      'div',
+                      { class: 'muted' },
+                      categories.map((category) => nameOf(CATEGORIES, category)).join(', '),
+                    )
+                  : el('div', { class: 'warn' }, 'No insurance recorded'),
+              ),
+              el('span', {}, coverage ? wholeMoney(coverage) : ''),
+            ),
+          ),
+        )
+      : el('p', { class: 'muted' }, 'Add people to the family list first.'),
+  );
 
 export async function renderInsurancePage(container, { user, ended = false }) {
   const { policies, totals } = await api.getOverview();
   const shown = policies.filter(({ archived }) => archived === ended);
-
-  const overview = [
-    el(
-      'div',
-      { class: 'figures' },
-      figure(totals.coverage, 'Total cover', wholeMoney),
-      figure(totals.yearlyPremium, 'Premiums per year', wholeMoney),
-      figure(totals.active, 'Active policies'),
-    ),
-    el(
-      'div',
-      { class: 'columns' },
-      card(
-        'Cover by kind',
-        totals.categories.length
-          ? barList(
-              totals.categories.map(({ category, coverage }) => ({
-                label: nameOf(CATEGORIES, category),
-                value: coverage,
-                text: coverage ? wholeMoney(coverage) : 'No amount',
-              })),
-            )
-          : el('p', { class: 'muted' }, 'Add a policy to see this.'),
-      ),
-      card(
-        'Who is covered',
-        totals.people.length
-          ? el(
-              'ul',
-              { class: 'list' },
-              ...totals.people.map(({ name, coverage, categories }) =>
-                el(
-                  'li',
-                  { class: 'row' },
-                  el(
-                    'div',
-                    {},
-                    el('strong', {}, name),
-                    el(
-                      'div',
-                      { class: 'chips' },
-                      ...(categories.length
-                        ? categories.map((category) =>
-                            el('span', { class: 'chip' }, nameOf(CATEGORIES, category)),
-                          )
-                        : [el('span', { class: 'chip hollow' }, 'No insurance recorded')]),
-                    ),
-                  ),
-                  el('span', {}, coverage ? wholeMoney(coverage) : ''),
-                ),
-              ),
-            )
-          : el('p', { class: 'muted' }, 'Add people to the family list first.'),
-      ),
-    ),
-  ];
+  const mayAdd = can(user, 'insurance.manage') && !ended;
+  const due = shown.map(nextDate).filter((date) => date && date <= today(SOON_DAYS));
 
   container.replaceChildren(
     pageHeader({
+      back: ended ? ['#/insurance', 'Insurance'] : null,
       title: ended ? 'Ended policies' : 'Insurance',
-      lead: user.familyName,
-      actions:
-        can(user, 'insurance.manage') && !ended
-          ? [el('a', { class: 'button-link', href: '#/insurance/new' }, 'Add policy')]
-          : [],
+      lead: ended ? null : 'Policies, cover and renewal dates of the family.',
+      actions: mayAdd
+        ? [el('a', { class: 'button-link', href: '#/insurance/new' }, 'Add policy')]
+        : [],
     }),
-    ...(ended ? [] : overview),
-    ...(ended ? [] : [el('h2', { class: 'month' }, 'Policies')]),
+    ...(ended
+      ? []
+      : [
+          stats([
+            { label: 'Total cover', value: totals.coverage, show: wholeMoney },
+            { label: 'Premiums per year', value: totals.yearlyPremium, show: wholeMoney },
+            { label: 'Active policies', value: totals.active },
+            { label: 'To renew or check', value: due.length, detail: 'late or within 30 days' },
+          ]),
+        ]),
     shown.length
-      ? el('div', { class: 'policies' }, ...shown.map(policyCard))
-      : el('p', { class: 'muted' }, ended ? 'No ended policies.' : 'No policies yet.'),
-    el(
-      'p',
-      { class: 'links' },
-      ended
-        ? el('a', { href: '#/insurance' }, 'Back to insurance')
-        : el('a', { href: '#/insurance/ended' }, 'Ended policies'),
-    ),
+      ? card('Policies', policyTable(shown))
+      : emptyState({
+          icon: 'insurance',
+          title: ended ? 'No ended policies' : 'No policies yet',
+          text: ended ? null : 'Add one to see its cover, payments and renewal date here.',
+        }),
+    ...(ended
+      ? []
+      : [
+          el(
+            'div',
+            { class: 'columns' },
+            coverByKind(totals.categories),
+            whoIsCovered(totals.people),
+          ),
+          el('p', { class: 'links' }, el('a', { href: '#/insurance/ended' }, 'Ended policies')),
+        ]),
   );
+}
+
+/** The figures of one policy. */
+function policyFigures(policy) {
+  const { payments, claims } = policy.records;
+  const next = nextDate(policy);
+  const paid = payments.reduce((sum, { amount }) => sum + Number(amount), 0);
+  const open = claims.filter(({ status }) => ['submitted', 'approved'].includes(status)).length;
+  const money = (value) => (value === null ? '–' : wholeMoney(Number(value)));
+  return stats([
+    { label: 'Cover', value: money(policy.coverageAmount) },
+    {
+      label: 'Premium',
+      value: policy.premiumAmount === null ? '–' : formatMoney(policy.premiumAmount),
+      detail: nameOf(FREQUENCIES, policy.frequency),
+    },
+    {
+      label: next === policy.renewsOn ? 'Next renewal' : 'Expiry',
+      value: next ? formatDate(next) : '–',
+      detail: next && inDays(next),
+    },
+    { label: 'Paid so far', value: money(paid), detail: `${payments.length} payments` },
+    { label: 'Claims', value: claims.length, detail: open ? `${open} open` : 'None open' },
+  ]);
 }
 
 export async function renderPolicyPage(container, { user, id }) {
@@ -291,6 +342,7 @@ export async function renderPolicyPage(container, { user, id }) {
           ]
         : [],
     }),
+    policyFigures(policy),
     el(
       'div',
       { class: 'split' },

@@ -31,6 +31,21 @@ test('see the start page and change settings', async ({ page }, info) => {
   }).toPass();
   await expect(page.locator('.app-name')).toHaveText('Rumah Kita');
 
+  // Hundreds of time zones: typing finds one, and only a chosen one counts.
+  const zone = general.getByRole('combobox', { name: 'Time zone' });
+  await zone.fill('jakar');
+  await expect(general.getByRole('listbox').getByRole('option')).toHaveCount(1);
+  await page.keyboard.press('Enter');
+  await expect(zone).toHaveValue('Asia/Jakarta');
+  await expect(general.getByRole('listbox')).toBeHidden();
+  await zone.fill('nowhere');
+  await expect(general.getByText('Nothing found.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(zone).toHaveValue('Asia/Jakarta');
+  await zone.fill('kuala lumpur');
+  await general.getByRole('listbox').getByRole('option').first().click();
+  await expect(zone).toHaveValue('Asia/Kuala_Lumpur');
+
   const modules = page.locator('section', { has: page.getByRole('heading', { name: 'Modules' }) });
   await modules.getByRole('switch', { name: 'Documents' }).uncheck();
   await modules.getByRole('button').click();

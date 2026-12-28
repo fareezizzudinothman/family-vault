@@ -1,5 +1,5 @@
-export const BOX = { width: 184, height: 168 };
-const GAP = { person: 36, group: 56, generation: 92 };
+export const BOX = { width: 208, height: 74 };
+const GAP = { person: 28, group: 40, generation: 68 };
 const SWEEPS = 12;
 
 /**

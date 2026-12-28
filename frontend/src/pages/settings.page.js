@@ -1,4 +1,4 @@
-import { pageHeader, withStops } from '../js/components/page-header/page-header.js';
+import { pageHeader, withSections } from '../js/components/page-header/page-header.js';
 import { toast } from '../js/components/toast/toast.js';
 import { confirmAction } from '../js/components/modal/modal.js';
 import { card } from '../js/components/cards/cards.js';
@@ -74,7 +74,7 @@ export async function renderSettingsPage(container, { onChange }) {
       {
         name: 'currency',
         label: 'Currency',
-        hint: 'Used once insurance, vehicles and finances are available.',
+        hint: 'Used for insurance and school fees.',
         options: currencies.map((code) => [code, code]),
       },
       {
@@ -167,7 +167,7 @@ export async function renderSettingsPage(container, { onChange }) {
   ];
   container.replaceChildren(
     pageHeader({ title: 'Settings', lead: 'These apply to everyone who uses this app.' }),
-    withStops(cards),
+    withSections(cards, 'settings'),
   );
 }
 

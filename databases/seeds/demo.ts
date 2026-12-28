@@ -88,7 +88,6 @@ async function add(pool: pg.Pool): Promise<void> {
     }
     return id;
   };
-  const skin = '#d9a077';
   const grandfather = await person(
     {
       fullName: 'Hassan bin Omar',
@@ -99,14 +98,7 @@ async function add(pool: pg.Pool): Promise<void> {
       occupation: 'Retired teacher',
       bloodGroup: 'O+',
     },
-    {
-      skin: '#c98f68',
-      cloth: '#4b6b57',
-      background: '#dfe9d3',
-      hair: 'short',
-      grey: true,
-      glasses: true,
-    },
+    { light: '#c9d2c4', hair: 'short' },
   );
   const grandmother = await person(
     {
@@ -116,7 +108,7 @@ async function add(pool: pg.Pool): Promise<void> {
       dateOfBirth: yearsAgo(68, 140),
       birthplace: 'Kota Bharu',
     },
-    { skin, cloth: '#a1486d', background: '#f6dfe6', hair: 'scarf', glasses: true },
+    { light: '#dccdc6', hair: 'scarf' },
   );
   const father = await person(
     {
@@ -129,7 +121,7 @@ async function add(pool: pg.Pool): Promise<void> {
       bloodGroup: 'A+',
       email: 'faizal@example.com',
     },
-    { skin, cloth: '#2f6d91', background: '#d6e8f3', hair: 'short' },
+    { light: '#bccbd6', hair: 'short' },
   );
   const mother = await person(
     {
@@ -142,7 +134,7 @@ async function add(pool: pg.Pool): Promise<void> {
       bloodGroup: 'B+',
       email: 'aisyah@example.com',
     },
-    { skin: '#e3b08a', cloth: '#1f7a72', background: '#d3ece6', hair: 'scarf' },
+    { light: '#cfd9d2', hair: 'scarf' },
   );
   const son = await person(
     {
@@ -152,7 +144,7 @@ async function add(pool: pg.Pool): Promise<void> {
       dateOfBirth: yearsAgo(8, 41),
       birthplace: 'Kuala Lumpur',
     },
-    { skin, cloth: '#e0a024', background: '#fdf0cf', hair: 'curly' },
+    { light: '#dfd2b8', hair: 'short' },
   );
   const daughter = await person(
     {
@@ -162,7 +154,7 @@ async function add(pool: pg.Pool): Promise<void> {
       dateOfBirth: yearsAgo(2, 0),
       birthplace: 'Shah Alam',
     },
-    { skin: '#e3b08a', cloth: '#c9566f', background: '#fbe0dc', hair: 'curly' },
+    { light: '#dcc7bd', hair: 'long' },
   );
   await person({
     fullName: 'Farah binti Hassan',

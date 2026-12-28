@@ -1,12 +1,15 @@
 import { settings } from '../core/settings.js';
 import { el } from '../utils/dom.js';
+import { makeSearchable } from './searchable-select/searchable-select.js';
 
 let nextId = 0;
+/** Longer lists are easier to search than to scroll. */
+const SEARCH_FROM = 13;
 
 /**
  * Builds a form with labels, error messages and a submit button.
  * `fields`: [{ name, label, hint, options, ...input attributes }]. `options` is a list of
- * [value, text] pairs and makes the field a select; `rows` makes it a text area; the type
+ * [value, text] pairs and makes the field a select, with a search if it is long; `rows` makes it a text area; the type
  * `switch` turns something on or off and gives a boolean.
  * Fields are required unless `required: null` is given. `onSubmit(values)` may throw an
  * ApiError; its field messages appear under the inputs and others above the button.
@@ -48,7 +51,9 @@ export function form({ fields, submitLabel, onSubmit }) {
     for (const [name, { input, error: slot }] of inputs) {
       const message = messages[name] ?? '';
       slot.textContent = message;
-      input.setAttribute('aria-invalid', String(Boolean(message)));
+      for (const node of [input, input.searchField]) {
+        node?.setAttribute('aria-invalid', String(Boolean(message)));
+      }
       if (message && !shown) {
         input.dispatchEvent(new Event('field-error', { bubbles: true }));
         input.focus();
@@ -79,6 +84,9 @@ export function form({ fields, submitLabel, onSubmit }) {
     const { input } = inputs.get(name);
     if (typeof value === 'boolean') input.checked = value;
     else if (value !== undefined && value !== null) input.value = value;
+  }
+  for (const { name, options } of fields) {
+    if (options?.length >= SEARCH_FROM) makeSearchable(inputs.get(name).input);
   }
   return element;
 }

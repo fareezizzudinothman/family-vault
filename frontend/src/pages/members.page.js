@@ -1,4 +1,6 @@
-import { pageHeader, withStops } from '../js/components/page-header/page-header.js';
+import { pageHeader, withSections } from '../js/components/page-header/page-header.js';
+import { emptyState } from '../js/components/empty-state/empty-state.js';
+import { icon } from '../js/components/icons.js';
 import { people, personCard } from '../js/components/person-card/person-card.js';
 import { openDrawer } from '../js/components/drawer/drawer.js';
 import { timeline } from '../js/components/timeline/timeline.js';
@@ -12,6 +14,7 @@ import { getOverview } from '../js/services/insurance.service.js';
 import { listPeople } from '../js/services/people.service.js';
 import { el } from '../js/utils/dom.js';
 import { settings } from '../js/core/settings.js';
+import { buildGraph } from '../js/utils/tree-graph.js';
 import { ageAt, formatDate, formatMoney, ID_TYPES } from '../js/utils/format.js';
 import { initials, tintOf } from '../js/utils/person.js';
 
@@ -49,13 +52,13 @@ function lifeSummary({ dateOfBirth, dateOfDeath }) {
     : 'Date of birth not given';
 }
 
-const memberCard = (member, lines, action) =>
+const memberCard = (member, lines, actions) =>
   personCard({
     href: `#/members/${member.id}`,
     name: member.fullName,
     picture: avatar(member),
     lines,
-    action,
+    actions,
   });
 
 const shortLife = ({ dateOfBirth, dateOfDeath }) =>
@@ -63,8 +66,45 @@ const shortLife = ({ dateOfBirth, dateOfDeath }) =>
     ? [dateOfBirth, dateOfDeath].map((date) => date?.slice(0, 4) ?? '?').join(' – ')
     : dateOfBirth && `${ageAt(dateOfBirth)} years old`;
 
+/**
+ * The closest relatives of each person in a few words, from the family tree. Empty when the
+ * tree cannot be read.
+ */
+async function describeRelatives() {
+  const { members, links } = await api.getTree().catch(() => ({ members: [], links: [] }));
+  const { people, parents, children, spouses } = buildGraph(members, links);
+  const names = (ids) =>
+    ids.map((id) => people.get(id).nickname ?? people.get(id).fullName).join(' and ');
+  return new Map(
+    members.map(({ id }) => {
+      const [own, partners] = [children.get(id).length, spouses.get(id)];
+      const text = join(
+        partners.length > 0 && `Married to ${names(partners)}`,
+        own > 0 && `${own} ${own === 1 ? 'child' : 'children'}`,
+      );
+      return [id, text || (parents.get(id).length ? `Child of ${names(parents.get(id))}` : '')];
+    }),
+  );
+}
+
 export async function renderMembersPage(container, { user, archived = false }) {
-  const members = await api.listMembers(archived);
+  const [members, relatives] = await Promise.all([
+    api.listMembers(archived),
+    settings.modules.familyTree && !archived ? describeRelatives() : new Map(),
+  ]);
+  const quick = (name, label, href, person) =>
+    el('a', { href, 'aria-label': `${label} for ${person}` }, icon(name), label);
+  const quickLinks = ({ id, fullName }) => [
+    ...(can(user, 'documents.view') && settings.modules.documents
+      ? [quick('documents', 'Documents', `#/documents/member/${id}`, fullName)]
+      : []),
+    ...(can(user, 'gallery.view') && settings.modules.gallery
+      ? [quick('photos', 'Photos', `#/gallery/member/${id}`, fullName)]
+      : []),
+    ...(can(user, 'members.manage')
+      ? [quick('edit', 'Edit', `#/members/${id}/edit`, fullName)]
+      : []),
+  ];
   const list = people([]);
   const search = el('input', { type: 'search', id: 'member-search' });
 
@@ -74,10 +114,16 @@ export async function renderMembersPage(container, { user, archived = false }) {
       `${fullName} ${nickname ?? ''}`.toLowerCase().includes(wanted),
     );
     list.replaceChildren(
-      ...found.map((member) => memberCard(member, [member.nickname, shortLife(member)])),
+      ...found.map((member) =>
+        memberCard(
+          member,
+          [join(member.nickname, shortLife(member)), relatives.get(member.id)],
+          quickLinks(member),
+        ),
+      ),
     );
     if (found.length === 0) {
-      list.append(el('li', { class: 'muted' }, wanted ? 'Nobody matches.' : 'Nobody here yet.'));
+      list.append(el('li', { class: 'muted' }, 'Nobody matches.'));
     }
   }
   search.addEventListener('input', show);
@@ -102,7 +148,13 @@ export async function renderMembersPage(container, { user, archived = false }) {
         search,
       ),
     ),
-    list,
+    members.length
+      ? list
+      : emptyState({
+          icon: 'family',
+          title: archived ? 'Nobody is archived' : 'Nobody here yet',
+          text: archived ? null : 'Add the people of your family to link records to them.',
+        }),
     el(
       'p',
       { class: 'links' },
@@ -242,8 +294,8 @@ function removeButton(description, work, reload) {
     await work().catch(() => {});
     await reload();
   };
-  const props = { type: 'button', class: 'secondary', 'aria-label': `Remove ${description}` };
-  return el('button', { ...props, onclick: remove }, 'Remove');
+  const props = { type: 'button', class: 'plain', 'aria-label': `Remove ${description}` };
+  return el('button', { ...props, onclick: remove }, icon('trash'));
 }
 
 async function insuranceSection(member, user) {
@@ -278,12 +330,14 @@ async function relativesSection(member, manage, reload) {
       relative,
       [RELATIONS[relative.relation]],
       manage && relative.relationshipId
-        ? removeButton(
-            `the link to ${relative.fullName}`,
-            () => api.removeRelationship(member.id, relative.relationshipId),
-            reload,
-          )
-        : null,
+        ? [
+            removeButton(
+              `the link to ${relative.fullName}`,
+              () => api.removeRelationship(member.id, relative.relationshipId),
+              reload,
+            ),
+          ]
+        : [],
     ),
   );
   const content = [
@@ -457,7 +511,7 @@ export async function renderMemberEditPage(container, { user, id }) {
       title: id ? `Edit ${member.fullName}` : 'Add a person',
       media: id && avatar(member, true),
     }),
-    id ? withStops(cards) : cards[0],
+    id ? withSections(cards) : cards[0],
   );
 }
 

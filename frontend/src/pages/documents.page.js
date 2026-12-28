@@ -1,5 +1,8 @@
 import { pageHeader } from '../js/components/page-header/page-header.js';
-import { lockers, sheet, vaultDoor } from '../js/components/vault/vault.js';
+import { categoryList, sheet } from '../js/components/documents/documents.js';
+import { openDrawer } from '../js/components/drawer/drawer.js';
+import { emptyState } from '../js/components/empty-state/empty-state.js';
+import { icon } from '../js/components/icons.js';
 import { toastProblem } from '../js/components/toast/toast.js';
 import { dropZone, uploadProgress } from '../js/components/upload/upload.js';
 import { confirmAction } from '../js/components/modal/modal.js';
@@ -45,28 +48,97 @@ const secondary = (label, onclick) =>
 /** "Expired" or "Expires" with the date, highlighted when it needs attention. */
 function expiryLabel(expiresOn) {
   const text = `${expiresOn < today() ? 'Expired' : 'Expires'} ${formatDate(expiresOn)}`;
-  return el('span', { class: expiresOn <= today(SOON_DAYS) ? 'chip urgent' : 'chip' }, text);
+  const state = expiresOn < today() ? 'urgent' : expiresOn <= today(SOON_DAYS) ? 'soon' : '';
+  return el('span', { class: `chip ${state}` }, text);
 }
 
 function documentRow(item) {
+  const people = item.members.map(({ name }) => name).join(', ');
   const facts = [
     nameOf(CATEGORIES, item.category),
-    ...item.members.map(({ name }) => name),
     ...item.tags.map((tag) => `#${tag}`),
     ...(item.visibility === 'private' ? ['Only me'] : []),
   ];
   return el(
     'li',
     { class: 'file' },
-    sheet({ ...item, icon: iconOf(item.category) }),
+    sheet(item),
     el(
       'div',
       {},
       el('a', { href: `#/documents/${item.id}` }, item.title),
-      el('div', { class: 'muted' }, facts.join(' · ')),
-      ...(item.expiresOn ? [expiryLabel(item.expiresOn)] : []),
+      el(
+        'div',
+        { class: 'muted' },
+        facts.join(' · '),
+        // On wide screens the people have their own column.
+        ...(people ? [el('span', { class: 'in-text' }, ` · ${people}`)] : []),
+      ),
+    ),
+    el('span', { class: 'muted file-people' }, people),
+    el('span', { class: 'file-expiry' }, ...(item.expiresOn ? [expiryLabel(item.expiresOn)] : [])),
+    el('span', { class: 'muted file-size' }, formatSize(item.size)),
+    el(
+      'button',
+      {
+        type: 'button',
+        class: 'plain',
+        'aria-label': `Preview ${item.title}`,
+        onclick: () => openPreview(item),
+      },
+      icon('eye'),
     ),
   );
+}
+
+const factList = (facts) =>
+  el(
+    'dl',
+    { class: 'facts' },
+    ...facts
+      .filter(([, value]) => value)
+      .flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, value)]),
+  );
+
+/** A look at the document without leaving the list. */
+function openPreview(item) {
+  openDrawer({
+    title: item.title,
+    wide: true,
+    content: el(
+      'div',
+      {},
+      el(
+        'div',
+        { class: 'desk' },
+        filePreview({
+          url: api.contentUrl(item.id, item.currentVersion),
+          mimeType: item.mimeType,
+          name: item.title,
+        }),
+      ),
+      factList([
+        ['Category', nameOf(CATEGORIES, item.category)],
+        ['People', item.members.map(({ name }) => name).join(', ')],
+        ['Expiry', item.expiresOn && expiryLabel(item.expiresOn)],
+        ['File', `${item.originalName} (${formatSize(item.size)})`],
+      ]),
+      el(
+        'p',
+        { class: 'actions' },
+        el('a', { class: 'button-link primary', href: `#/documents/${item.id}` }, 'Open document'),
+        el(
+          'a',
+          {
+            class: 'button-link',
+            href: api.contentUrl(item.id, item.currentVersion, true),
+            download: '',
+          },
+          'Download',
+        ),
+      ),
+    ),
+  });
 }
 
 export async function renderDocumentsPage(container, { user, trashed = false, member = '' }) {
@@ -75,7 +147,8 @@ export async function renderDocumentsPage(container, { user, trashed = false, me
     can(user, 'members.view') ? listMembers() : [],
   ]);
   const list = el('ul', { class: 'files' });
-  const count = el('p', { class: 'muted', role: 'status' });
+  const nothing = el('div');
+  const count = el('p', { class: 'muted count', role: 'status' });
   const error = el('p', { class: 'form-error', role: 'alert' });
   const position = el('span', { class: 'muted' });
   const previous = secondary('Previous', () => load(page - 1));
@@ -130,20 +203,34 @@ export async function renderDocumentsPage(container, { user, trashed = false, me
     ]),
   );
   filters.member.value = member;
-  const boxes = lockers(
+  const categories = categoryList(
     [
       { value: '', label: 'Everything', icon: 'documents' },
       ...CATEGORIES.map(([value, label]) => ({ value, label, icon: iconOf(value) })),
     ],
     () => load(1),
   );
-  filters.category = boxes.state;
+  filters.category = categories.state;
 
   function show(result) {
     list.replaceChildren(...result.documents.map(documentRow));
-    if (result.documents.length === 0) {
-      list.append(el('li', { class: 'muted' }, trashed ? 'Nothing here.' : 'No documents found.'));
-    }
+    list.hidden = result.documents.length === 0;
+    const searching = Object.entries(filters).some(([name, { value }]) => value && name !== 'sort');
+    nothing.replaceChildren(
+      ...(list.hidden
+        ? [
+            emptyState({
+              icon: 'documents',
+              title: trashed ? 'The trash is empty' : 'No documents found',
+              text: trashed
+                ? null
+                : searching
+                  ? 'Try other words or fewer filters.'
+                  : 'Certificates, passports and contracts belong here.',
+            }),
+          ]
+        : []),
+    );
     count.textContent = `${result.total} ${result.total === 1 ? 'document' : 'documents'}`;
     position.textContent = `Page ${page} of ${result.pages}`;
     previous.disabled = page <= 1;
@@ -177,19 +264,18 @@ export async function renderDocumentsPage(container, { user, trashed = false, me
       title: trashed ? 'Trash' : 'Documents',
       lead: trashed
         ? 'Documents stay here until someone deletes them for good.'
-        : `${user.familyName} · ${formatSize(first.usedBytes)} in the vault`,
+        : `${formatSize(first.usedBytes)} stored on your server`,
       actions:
         can(user, 'documents.manage') && !trashed
           ? [el('a', { class: 'button-link', href: '#/documents/new' }, 'Add documents')]
           : [],
-      aside: vaultDoor(),
     }),
-    boxes.element,
-    controls,
-    error,
-    count,
-    list,
-    pager,
+    el(
+      'div',
+      { class: 'library' },
+      categories.element,
+      el('div', {}, controls, error, count, list, nothing, pager),
+    ),
     el(
       'p',
       { class: 'links' },
@@ -262,7 +348,7 @@ export async function renderDocumentPage(container, { user, id }) {
     ['Visible to', nameOf(VISIBILITY, item.visibility)],
     ['File', `${item.originalName} (${formatSize(item.size)})`],
     ['Added', `${formatDateTime(item.createdAt)} by ${item.createdByName}`],
-  ].filter(([, value]) => value);
+  ];
 
   container.replaceChildren(
     pageHeader({
@@ -286,14 +372,7 @@ export async function renderDocumentPage(container, { user, id }) {
       el(
         'div',
         {},
-        card(
-          'Details',
-          el(
-            'dl',
-            { class: 'facts' },
-            ...facts.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, value)]),
-          ),
-        ),
+        card('Details', factList(facts)),
         versionsSection(item, manage && !item.trashed, reload),
       ),
     ),
@@ -454,7 +533,7 @@ export async function renderDocumentAddPage(container, { user }) {
   const readPeople = addPeopleChoice(editor, members);
 
   container.replaceChildren(
-    pageHeader({ back: ['#/documents', 'Cancel'], title: 'Add documents', aside: vaultDoor() }),
+    pageHeader({ back: ['#/documents', 'Cancel'], title: 'Add documents' }),
     card(null, editor, progress.element),
   );
 }

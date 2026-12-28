@@ -1,131 +1,96 @@
-/* The main menu: a route with a stop for each page, and a train at the current one. */
-
-.app-nav {
-  background: var(--night);
-}
+/* The main menu. */
 
 .nav-links {
-  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+
+.nav-group {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.nav-group h3 {
+  padding: 0 0.75rem 0.25rem;
+  font-size: 0.75rem;
 }
 
 .app-nav a,
 .nav-more {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.875rem;
-  min-height: 3.25rem;
-  padding: 0.25rem 0.75rem;
-  border-radius: 0.75rem;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--radius);
   background: none;
-  color: var(--night-muted);
+  color: var(--muted);
   font-weight: 500;
   text-decoration: none;
 }
 
-.app-nav a:focus-visible,
-.nav-more:focus-visible {
-  outline-color: #ffffff;
-  outline-offset: -3px;
-}
-
-/* The track, in pieces with the colour of each stop. */
-.app-nav a::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(0.75rem + 1.25rem - 3px);
-  width: 6px;
-  background: var(--lamp);
-}
-
-.train + a::before {
-  top: 50%;
-}
-
-.app-nav a:last-child::before {
-  bottom: 50%;
-}
-
-.stop,
-.train {
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-}
-
-.stop {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  flex: none;
-  border: 3px solid var(--lamp);
-  background: var(--night);
-  color: var(--lamp);
-}
-
-.stop .icon {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-.train {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  left: 0;
-  background: var(--lamp);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--lamp) 35%, transparent);
+.app-nav a:hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
 }
 
 .app-nav a[aria-current] {
-  color: #ffffff;
-  font-weight: 700;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--shadow-s);
+  color: var(--text);
 }
 
-.app-nav a[aria-current] .stop {
-  border-color: transparent;
-  background: none;
-  color: var(--night);
+.app-nav a[aria-current] .icon {
+  color: var(--link);
 }
 
-.nav-more .stop {
-  border-color: var(--night-muted);
-  color: var(--night-muted);
-}
-
-.nav-more.current .stop {
-  border-color: #ffffff;
-  background: #ffffff;
-  color: var(--night);
-}
-
-/* Phones: a bar at the bottom. Opening the menu shows the whole route above it. */
+/* Phones: a bar at the bottom. Opening the menu shows all pages above it. */
 @media (width < 48rem) {
   .app-nav {
     position: fixed;
     inset: auto 0 0;
     z-index: 5;
     display: flex;
-    padding: 0.5rem 0.5rem calc(0.375rem + env(safe-area-inset-bottom));
-    border-radius: 1.25rem 1.25rem 0 0;
-    box-shadow: 0 -0.5rem 1.5rem -0.75rem rgb(10 17 48 / 50%);
+    padding: 0.375rem 0.375rem calc(0.375rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--surface);
   }
 
   .app-nav:not([data-open]) .nav-links {
     display: grid;
     flex: 4;
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .app-nav:not([data-open]) .nav-group {
+    display: contents;
+  }
+
+  .app-nav:not([data-open]) :is(h3, a:not(.in-bar)) {
+    display: none;
   }
 
   .app-nav:not([data-open]) :is(a, .nav-more) {
     flex-direction: column;
-    gap: 0.125rem;
-    padding: 0 0.125rem;
-    font-size: 0.8125rem;
-    line-height: 1.3;
+    justify-content: center;
+    gap: 0.1875rem;
+    min-height: 3rem;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+
+  .app-nav .icon {
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
   .nav-more {
@@ -133,61 +98,50 @@
   }
 
   .nav-more.current {
-    color: #ffffff;
-    font-weight: 700;
+    color: var(--text);
   }
 
-  .app-nav:not([data-open]) a:not(.in-bar) {
-    display: none;
-  }
-
-  .app-nav:not([data-open]) a::before {
-    top: calc(1.25rem - 3px);
-    right: 0;
-    bottom: auto;
-    left: 0;
-    width: auto;
-    height: 6px;
-  }
-
-  .app-nav:not([data-open]) .train + a::before {
-    left: 50%;
+  .nav-more.current .icon {
+    color: var(--link);
   }
 
   .app-nav[data-open] {
     top: 0;
     flex-direction: column;
     justify-content: flex-end;
-    border-radius: 0;
-    background: rgb(6 11 32 / 70%);
+    padding: 0;
+    border: 0;
+    background: rgb(16 19 23 / 45%);
   }
 
   .app-nav[data-open] .nav-links {
-    max-height: 80dvh;
-    padding: 0.75rem;
+    max-height: 82dvh;
+    padding: 1.25rem 0.75rem 0.75rem;
     overflow-y: auto;
-    border-radius: 1.5rem;
-    background: var(--night);
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
+    background: var(--side);
+  }
+
+  .app-nav[data-open] a {
+    min-height: 2.75rem;
   }
 
   .app-nav[data-open] .nav-more {
     flex: none;
     justify-content: center;
-    margin-top: 0.5rem;
-    border-radius: 99px;
-    background: var(--night);
-    color: #ffffff;
+    min-height: calc(3.375rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--surface);
+    color: var(--text);
   }
 }
 
 @media (width >= 48rem) {
   .app-nav {
-    position: sticky;
-    top: 0;
-    align-self: start;
-    grid-row: 2;
-    max-height: 100dvh;
-    padding: 0 0.5rem 1.25rem;
+    top: 4rem;
+    bottom: 4.5rem;
+    padding: 0.5rem 0.75rem;
     overflow-y: auto;
     scrollbar-width: none;
   }
@@ -197,24 +151,33 @@
   }
 }
 
-/* Tablets: a narrow route with the names below the stops. */
+/* Tablets: symbols with small names. */
 @media (48rem <= width < 72rem) {
+  .app-nav {
+    padding: 0 0.375rem;
+  }
+
+  .nav-links {
+    gap: 0.625rem;
+  }
+
+  .nav-group + .nav-group {
+    padding-top: 0.625rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .nav-group h3 {
+    display: none;
+  }
+
   .app-nav a {
     flex-direction: column;
     justify-content: center;
-    gap: 0;
-    padding: 0.375rem 0;
-    font-size: 0.8125rem;
-    line-height: 1.3;
-  }
-
-  .app-nav a > span:last-child {
-    z-index: 1;
-    padding: 0 0.25rem;
-    background: var(--night);
-  }
-
-  .app-nav a::before {
-    left: calc(50% - 3px);
+    gap: 0.25rem;
+    min-height: 3.125rem;
+    padding: 0.25rem 0;
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    text-align: center;
   }
 }

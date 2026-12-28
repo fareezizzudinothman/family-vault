@@ -1,4 +1,4 @@
-/* The frame around every page: the night blue menu and the content. */
+/* The frame around every page: the menu and the content. */
 
 :root {
   --rail: 0rem;
@@ -7,127 +7,175 @@
 .app-header {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0.75rem;
-  background: var(--night);
-  color: var(--night-text);
+  gap: 0.625rem;
+  padding: calc(0.625rem + env(safe-area-inset-top)) 1rem 0.625rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--side);
 }
 
 .app-header img {
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 0.625rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-s);
 }
 
 .app-name {
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-#logout {
-  margin-left: auto;
-  border-color: rgb(255 255 255 / 25%);
-  color: var(--night-text);
+  min-width: 0;
+  padding-right: 6rem;
+  overflow: hidden;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* Who is logged in. On phones only the button, at the top. */
+.app-user {
+  position: absolute;
+  top: calc(0.25rem + env(safe-area-inset-top));
+  right: 0.5rem;
+}
+
+.app-user .member {
+  display: none;
+}
+
 main {
-  max-width: 84rem;
+  max-width: 80rem;
   margin: 0 auto;
-  padding: 1rem 1rem calc(7rem + env(safe-area-inset-bottom));
+  padding: 1.25rem 1rem calc(6.5rem + env(safe-area-inset-bottom));
 }
 
 /* A page that is only a form or a list is easier to read when it is not too wide. */
 .view:not(
-    :has(.split, .map, .tree, .photos, .albums, .policies, .people, .files, .stage, .with-stops)
+  :has(
+    .split,
+    .columns,
+    .tree,
+    .photos,
+    .albums,
+    .policies,
+    .people,
+    .library,
+    .stage,
+    .with-sections
   )
-  > :not(.sign) {
-  max-width: 54rem;
-}
-
-.view > .lead:has(+ *) {
-  margin-bottom: 1rem;
+) {
+  max-width: 48rem;
 }
 
 @media (width >= 48rem) {
-  body:not(:has(#nav[hidden])) {
-    --rail: 6rem;
+  .signed-in {
+    --rail: 5rem;
 
-    display: grid;
-    grid-template-columns: var(--rail) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+    padding-left: var(--rail);
   }
 
-  /* The menu's colour reaches the bottom of long pages. */
-  body:not(:has(#nav[hidden]))::before {
+  .signed-in::before {
     content: '';
     position: fixed;
     inset: 0 auto 0 0;
     width: var(--rail);
-    background: var(--night);
+    border-right: 1px solid var(--border);
+    background: var(--side);
   }
 
-  body:not(:has(#nav[hidden])) .app-header {
-    position: relative;
-    flex-direction: column;
-    padding: 1rem 0.5rem;
+  .signed-in :is(.app-header, .app-nav, .app-user) {
+    position: fixed;
+    left: 0;
+    width: var(--rail);
   }
 
-  body:not(:has(#nav[hidden])) .app-name {
+  .signed-in .app-header {
+    top: 0;
+    justify-content: center;
+    height: 4rem;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .signed-in .app-name {
     display: none;
   }
 
-  .app-header #logout {
-    order: 1;
-    min-height: 2.25rem;
-    margin: 0;
-    padding: 0 0.625rem;
-    font-size: 0.8125rem;
+  .app-user {
+    top: auto;
+    right: auto;
+    bottom: 0.75rem;
+    display: grid;
+    justify-items: center;
   }
 
-  body:not(:has(#nav[hidden])) main {
-    grid-row: 1 / span 2;
-    grid-column: 2;
-    width: 100%;
-    padding: 1.5rem 1.5rem 3rem;
+  .app-user button.plain {
+    padding: 0 0.25rem;
+    font-size: 0.75rem;
+  }
+
+  main {
+    padding: 1.75rem 1.5rem 3rem;
   }
 }
 
 @media (width >= 72rem) {
-  body:not(:has(#nav[hidden])) {
-    --rail: 16rem;
+  .signed-in {
+    --rail: 15rem;
   }
 
-  body:not(:has(#nav[hidden])) .app-header {
-    flex-flow: row wrap;
-    padding: 1.5rem 1.25rem 1rem;
+  .signed-in .app-header {
+    justify-content: flex-start;
+    padding: 0 1.25rem;
   }
 
-  body:not(:has(#nav[hidden])) .app-name {
+  .signed-in .app-name {
     display: block;
+    padding: 0;
+  }
+
+  .app-user {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.75rem 0.75rem 0 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .app-user .member {
+    display: flex;
     flex: 1;
+    gap: 0.625rem;
     min-width: 0;
-    overflow-wrap: anywhere;
+    font-size: var(--small);
+    font-weight: 500;
+    line-height: 1.35;
   }
 
-  body:not(:has(#nav[hidden])) main {
-    padding: 2rem 2.25rem 4rem;
+  .app-user .member > :last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app-user .avatar {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .app-user .muted {
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+
+  main {
+    padding: 2.25rem 2.5rem 4rem;
   }
 }
 
-/* Before logging in there is no menu, and the page brings its own picture. */
-body:has(#nav[hidden]) .app-header {
-  position: absolute;
-  z-index: 1;
-  background: none;
-}
-
-body:has(#nav[hidden]) main {
+/* Before logging in there is no menu. */
+body:not(.signed-in) main {
   max-width: none;
   padding: 0;
 }
 
-body:has(#nav[hidden]) .view {
+body:not(.signed-in) .view {
   max-width: none;
 }

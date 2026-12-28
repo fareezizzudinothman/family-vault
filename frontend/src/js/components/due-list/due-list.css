@@ -1,0 +1,42 @@
+/* Things with a date, and how far away it is. */
+
+.due-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.due {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0;
+}
+
+.due:first-child {
+  padding-top: 0;
+}
+
+.due + .due {
+  border-top: 1px solid var(--border);
+}
+
+.due:last-child {
+  padding-bottom: 0;
+}
+
+.due-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.due a {
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.due a:hover {
+  text-decoration: underline;
+}

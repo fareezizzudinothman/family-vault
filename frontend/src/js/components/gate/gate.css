@@ -2,75 +2,70 @@
 
 .gate {
   display: grid;
-  grid-template-rows: auto 1fr;
-  min-height: 100dvh;
 }
 
-.gate-art {
-  position: relative;
-  display: grid;
-  grid-template-rows: 1fr 4.5rem;
-  height: 38dvh;
-  min-height: 15rem;
-  overflow: hidden;
-  background: linear-gradient(var(--sky-top), var(--sky-low));
-}
-
-.gate-art .scene {
-  position: static;
-}
-
-.gate-lines {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  background: var(--night);
-}
-
-.gate-line {
-  fill: none;
-  stroke: var(--lamp);
-  stroke-width: 4.5;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
+.gate-side {
+  display: none;
 }
 
 .gate-form {
   width: 100%;
-  max-width: 28rem;
+  max-width: 26rem;
   margin: 0 auto;
-  padding: 1.75rem 1.25rem 3rem;
+  padding: 3rem 1.25rem;
+}
+
+.gate-form .lead {
+  margin: 0.375rem 0 1.75rem;
 }
 
 .gate-form button[type='submit'] {
   width: 100%;
-  min-height: 3.25rem;
+  min-height: 2.75rem;
 }
 
 @media (width >= 60rem) {
-  .gate {
-    grid-template: 1fr / 1.35fr 1fr;
+  body:not(.signed-in) .gate {
+    grid-template-columns: 1fr 1fr;
+    min-height: 100dvh;
   }
 
-  .gate-art {
-    grid-template-rows: 1fr 22dvh;
-    height: 100dvh;
+  body:not(.signed-in) .app-header {
+    position: absolute;
+    padding: 2.5rem 3rem;
+    border: 0;
+    background: none;
+    color: #ffffff;
   }
 
-  .gate-form {
+  body:not(.signed-in) .gate-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 3rem;
+    background: #14263c;
+    color: #ffffff;
+  }
+
+  .gate-side p {
+    max-width: 30rem;
+    margin: 0;
+    font-size: clamp(1.75rem, 2.6vw, 2.375rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .gate-side small {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgb(255 255 255 / 18%);
+    color: #b4c1d1;
+    font-size: 0.875rem;
+  }
+
+  body:not(.signed-in) .gate-form {
     align-self: center;
   }
-
-  .gate-form h1 {
-    font-size: 3rem;
-  }
-}
-
-body:has(#nav[hidden]) .app-name {
-  color: var(--night);
-}
-
-body:has(.sky-night, .sky-dusk):has(#nav[hidden]) .app-name {
-  color: #ffffff;
 }

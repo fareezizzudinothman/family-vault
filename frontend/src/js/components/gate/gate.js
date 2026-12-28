@@ -1,28 +1,15 @@
-import { el, svg } from '../../utils/dom.js';
-import { houseScene, timeOfDay } from '../animations/house-scene.js';
+import { el } from '../../utils/dom.js';
 
-const LINES = ['family', 'photos', 'documents', 'tree', 'children', 'insurance'];
-
-/** The page before logging in: the house with all lines leading to it, and `content`. */
+/** The page before logging in: what this is, and `content` beside it. */
 export const gate = (...content) =>
   el(
     'div',
     { class: 'gate' },
     el(
       'div',
-      { class: `gate-art sky-${timeOfDay()}`, 'aria-hidden': 'true' },
-      houseScene(),
-      svg(
-        'svg',
-        { class: 'gate-lines', viewBox: '0 0 420 60', preserveAspectRatio: 'xMaxYMin slice' },
-        ...LINES.map((tone, index) =>
-          svg('path', {
-            class: `gate-line tone-${tone}`,
-            pathLength: 1,
-            d: `M-900 ${8 + index * 7}H${270 + index * 7}L${276 + index * 7} ${2 + index * 7}V-26`,
-          }),
-        ),
-      ),
+      { class: 'gate-side' },
+      el('p', {}, 'The people, papers and photographs of your family, kept in one place.'),
+      el('small', {}, 'Stored on your own server. Only invited people can log in.'),
     ),
     el('div', { class: 'gate-form' }, ...content),
   );

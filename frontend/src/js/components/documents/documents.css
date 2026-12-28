@@ -1,0 +1,249 @@
+/* The document library: categories, a list, and a preview. */
+
+@media (width >= 64rem) {
+  .library {
+    display: grid;
+    grid-template-columns: 11.5rem minmax(0, 1fr);
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  .categories {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+.categories {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.category {
+  justify-content: flex-start;
+  gap: 0.625rem;
+  padding: 0 0.75rem;
+  background: none;
+  color: var(--muted);
+}
+
+.category:not(:disabled):hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
+}
+
+.category[aria-pressed='true'],
+.category[aria-pressed='true']:hover {
+  background: color-mix(in srgb, var(--link) 11%, var(--bg));
+  color: var(--link);
+}
+
+/* Below that size: one row that can be moved sideways. */
+@media (width < 64rem) {
+  .categories {
+    display: flex;
+    gap: 0.375rem;
+    margin: 0 -1rem 1rem;
+    padding: 0.125rem 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .category {
+    flex: none;
+    border-color: var(--border);
+    background: var(--surface);
+  }
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.filters .field {
+  margin: 0;
+}
+
+.filters .field:first-child {
+  grid-column: span 2;
+}
+
+.filters .field:only-child {
+  max-width: 24rem;
+}
+
+.filters label {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.filters :is(input, select) {
+  min-height: 2.25rem;
+  border-color: light-dark(#cfcdc4, #39414b);
+  background-color: var(--surface);
+  font-size: 0.875rem;
+}
+
+.filters + .form-error:empty {
+  display: none;
+}
+
+p[role='status'].count {
+  margin: 0 0 0.625rem;
+}
+
+.files {
+  margin: 0 0 1rem;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  list-style: none;
+}
+
+.files > .muted {
+  padding: 1.25rem;
+}
+
+.file {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  overflow-wrap: anywhere;
+}
+
+.file + .file {
+  border-top: 1px solid var(--border);
+}
+
+.file:hover {
+  background: light-dark(#fcfbf9, #1c2128);
+}
+
+.file a {
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.file a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.file button {
+  position: relative;
+}
+
+.file-people,
+.file-size {
+  display: none;
+}
+
+.file .chip {
+  margin-top: 0.25rem;
+}
+
+/* Wide enough for columns. */
+@media (width >= 60rem) {
+  .file {
+    grid-template-columns: auto minmax(0, 2.2fr) minmax(0, 1.4fr) 9.5rem 4.5rem auto;
+  }
+
+  .file-people,
+  .file-size {
+    display: block;
+  }
+
+  .file .in-text {
+    display: none;
+  }
+
+  .file .chip {
+    margin: 0;
+  }
+
+  .file-size {
+    text-align: right;
+  }
+}
+
+@media (width < 60rem) {
+  .file > .file-expiry {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .file > .file-expiry:empty {
+    display: none;
+  }
+
+  .file > .sheet {
+    align-self: start;
+  }
+}
+
+.sheet {
+  display: grid;
+  flex: none;
+  align-items: end;
+  justify-items: center;
+  width: 2.125rem;
+  height: 2.625rem;
+  padding-bottom: 0.3125rem;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem 0.625rem 0.25rem 0.25rem;
+  background: var(--subtle);
+  color: var(--tone);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+/* The paper itself, on a dark table. */
+.desk {
+  margin-bottom: 1.25rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-l);
+  background: var(--stage);
+  color: var(--on-stage);
+}
+
+.desk .preview {
+  margin: 0;
+}
+
+.desk pre {
+  padding: 1.25rem;
+  background: #ffffff;
+  color: #1d232b;
+}
+
+.desk .muted {
+  color: var(--on-stage-muted);
+}
+
+@media (width < 48rem) {
+  .desk {
+    margin-inline: -1rem;
+    padding: 1rem;
+    border-radius: 0;
+  }
+}
+
+.drawer .desk {
+  max-height: 58dvh;
+  margin-inline: 0;
+  overflow: auto;
+  border-radius: var(--radius);
+}

@@ -21,7 +21,7 @@ test('add, preview, find, change and delete documents', async ({ page }, info) =
   await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD);
   await page.getByRole('button', { name: 'Log in' }).click();
   await openPage(page, 'Documents');
-  await expect(page.getByText('No documents found.')).toBeVisible();
+  await expect(page.getByText('No documents found')).toBeVisible();
 
   const jpeg = await sharp({ create: { width: 400, height: 280, channels: 3, background: '#a33' } })
     .jpeg()
@@ -99,7 +99,7 @@ test('add, preview, find, change and delete documents', async ({ page }, info) =
   await answer(page, 'Cancel');
   await expect(page.getByText('2 documents')).toBeVisible();
 
-  const kinds = page.getByRole('group', { name: 'Kinds' });
+  const kinds = page.getByRole('group', { name: 'Categories' });
   await kinds.getByRole('button', { name: 'Identity' }).click();
   await expect(page.getByText('1 document', { exact: true })).toBeVisible();
   await expect(kinds.getByRole('button', { name: 'Identity' })).toHaveAttribute(
@@ -113,6 +113,15 @@ test('add, preview, find, change and delete documents', async ({ page }, info) =
   await expect(page.getByText('1 document', { exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath('documents.png'), fullPage: true });
   await page.getByLabel('Search').fill('');
+
+  // A look at it without leaving the list.
+  await page.getByRole('button', { name: 'Preview notes' }).click();
+  const preview = page.getByRole('dialog', { name: 'notes' });
+  await expect(preview.locator('.preview pre')).toHaveText('Hello family');
+  await expect(preview.getByRole('link', { name: 'Open document' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(preview).toHaveCount(0);
+
   await page.getByRole('link', { name: 'notes' }).click();
   await expect(page.locator('.preview pre')).toHaveText('Hello family');
 

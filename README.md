@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/hero.webp" alt="Family Vault on a computer and a phone, with a route map that leads to every part of the family's records" width="100%">
+<img src="docs/images/hero.webp" alt="Family Vault on a computer and a phone, with the family's figures, dates and photos" width="100%">
 
 <h3>The people, papers, photos and policies of one family.<br>Private, organised, and on your own server.</h3>
 
@@ -12,49 +12,49 @@
 
 Where is the birth certificate? When does the passport expire? Who is covered by which policy? Family Vault answers these questions in one place.
 
-It is drawn as a **metro map**: every part of family life is a line with its own colour, and every person, paper and event is a stop on it. The start page also shows what needs attention next, from an expiring licence to a vaccination that is due.
+The start page shows what needs attention next, from an expiring licence to a vaccination that is due, next to the family, their birthdays and the newest photos.
 
 ## Look around
 
 <sub>Everyone in these pictures is made up.</sub>
 
-### 🟠 Family
+### Family
 
-A profile for everyone, with contacts, relatives and a timeline of their life.
+A profile for everyone, with contacts, closest relatives and a timeline of their life.
 
 <img src="docs/images/family.webp" alt="A family member's profile with a timeline, and the list of family members on a phone" width="100%">
 
-### 🟢 Family tree
+### Family tree
 
-Several generations with photos. Point at someone to follow their line, drag to look around, and save the tree as an image or PDF.
+Several generations with photos. Point at someone to see their ancestors and descendants, drag to look around, and save the tree as an image or PDF.
 
-<img src="docs/images/tree.webp" alt="The family tree with photos and coloured lines" width="100%">
+<img src="docs/images/tree.webp" alt="The family tree with photos" width="100%">
 
-### 🔵 Documents
+### Documents
 
-Certificates, passports and contracts behind a vault door. Search, tags, versions, expiry dates, previews, and a trash to restore from.
+Certificates, passports and contracts, sorted by category. Search, tags, versions, expiry dates, previews, and a trash to restore from.
 
-<img src="docs/images/documents.webp" alt="The document vault with a box for each category" width="100%">
+<img src="docs/images/documents.webp" alt="The document list with its categories" width="100%">
 
-### 🔴 Photos and videos
+### Photos and videos
 
 A timeline by month, albums, favourites and a slideshow. Albums can be shared with the family or kept private.
 
 <img src="docs/images/photos.webp" alt="The photo timeline, and a single photo on a phone" width="100%">
 
-### 🟡 Children
+### Children
 
 Growth charts, vaccinations, school records, and the first steps and first words you want to remember.
 
 <img src="docs/images/children.webp" alt="Growth charts of a child, and milestones on a phone" width="100%">
 
-### 🟣 Insurance
+### Insurance
 
 All policies, who they cover, what they cost, and when to renew them. Claims and payments stay with the policy.
 
 <img src="docs/images/insurance.webp" alt="Insurance totals and cover per person, and a policy on a phone" width="100%">
 
-### 🌙 Day and night
+### Day and night
 
 Light and dark, on a computer, tablet or phone. If your device asks for less motion, nothing moves.
 
@@ -62,13 +62,13 @@ Light and dark, on a computer, tablet or phone. If your device asks for less mot
 
 ## Private by design
 
-|                                          |                                                                                                                 |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| 🏠 **Your own server**                   | Records and files stay on your disk. No cloud storage.                                                          |
-| 👥 **Everyone sees their part**          | Five roles, from administrator to child, with permissions for each person. The server checks every request.     |
-| 🔑 **Careful logins**                    | Argon2id password hashing, optional two-step login, limits on failed attempts, and a list of logged-in devices. |
-| 🩺 **Extra protection where it matters** | Health records and identity, medical, financial and legal documents need their own permission.                  |
-| 📋 **A record of activity**              | Administrators can see logins and changes.                                                                      |
+|                                       |                                                                                                                 |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **Your own server**                   | Records and files stay on your disk. No cloud storage.                                                          |
+| **Everyone sees their part**          | Five roles, from administrator to child, with permissions for each person. The server checks every request.     |
+| **Careful logins**                    | Argon2id password hashing, optional two-step login, limits on failed attempts, and a list of logged-in devices. |
+| **Extra protection where it matters** | Health records and identity, medical, financial and legal documents need their own permission.                  |
+| **A record of activity**              | Administrators can see logins and changes.                                                                      |
 
 More in [Security](docs/SECURITY.md).
 
@@ -77,7 +77,7 @@ More in [Security](docs/SECURITY.md).
 You need Node.js 24 or newer, Docker with Compose, and OpenSSL.
 
 ```bash
-git clone --branch feature/ui-redesign https://github.com/fareezizzudinothman/family-vault.git
+git clone --branch feature/premium-redesign https://github.com/fareezizzudinothman/family-vault.git
 cd family-vault
 ```
 
@@ -154,7 +154,7 @@ Details: [roadmap](docs/ROADMAP.md) and [project status](docs/PROJECT_STATUS.md)
 
 ## Built with
 
-TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 439 server tests and 32 browser tests.
+TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 434 server tests and 32 browser tests.
 
 ## Documentation
 
@@ -171,6 +171,6 @@ TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and 
 - API: [health](docs/api/health.md), [authentication](docs/api/auth.md), [users](docs/api/users.md), [members](docs/api/members.md), [documents](docs/api/documents.md), [gallery](docs/api/gallery.md), [children](docs/api/children.md), [insurance](docs/api/insurance.md), [settings](docs/api/settings.md)
 - `.claude/skills/`: one skill per function, used by Claude Code
 - [CLAUDE.md](CLAUDE.md): the owner's master instructions
-- [Redesign report](docs/ui-ux/FINAL_REDESIGN_REPORT.md), with pictures from before and after
+- [Design system](docs/ui-ux/DESIGN_SYSTEM.md) and [redesign report](docs/ui-ux/FINAL_REDESIGN_REPORT.md), with pictures from before and after
 
 </details>

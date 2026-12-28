@@ -11,8 +11,6 @@ const source = process.argv[2];
 if (!source) throw new Error('Name the folder with the screenshots.');
 const target = path.resolve('docs/images');
 
-const LINES = ['#ff8a4c', '#ff6fae', '#5aa5ff', '#8bd450', '#ffc83d', '#a78bfa'];
-
 type Shot = { view: string; page: string; phone?: boolean; css: string };
 type Scene = { name: string; color: string; height: number; title?: string; shots: Shot[] };
 
@@ -30,7 +28,7 @@ const pair = (page: string, phone = page, view = 'desktop', height = 700): Shot[
 const SCENES: Scene[] = [
   {
     name: 'hero',
-    color: '#101b41',
+    color: '#14263c',
     height: 1010,
     title: 'Family Vault',
     shots: [
@@ -43,20 +41,20 @@ const SCENES: Scene[] = [
       },
     ],
   },
-  { name: 'family', color: '#c2410c', height: 770, shots: pair('profile', 'family') },
-  { name: 'tree', color: '#3b7a1a', height: 770, shots: pair('tree', 'tree', 'desktop', 662) },
-  { name: 'documents', color: '#1d5fd1', height: 770, shots: pair('documents') },
-  { name: 'photos', color: '#c21d66', height: 770, shots: pair('photos', 'photo') },
-  { name: 'children', color: '#ffc83d', height: 770, shots: pair('child-growth', 'child') },
-  { name: 'insurance', color: '#6b40c4', height: 770, shots: pair('insurance', 'policy') },
-  { name: 'dark', color: '#070d26', height: 770, shots: pair('dashboard', 'dashboard', 'dark') },
+  { name: 'family', color: '#e6ebf1', height: 770, shots: pair('profile', 'family') },
+  { name: 'tree', color: '#e0eae5', height: 770, shots: pair('tree', 'tree', 'desktop', 662) },
+  { name: 'documents', color: '#e2e9f1', height: 770, shots: pair('documents') },
+  { name: 'photos', color: '#e9e6ed', height: 770, shots: pair('photos', 'photo') },
+  { name: 'children', color: '#dfeaea', height: 770, shots: pair('child-growth', 'child') },
+  { name: 'insurance', color: '#e5e7f0', height: 770, shots: pair('insurance', 'policy') },
+  { name: 'dark', color: '#1b2028', height: 770, shots: pair('dashboard', 'dashboard', 'dark') },
 ];
 
 const dataUrl = async (file: string, type: string) =>
   `data:${type};base64,${(await readFile(file)).toString('base64')}`;
 
 async function html(scene: Scene): Promise<string> {
-  const font = await dataUrl('frontend/public/fonts/barlow-700.woff2', 'font/woff2');
+  const font = await dataUrl('frontend/public/fonts/geist.woff2', 'font/woff2');
   const shots = await Promise.all(
     scene.shots.map(async ({ view, page, phone, css }) => {
       const image = await dataUrl(path.join(source!, view, `${page}.png`), 'image/png');
@@ -64,25 +62,19 @@ async function html(scene: Scene): Promise<string> {
     }),
   );
   const title = scene.title
-    ? `<h1>${scene.title}</h1><p>Everything about your family, on one map.</p>
-      <svg viewBox="0 0 1500 300">${LINES.map(
-        (color, i) =>
-          `<path d="M860 ${255 - i * 13} H${980 + i * 22} L${1100 + i * 22} ${135 - i * 13} H1500"
-            stroke="${color}" stroke-width="8" fill="none"/>`,
-      ).join('')}</svg>`
+    ? `<h1>${scene.title}</h1><p>The people, papers and photographs of your family, kept in one place.</p>`
     : '';
   return `<style>
-    @font-face { font-family: Barlow; src: url(${font}); }
+    @font-face { font-family: Geist; font-weight: 100 900; src: url(${font}); }
     * { box-sizing: border-box; margin: 0; }
-    body { background: transparent; font-family: Barlow; color: #fff; }
+    body { background: transparent; font-family: Geist; color: #fff; }
     main { position: relative; width: 1500px; height: ${scene.height}px; overflow: hidden;
-      border-radius: 40px; background: ${scene.color}; }
-    h1 { position: absolute; left: 70px; top: 62px; font-size: 104px; line-height: 1; }
-    p { position: absolute; left: 74px; top: 184px; font-size: 38px; color: #c5d0ee; }
-    svg { position: absolute; inset: 0 0 auto; }
-    .window, .phone { position: absolute; overflow: hidden; box-shadow: 0 24px 60px #0007; }
-    .window { border-radius: 22px 22px 0 0; }
-    .phone { border: 10px solid #050a1c; border-radius: 44px; background: #050a1c; }
+      border-radius: 24px; background: ${scene.color}; }
+    h1 { position: absolute; left: 70px; top: 78px; font-size: 76px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+    p { position: absolute; left: 74px; top: 178px; font-size: 32px; color: #b4c1d1; }
+    .window, .phone { position: absolute; overflow: hidden; box-shadow: 0 24px 60px -12px #0f1a2866; }
+    .window { border-radius: 14px 14px 0 0; }
+    .phone { border: 10px solid #14181d; border-radius: 44px; background: #14181d; }
     .phone img { border-radius: 34px; }
     img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
   </style><main>${title}${shots.join('')}</main>`;

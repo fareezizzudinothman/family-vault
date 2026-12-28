@@ -1,0 +1,29 @@
+/* A part without content yet: what belongs here, and how to start. */
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 3rem 1.25rem;
+  border: 1px dashed light-dark(#cfcdc4, #39414b);
+  border-radius: var(--radius-l);
+  text-align: center;
+}
+
+.empty .icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-bottom: 0.5rem;
+  color: var(--muted);
+  stroke-width: 1.4;
+}
+
+.empty p {
+  max-width: 26rem;
+  margin: 0;
+  color: var(--muted);
+}
+
+.empty .button-link {
+  margin-top: 1rem;
+}

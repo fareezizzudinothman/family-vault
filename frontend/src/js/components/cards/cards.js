@@ -5,11 +5,36 @@ import { countUp } from '../animations/motion.js';
 export const card = (title, ...content) =>
   el('section', { class: 'card' }, ...(title ? [el('h2', {}, title)] : []), ...content);
 
-/** A large number. `show` turns the number into text. */
-export const figure = (value, label, show) =>
+/** The same with a link at the right of its title: [address, label]. */
+export const linkedCard = (title, link, ...content) =>
+  el(
+    'section',
+    { class: 'card' },
+    el(
+      'div',
+      { class: 'card-head' },
+      el('h2', {}, title),
+      ...(link ? [el('a', { href: link[0] }, link[1])] : []),
+    ),
+    ...content,
+  );
+
+/**
+ * Key figures in one strip. `items`: [{ label, value, show, detail, href, urgent }]. A number
+ * is counted up, and `show` turns it into text.
+ */
+export const stats = (items) =>
   el(
     'div',
-    { class: 'figure' },
-    countUp(el('strong', {}), value, show),
-    el('span', { class: 'muted' }, label),
+    { class: 'stats' },
+    ...items.map(({ label, value, show, detail, href, urgent }) => {
+      const number = el('strong', {}, String(value));
+      return el(
+        href ? 'a' : 'div',
+        { class: urgent ? 'stat urgent' : 'stat', href },
+        el('span', { class: 'muted' }, label),
+        typeof value === 'number' ? countUp(number, value, show) : number,
+        ...(detail ? [el('span', { class: 'muted stat-detail' }, detail)] : []),
+      );
+    }),
   );

@@ -1,76 +1,58 @@
-/* A long form in steps: a journey with a stop for each. */
+/* A long form in steps. */
 
 .wizard-steps {
   display: flex;
-  margin: 0.25rem 0 0.5rem;
+  gap: 0.75rem;
+  margin: 0;
   padding: 0;
+  counter-reset: step;
   list-style: none;
 }
 
 .wizard-steps li {
-  position: relative;
-  display: grid;
   flex: 1;
-  justify-items: center;
-  gap: 0.5rem;
+  padding-top: 0.625rem;
+  border-top: 2px solid var(--border);
   color: var(--muted);
-  text-align: center;
+  font-size: var(--small);
+  font-weight: 500;
+  counter-increment: step;
 }
 
-.wizard-steps li::before {
-  content: '';
-  z-index: 1;
-  width: 2rem;
-  height: 2rem;
-  border: 6px solid var(--border);
-  border-radius: 50%;
-  background: var(--surface);
+.wizard-steps span::before {
+  content: counter(step) '. ';
 }
 
-/* The way to the next stop. */
-.wizard-steps li:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  top: calc(1rem - 4px);
-  left: 50%;
-  width: 100%;
-  height: 8px;
-  background: var(--border);
-}
-
-.wizard-steps li.done::before,
-.wizard-steps [aria-current]::before {
-  border-color: var(--line);
-}
-
-.wizard-steps li.done::before {
-  background: var(--line);
-}
-
-.wizard-steps li.done::after {
-  background: var(--line) !important;
-}
-
-.wizard-steps [aria-current]::before {
-  box-shadow: 0 0 0 6px color-mix(in srgb, var(--line) 30%, transparent);
+.wizard-steps :is(li.done, [aria-current]) {
+  border-color: var(--primary);
 }
 
 .wizard-steps [aria-current] {
   color: var(--text);
-  font-weight: 700;
 }
 
 .wizard > p.muted {
-  margin: 1rem 0 1.25rem;
+  margin: 1.25rem 0;
 }
 
 .wizard > button {
-  margin-right: 0.75rem;
+  margin-right: 0.5rem;
 }
 
 /* Too narrow for the names; the line below says which step this is. */
 @media (width < 40rem) {
   .wizard-steps span {
     display: none;
+  }
+}
+
+@media (width >= 40rem) {
+  .wizard > p.muted {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .wizard-steps {
+    margin-bottom: 1.75rem;
   }
 }

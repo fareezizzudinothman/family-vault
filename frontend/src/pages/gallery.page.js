@@ -4,7 +4,10 @@ import { toast, toastProblem } from '../js/components/toast/toast.js';
 import { dropZone, uploadProgress } from '../js/components/upload/upload.js';
 import { confirmAction } from '../js/components/modal/modal.js';
 import { card } from '../js/components/cards/cards.js';
+import { emptyState } from '../js/components/empty-state/empty-state.js';
 import { form } from '../js/components/form.js';
+import { icon } from '../js/components/icons.js';
+import { inlineEdit } from '../js/components/inline-edit/inline-edit.js';
 import { addPeopleChoice, splitTags } from '../js/components/people-choice.js';
 import { openSlideshow } from '../js/components/gallery/slideshow.js';
 import * as api from '../js/services/gallery.service.js';
@@ -27,6 +30,9 @@ const VISIBILITY = [
 ];
 const ACCEPT = 'image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,.m4v';
 
+/** Months with fewer photos than this get a row that they fill together. */
+const FEW = 5;
+
 const nameOf = (options, value) => options.find(([key]) => key === value)?.[1];
 const can = (user, permission) => user.permissions.includes(permission);
 const secondary = (label, onclick) =>
@@ -46,9 +52,11 @@ async function attempt(work) {
   }
 }
 
-export function thumbnail(item) {
+/** The small square picture, or the large one for places where that would be blurred. */
+export function thumbnail(item, large = false) {
+  const size = large && item.kind === 'photo' ? 'preview' : 'thumbnail';
   return item.hasThumbnail
-    ? el('img', { src: api.mediaUrl(item.id, 'thumbnail'), alt: '', loading: 'lazy' })
+    ? el('img', { src: api.mediaUrl(item.id, size), alt: '', loading: 'lazy' })
     : el('span', { class: 'no-thumbnail' }, 'Video');
 }
 
@@ -57,11 +65,11 @@ let sequence = [];
 /** The photo that was pressed and where it was, so it can grow from there. */
 let opened = null;
 
-function mediaTile(item) {
+function mediaTile(item, large) {
   const marks = [
-    ...(item.kind === 'video' ? ['▶'] : []),
-    ...(item.favourite ? ['★'] : []),
-    ...(item.visibility === 'private' ? ['🔒'] : []),
+    ...(item.kind === 'video' ? ['play'] : []),
+    ...(item.favourite ? ['star'] : []),
+    ...(item.visibility === 'private' ? ['lock'] : []),
   ];
   return el(
     'a',
@@ -73,13 +81,11 @@ function mediaTile(item) {
         opened = { id: item.id, from: currentTarget.getBoundingClientRect() };
       },
     },
-    thumbnail(item),
+    thumbnail(item, large),
     ...(item.caption
       ? [el('span', { class: 'photo-caption', 'aria-hidden': 'true' }, item.caption)]
       : []),
-    ...(marks.length
-      ? [el('span', { class: 'marks', 'aria-hidden': 'true' }, marks.join(' '))]
-      : []),
+    ...(marks.length ? [el('span', { class: 'marks' }, ...marks.map((name) => icon(name)))] : []),
   );
 }
 
@@ -95,7 +101,7 @@ export async function renderGalleryPage(container, options) {
   const reload = () => renderGalleryPage(container, options);
 
   const grid = el('div');
-  const count = el('p', { class: 'muted', role: 'status' });
+  const count = el('p', { class: 'muted count', role: 'status' });
   const error = el('p', { class: 'form-error', role: 'alert' });
   const more = secondary('Show more', () => load(page + 1));
   const selection = new Set();
@@ -159,13 +165,32 @@ export async function renderGalleryPage(container, options) {
     grid.replaceChildren(
       ...[...months].flatMap(([month, list]) => [
         el('h2', { class: 'month' }, formatMonth(month)),
-        el('div', { class: 'photos' }, ...list.map(drawTile)),
+        el(
+          'div',
+          { class: list.length < FEW ? `photos few few-${list.length}` : 'photos' },
+          ...list.map((item, i) => drawTile(item, i, list.length)),
+        ),
       ]),
     );
-    if (items.length === 0) grid.append(el('p', { class: 'muted' }, 'Nothing here.'));
+    if (items.length > 0) return;
+    const searching = Object.values(filters).some(({ value }) => value);
+    grid.append(
+      emptyState({
+        icon: 'photos',
+        title: trashed ? 'The trash is empty' : 'No photos here',
+        text: trashed
+          ? null
+          : searching
+            ? 'Try other words or fewer filters.'
+            : 'Photos and videos appear here by month.',
+      }),
+    );
   }
-  function drawTile(item) {
-    const tile = mediaTile(item);
+  function drawTile(item, position, inMonth) {
+    const lead = position === 0 && (inMonth === 3 || inMonth >= FEW);
+    const tile = mediaTile(item, lead || inMonth < FEW);
+    // One large picture gives the month a face, if enough others stand around it.
+    if (lead) tile.classList.add('lead-photo');
     if (!selecting) return tile;
     const mark = () => tile.setAttribute('aria-pressed', String(selection.has(item.id)));
     tile.setAttribute('role', 'button');
@@ -265,14 +290,13 @@ export async function renderGalleryPage(container, options) {
 
   const title = album?.title ?? (trashed ? 'Trash' : 'Photos and videos');
   const lead =
-    album?.description ??
-    (trashed ? 'These stay here until someone deletes them for good.' : user.familyName);
+    album?.description ?? (trashed ? 'These stay here until someone deletes them for good.' : null);
   show(first);
   container.replaceChildren(
     pageHeader({
       back: album ? ['#/gallery/albums', 'All albums'] : null,
       title,
-      lead: album?.visibility === 'private' ? `${lead} · Only me` : lead,
+      lead: [lead, album?.visibility === 'private' && 'Only me'].filter(Boolean).join(' · '),
       actions: [
         ...(manage && !trashed
           ? [link(albumId ? `#/gallery/albums/${albumId}/add` : '#/gallery/new', 'Add photos')]
@@ -313,10 +337,12 @@ export async function renderMediaPage(container, { user, id }) {
   };
 
   const favourite = secondary(
-    item.favourite ? '★ Favourite' : '☆ Favourite',
+    'Favourite',
     act(() => api.setFavourite(id, !item.favourite), reload),
   );
   favourite.setAttribute('aria-pressed', String(item.favourite));
+  favourite.prepend(icon('star'));
+  favourite.firstChild.classList.toggle('full', item.favourite);
   const actions = [
     ...(item.trashed ? [] : [favourite]),
     el(
@@ -356,7 +382,34 @@ export async function renderMediaPage(container, { user, id }) {
     );
   }
 
+  // Everything else stays as it is.
+  const saveCaption = async (caption) => {
+    await api.updateMedia(id, {
+      caption,
+      takenAt: item.takenAt,
+      category: item.category,
+      description: item.description,
+      visibility: item.visibility,
+      tags: item.tags,
+      memberIds: item.members.map((member) => member.id),
+      version: item.version,
+    });
+    toast('Saved.');
+    await reload();
+  };
   const facts = [
+    [
+      'Caption',
+      manage && !item.trashed
+        ? inlineEdit({
+            label: 'Caption',
+            value: item.caption,
+            empty: 'None',
+            maxlength: '200',
+            onSave: saveCaption,
+          })
+        : item.caption,
+    ],
     ['Taken', formatClockTime(item.takenAt)],
     ['People', item.members.map(({ name }) => name).join(', ')],
     ['Category', nameOf(CATEGORIES, item.category)],
@@ -380,25 +433,29 @@ export async function renderMediaPage(container, { user, id }) {
       lead: item.trashed ? 'This is in the trash.' : formatClockTime(item.takenAt),
       actions,
     }),
-    stage(item),
-    card(
-      'Details',
-      el(
-        'dl',
-        { class: 'facts' },
-        ...facts.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, value)]),
-        ...(item.albums.length
-          ? [
-              el('dt', {}, 'Albums'),
-              el(
-                'dd',
-                { class: 'actions' },
-                ...item.albums.map((album) =>
-                  el('a', { href: `#/gallery/albums/${album.id}` }, album.title),
+    el(
+      'div',
+      { class: 'viewer' },
+      stage(item),
+      card(
+        'Details',
+        el(
+          'dl',
+          { class: 'facts' },
+          ...facts.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, value)]),
+          ...(item.albums.length
+            ? [
+                el('dt', {}, 'Albums'),
+                el(
+                  'dd',
+                  { class: 'actions' },
+                  ...item.albums.map((album) =>
+                    el('a', { href: `#/gallery/albums/${album.id}` }, album.title),
+                  ),
                 ),
-              ),
-            ]
-          : []),
+              ]
+            : []),
+        ),
       ),
     ),
   );
@@ -409,13 +466,13 @@ function stage(item) {
   const view = viewer(item);
   const index = sequence.findIndex(({ id }) => id === item.id);
   const address = (other) => `#/gallery/${other.id}`;
-  const turn = (other, className, sign, label) =>
+  const turn = (other, className, label) =>
     other
       ? [
           el(
             'a',
             { class: `stage-turn ${className}`, href: address(other), 'aria-label': label },
-            sign,
+            icon('back'),
           ),
         ]
       : [];
@@ -434,8 +491,8 @@ function stage(item) {
     'div',
     { class: 'stage' },
     el('div', { class: 'stage-view' }, view),
-    ...turn(before, 'previous', '‹', 'Previous'),
-    ...turn(after, 'next', '›', 'Next'),
+    ...turn(before, 'previous', 'Previous'),
+    ...turn(after, 'next', 'Next'),
     ...(nearby.length > 1
       ? [
           el(
@@ -473,7 +530,7 @@ async function growFrom(id, image) {
       { transformOrigin: '0 0', transform: `translate(${x}px, ${y}px) scale(${scale})` },
       { transformOrigin: '0 0' },
     ],
-    { duration: 420, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+    { duration: 260, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
   );
 }
 
@@ -628,7 +685,6 @@ export async function renderAlbumsPage(container, { user }) {
     pageHeader({
       back: ['#/gallery', 'Photos and videos'],
       title: 'Albums',
-      lead: user.familyName,
       actions: can(user, 'gallery.manage') ? [link('#/gallery/albums/new', 'New album')] : [],
     }),
     albums.length
@@ -639,9 +695,13 @@ export async function renderAlbumsPage(container, { user }) {
             el(
               'a',
               { class: 'album', href: `#/gallery/albums/${id}` },
-              coverId
-                ? el('img', { src: api.mediaUrl(coverId, 'thumbnail'), alt: '', loading: 'lazy' })
-                : el('span', { class: 'no-thumbnail' }, 'Empty'),
+              el(
+                'span',
+                { class: 'album-cover' },
+                coverId
+                  ? el('img', { src: api.mediaUrl(coverId, 'preview'), alt: '', loading: 'lazy' })
+                  : el('span', { class: 'no-thumbnail' }, 'Empty'),
+              ),
               el('strong', {}, title),
               el(
                 'span',
@@ -651,7 +711,11 @@ export async function renderAlbumsPage(container, { user }) {
             ),
           ),
         )
-      : el('p', { class: 'muted' }, 'No albums yet.'),
+      : emptyState({
+          icon: 'photos',
+          title: 'No albums yet',
+          text: 'An album collects photos of one occasion.',
+        }),
   );
 }
 

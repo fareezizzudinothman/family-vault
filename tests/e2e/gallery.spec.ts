@@ -54,9 +54,10 @@ test('add photos and a video, sort them into albums and watch them', async ({ pa
   await page.screenshot({ path: info.outputPath('upload.png') });
   await page.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(page.getByText('2 items')).toBeVisible();
+  // Few photos are shown large, so not with the small square picture.
   await expect
     .poll(() => page.evaluate<number>("document.querySelector('.photo img').naturalWidth"))
-    .toBe(400);
+    .toBe(600);
 
   await page.getByRole('link', { name: 'Add photos' }).click();
   await page
@@ -107,10 +108,23 @@ test('add photos and a video, sort them into albums and watch them', async ({ pa
     'true',
   );
   await page.getByRole('link', { name: 'Edit' }).click();
-  await page.getByLabel('Caption').fill('Waves <b>');
+  await page.getByRole('textbox', { name: 'Caption' }).fill('Waves <b>');
   await page.getByLabel('Tags').fill('sea');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByRole('heading', { name: 'Waves <b>' })).toBeVisible();
+
+  // The caption can also be changed where it stands. The tags stay.
+  await page.getByRole('button', { name: 'Change Caption' }).click();
+  const caption = page.getByRole('textbox', { name: 'Caption' });
+  await expect(caption).toBeFocused();
+  await caption.fill('Not this');
+  await page.keyboard.press('Escape');
+  await expect(caption).toHaveCount(0);
+  await page.getByRole('button', { name: 'Change Caption' }).click();
+  await caption.fill('Calm sea <b>');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Calm sea <b>' })).toBeVisible();
+  await expect(page.locator('.facts').getByText('sea', { exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath('video.png'), fullPage: true });
 
   // Select two and take them out of the album.

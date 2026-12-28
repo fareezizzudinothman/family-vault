@@ -1,0 +1,22 @@
+/* A text that is changed where it stands. */
+
+.inline-edit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.inline-edit .plain {
+  min-height: 1.75rem;
+}
+
+.inline-edit form {
+  display: grid;
+  flex: 1;
+  gap: 0.5rem;
+}
+
+.inline-edit .field {
+  margin: 0;
+}

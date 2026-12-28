@@ -6,16 +6,15 @@
     <meta name="color-scheme" content="light dark" />
     <title>Family Vault</title>
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/barlow-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/css/tokens.css" />
     <link rel="stylesheet" href="/src/css/main.css" />
     <link rel="stylesheet" href="/src/css/layout.css" />
     <link rel="stylesheet" href="/src/js/components/cards/cards.css" />
     <link rel="stylesheet" href="/src/js/components/tabs/tabs.css" />
     <link rel="stylesheet" href="/src/js/components/page-header/page-header.css" />
     <link rel="stylesheet" href="/src/js/components/person-card/person-card.css" />
-    <link rel="stylesheet" href="/src/js/components/route-map/route-map.css" />
-    <link rel="stylesheet" href="/src/js/components/vault/vault.css" />
+    <link rel="stylesheet" href="/src/js/components/documents/documents.css" />
     <link rel="stylesheet" href="/src/js/components/gallery/gallery.css" />
     <link rel="stylesheet" href="/src/js/components/family-tree/family-tree.css" />
     <link rel="stylesheet" href="/src/js/components/gate/gate.css" />
@@ -28,7 +27,10 @@
     <link rel="stylesheet" href="/src/js/components/toast/toast.css" />
     <link rel="stylesheet" href="/src/js/components/dropdown/dropdown.css" />
     <link rel="stylesheet" href="/src/js/components/upload/upload.css" />
-    <link rel="stylesheet" href="/src/js/components/animations/house-scene.css" />
+    <link rel="stylesheet" href="/src/js/components/due-list/due-list.css" />
+    <link rel="stylesheet" href="/src/js/components/empty-state/empty-state.css" />
+    <link rel="stylesheet" href="/src/js/components/searchable-select/searchable-select.css" />
+    <link rel="stylesheet" href="/src/js/components/inline-edit/inline-edit.css" />
     <!-- After the components, because it adjusts some of them. -->
     <link rel="stylesheet" href="/src/css/dashboard.css" />
     <link rel="stylesheet" href="/src/js/components/animations/animations.css" />
@@ -36,11 +38,14 @@
   </head>
   <body>
     <header class="app-header">
-      <img src="/icons/icon.svg" alt="" width="40" height="40" />
+      <img src="/icons/icon.svg" alt="" width="28" height="28" />
       <span class="app-name">Family Vault</span>
-      <button type="button" id="logout" class="secondary" hidden>Log out</button>
     </header>
     <nav id="nav" class="app-nav" aria-label="Main" hidden></nav>
+    <div id="user" class="app-user" hidden>
+      <div id="user-name" class="member"></div>
+      <button type="button" id="logout" class="plain">Log out</button>
+    </div>
     <main id="main"></main>
     <noscript>Family Vault needs JavaScript to run.</noscript>
   </body>

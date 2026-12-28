@@ -12,7 +12,7 @@ Code: `backend/src/modules/dashboard/`, `frontend/src/pages/dashboard.page.js`.
 - "Today" is the date in the time zone from the settings: `todayIn()`.
 - Never return ID numbers.
 - Anything with a date to act on goes into `collectDue()`, so there is one list, soonest first.
-- A new module also gets a stop on the map: see the `route-map` skill.
-- Colours and layout: `docs/modules/look-and-feel.md`.
+- A new module can get a figure in `keyFigures()`, which leads to its section.
+- Dates are drawn by the `due-list` component. Colours and layout: the `design-system` skill.
 
 Tests: `npx vitest run tests/integration/dashboard.test.ts`.

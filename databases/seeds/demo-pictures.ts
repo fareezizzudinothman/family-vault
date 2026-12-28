@@ -1,87 +1,207 @@
 import sharp from 'sharp';
 
-/** Simple drawings for the demo family, so no photo of a real person is needed. */
+/**
+ * Pictures for the demo family, drawn with light, haze and grain so they look calm next to
+ * real photos. The portraits are outlines against the light, so nobody real is shown.
+ */
 
 const W = 1600;
 const H = 1200;
-const draw = (width: number, height: number, content: string) =>
-  sharp(
-    Buffer.from(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${content}</svg>`,
-    ),
-  )
+
+/** The same picture every time, so the demo can be compared before and after a change. */
+function randomFrom(seed: number) {
+  let state = seed;
+  return () => {
+    state = (state * 16807) % 2147483647;
+    return state / 2147483647;
+  };
+}
+
+async function develop(width: number, height: number, content: string): Promise<Buffer> {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${content}</svg>`;
+  const grain = await sharp({
+    create: {
+      width,
+      height,
+      channels: 3,
+      background: '#808080',
+      noise: { type: 'gaussian', mean: 128, sigma: 9 },
+    },
+  })
+    .png()
+    .toBuffer();
+  return sharp(Buffer.from(svg))
+    .flatten({ background: '#000000' })
+    .composite([{ input: grain, blend: 'soft-light' }])
     .jpeg({ quality: 88 })
     .toBuffer();
-const sky = (top: string, bottom: string) =>
-  `<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#s)"/>`;
-const palm = (x: number, y: number) =>
-  `<g transform="translate(${x} ${y})"><path d="M0 0q-20-190 30-380" stroke="#7a5233" stroke-width="26" fill="none"/>${[
-    -160, -125, -80, -35, 5,
-  ]
-    .map(
-      (turn) =>
-        `<path d="M30-380q90-60 200 20q-110-20-200-20z" fill="#2f7d4f" transform="rotate(${turn} 30 -380)"/>`,
-    )
-    .join('')}</g>`;
-const lamp = (x: number, y: number, color: string) =>
-  `<g transform="translate(${x} ${y})"><path d="M0-160V0" stroke="#e8d9a8" stroke-width="5"/><path d="M-46 0h92l22 80-68 90-68-90z" fill="${color}"/><path d="M-20 40h40v50h-40z" fill="#fff3c4"/></g>`;
+}
 
-const SCENES: Record<string, string> = {
-  beach: `${sky('#7fd0ee', '#e9f8f4')}<circle cx="1260" cy="240" r="110" fill="#ffd860"/><rect y="640" width="${W}" height="250" fill="#2a9db5"/><path d="M0 700q200-40 400 0t400 0 400 0 400 0" stroke="#fff" stroke-width="10" fill="none" opacity=".6"/><path d="M0 860q500-90 1600 10v330H0z" fill="#f4dba4"/>${palm(320, 960)}<path d="M980 1010l150-190 150 190z" fill="#e4573d"/><path d="M1130 820v260" stroke="#fff" stroke-width="12"/>`,
-  sunset: `${sky('#5b3f86', '#ff9a62')}<circle cx="820" cy="690" r="170" fill="#ffe08a"/><path d="M0 760q300-160 620-40t980-60v540H0z" fill="#3b2f55"/><path d="M0 930q500-120 900 0t700-40v310H0z" fill="#241d38"/>`,
-  hills: `${sky('#a5dcf2', '#eef8ea')}<circle cx="300" cy="230" r="90" fill="#ffd45c"/><path d="M0 720q400-300 800-60t800-80v620H0z" fill="#9ccf86"/><path d="M0 900q500-220 1000-20t600-40v360H0z" fill="#5fa460"/><path d="M700 1200q60-240 260-330" stroke="#efe0b8" stroke-width="46" fill="none"/>`,
-  lanterns: `${sky('#0f1f3f', '#33527c')}<circle cx="1280" cy="230" r="90" fill="#f6efd2"/><circle cx="1320" cy="205" r="82" fill="#172a4e"/>${lamp(330, 330, '#d9503f')}${lamp(680, 420, '#e6a42f')}${lamp(1010, 340, '#3f9a78')}${lamp(1330, 520, '#8a5fc0')}<path d="M0 1010h1600v190H0z" fill="#0b162c"/>`,
-  cake: `<rect width="${W}" height="${H}" fill="#fbe3d2"/><rect y="860" width="${W}" height="340" fill="#d98f6a"/><ellipse cx="800" cy="900" rx="520" ry="60" fill="#fff"/><rect x="420" y="600" width="760" height="290" rx="36" fill="#b5538a"/><path d="M420 660q95 90 190 0t190 0 190 0 190 0v-24a36 36 0 0 0-36-36H456a36 36 0 0 0-36 36z" fill="#fff4f8"/>${[560, 680, 800, 920, 1040].map((x) => `<rect x="${x - 9}" y="470" width="18" height="130" fill="#4aa3c7"/><path d="M${x} 400q34 40 0 66q-34-26 0-66z" fill="#ffb52e"/>`).join('')}`,
-  kite: `${sky('#6cbfe8', '#d9f0f2')}<path d="M0 940q600-150 1600 0v260H0z" fill="#79b765"/><path d="M1060 200l170 190-150 210-130-220z" fill="#e4573d"/><path d="M1060 200l20 400M950 380l280 10" stroke="#fff" stroke-width="8"/><path d="M1080 600q-260 160-560 420" stroke="#33474f" stroke-width="5" fill="none"/><circle cx="500" cy="930" r="34" fill="#7a4a2e"/><path d="M466 970h68l14 130h-96z" fill="#f2b632"/>`,
-  city: `${sky('#1b2a52', '#d06b7c')}${[
-    [80, 420],
-    [300, 620],
-    [470, 330],
-    [900, 520],
-    [1110, 380],
-    [1340, 600],
-  ]
-    .map(
-      ([x, y]) =>
-        `<rect x="${x}" y="${y}" width="170" height="800" fill="#141d38"/>${[0, 1, 2, 3, 4].map((row) => `<path d="M${x! + 30} ${y! + 50 + row * 90}h34v40h-34zM${x! + 100} ${y! + 50 + row * 90}h34v40h-34z" fill="${(row + x!) % 3 ? '#ffd987' : '#3a4569'}"/>`).join('')}`,
-    )
-    .join(
-      '',
-    )}<path d="M700 1200V380l40-190 40 190v820z" fill="#22305a"/><path d="M700 640h80v26h-80z" fill="#ffd987"/>`,
-  garden: `<rect width="${W}" height="${H}" fill="#cfe8c4"/>${Array.from({ length: 26 }, (_, i) => {
-    const row = Math.floor(i / 6);
-    const x = 130 + (i % 6) * 250 + (row % 2) * 110 + ((i * 37) % 50);
-    const y = 110 + row * 230 + ((i * 53) % 70);
-    const color = ['#e2607f', '#f2b632', '#ffffff', '#8d6bd0'][i % 4];
-    return `<g transform="translate(${x} ${y})"><path d="M0 0v110" stroke="#3f8a4c" stroke-width="10"/>${[0, 72, 144, 216, 288].map((turn) => `<ellipse cy="-34" rx="22" ry="34" fill="${color}" transform="rotate(${turn})"/>`).join('')}<circle r="18" fill="#7a4a1e"/></g>`;
-  }).join('')}`,
+const gradient = (id: string, stops: string[], direction = 'x2="0" y2="1"') =>
+  `<linearGradient id="${id}" ${direction}>${stops
+    .map((color, i) => `<stop offset="${i / (stops.length - 1)}" stop-color="${color}"/>`)
+    .join('')}</linearGradient>`;
+const glow = (id: string, color: string, strength: number) =>
+  `<radialGradient id="${id}"><stop stop-color="${color}" stop-opacity="${strength}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
+const blur = (id: string, amount: number) =>
+  `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${amount}"/></filter>`;
+const sky = (stops: string[], more = '') =>
+  `<defs>${gradient('sky', stops)}${blur('soft', 3)}${blur('far', 30)}${more}</defs><rect width="${W}" height="${H}" fill="url(#sky)"/>`;
+
+/** A line of hills from left to right: waves of several sizes on top of each other. */
+function ridge(seed: number, y: number, height: number, color: string, rough = 1) {
+  const random = randomFrom(seed);
+  const waves = [1, 2.3, 4.7, 9.1, 19, 37].map((frequency, i) => ({
+    frequency,
+    size: (height / 1.9 ** i) * (i > 2 ? rough : 1),
+    phase: random() * 7,
+  }));
+  const points = Array.from({ length: 161 }, (_, i) => {
+    const x = i / 160;
+    const wave = waves.reduce(
+      (sum, { frequency, size, phase }) => sum + Math.sin(x * frequency * 3.6 + phase) * size,
+      0,
+    );
+    return `${(x * W).toFixed(0)} ${(y - wave).toFixed(1)}`;
+  });
+  return `<path d="M0 ${H}L${points.join('L')}L${W} ${H}z" fill="${color}"/>`;
+}
+
+/** Lights that are out of focus. */
+function lights(seed: number, amount: number, colors: string[], top: number, bottom: number) {
+  const random = randomFrom(seed);
+  return Array.from({ length: amount }, () => {
+    const radius = 14 + random() * 62;
+    const [x, y] = [random() * W, top + random() * (bottom - top)];
+    const color = colors[Math.floor(random() * colors.length)];
+    const strength = (0.12 + random() * 0.4).toFixed(2);
+    return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${radius.toFixed(0)}" fill="${color}" opacity="${strength}" filter="url(#soft)"/>`;
+  }).join('');
+}
+
+/** Light on water: many short lines, longer and further apart towards the front. */
+function water(seed: number, top: number, bottom: number, color: string, center?: number) {
+  const random = randomFrom(seed);
+  return Array.from({ length: 260 }, () => {
+    const depth = random() ** 1.6;
+    const y = top + depth * (bottom - top);
+    const spread = center === undefined ? W : 90 + depth * 420;
+    const x = (center ?? W / 2) + (random() - 0.5) * spread;
+    const length = 14 + depth * 130 * random();
+    return `<path d="M${(x - length / 2).toFixed(0)} ${y.toFixed(0)}h${length.toFixed(0)}" stroke="${color}" stroke-width="${(1 + depth * 4).toFixed(1)}" stroke-linecap="round" opacity="${(0.15 + random() * 0.45).toFixed(2)}"/>`;
+  }).join('');
+}
+
+function skyline(seed: number, base: number, tallest: number, color: string, windows: string) {
+  const random = randomFrom(seed);
+  let content = '';
+  for (let x = -20; x < W;) {
+    const width = 60 + random() * 110;
+    const height = tallest * (0.35 + random() * 0.65);
+    content += `<rect x="${x.toFixed(0)}" y="${(base - height).toFixed(0)}" width="${(width + 2).toFixed(0)}" height="${(H - base + height).toFixed(0)}" fill="${color}"/>`;
+    for (let row = base - height + 22; row < base; row += 24) {
+      for (let column = x + 12; column < x + width - 14; column += 20) {
+        if (random() < 0.34) {
+          content += `<rect x="${column.toFixed(0)}" y="${row.toFixed(0)}" width="8" height="12" fill="${windows}" opacity="${(0.3 + random() * 0.6).toFixed(2)}"/>`;
+        }
+      }
+    }
+    x += width;
+  }
+  return content;
+}
+
+function leaves(seed: number, amount: number, colors: string[], size: number, extra = '') {
+  const random = randomFrom(seed);
+  return Array.from({ length: amount }, () => {
+    const [x, y] = [random() * W, random() * H];
+    const turn = random() * 360;
+    const length = size * (0.6 + random() * 0.8);
+    const color = colors[Math.floor(random() * colors.length)];
+    return `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) rotate(${turn.toFixed(0)})" ${extra}><path d="M0 0Q${length / 2} ${-length / 3.4} ${length} 0Q${length / 2} ${length / 3.4} 0 0z" fill="${color}"/><path d="M0 0H${length * 0.92}" stroke="#ffffff" stroke-width="1.5" opacity=".14"/></g>`;
+  }).join('');
+}
+
+const candle = (x: number, y: number) =>
+  `<rect x="${x - 7}" y="${y}" width="14" height="150" rx="4" fill="#e9ddc9"/><circle cx="${x}" cy="${y - 34}" r="150" fill="url(#flame)"/><path d="M${x} ${y - 74}q26 40 0 66q-26-26 0-66z" fill="#ffe9b8" filter="url(#soft)"/>`;
+
+const SCENES: Record<string, () => string> = {
+  beach: () =>
+    `${sky(['#9fb9c9', '#cfdcdf', '#efe9dd', '#efe9dd'])}
+     ${ridge(11, 560, 34, '#8ea6ae', 0.6)}
+     <defs>${gradient('sea', ['#7fa3ab', '#5d8d97', '#a9c2bd'])}${gradient('sand', ['#d9c8ac', '#c7b08d'])}</defs>
+     <rect y="590" width="${W}" height="330" fill="url(#sea)"/>
+     ${water(5, 600, 860, '#e6efec')}
+     <path d="M0 880Q420 800 820 872T1600 822V1200H0z" fill="#eef1ec" filter="url(#soft)" opacity=".9"/>
+     <path d="M0 905Q420 828 820 898T1600 850V1200H0z" fill="url(#sand)"/>`,
+  sunset: () =>
+    `${sky(['#41506b', '#9b7f86', '#e0a37d', '#f3cf9f', '#f3cf9f'], glow('sun', '#fff0cf', 0.95))}
+     <circle cx="930" cy="690" r="420" fill="url(#sun)"/><circle cx="930" cy="690" r="52" fill="#fff6e2" filter="url(#soft)"/>
+     ${ridge(23, 735, 46, '#7a6470', 0.8)}
+     <defs>${gradient('sea', ['#b98a78', '#5b566b', '#2c3345'])}</defs>
+     <rect y="780" width="${W}" height="420" fill="url(#sea)"/>${water(9, 790, 1190, '#ffe2b4', 930)}
+     ${ridge(31, 1190, 40, '#1d2230')}`,
+  hills: () =>
+    `${sky(['#a9bfcc', '#dbe4e4', '#f0ece0'], glow('sun', '#fffaf0', 0.8))}
+     <circle cx="380" cy="380" r="520" fill="url(#sun)"/>
+     ${ridge(41, 560, 90, '#a9bcc2')}${ridge(17, 680, 100, '#83a0a0')}${ridge(29, 810, 110, '#5f8279')}
+     ${ridge(37, 960, 100, '#3f6456', 1.4)}${ridge(53, 1130, 70, '#27463b', 2)}`,
+  lanterns: () =>
+    `${sky(['#131a27', '#26324a', '#3b3f55'], glow('warm', '#f1b56b', 0.5))}
+     <ellipse cx="800" cy="820" rx="1000" ry="420" fill="url(#warm)"/>
+     ${lights(7, 90, ['#f0b469', '#e98f55', '#f6d79e', '#d9705a'], 160, 1120)}
+     ${ridge(61, 1160, 26, '#0d121c', 2)}`,
+  cake: () =>
+    `${sky(['#2c2421', '#54413a', '#7b5a49'], glow('flame', '#ffcf87', 0.55))}
+     ${lights(13, 34, ['#f3c78d', '#d99569', '#fbe6c2'], 60, 620)}
+     <defs>${gradient('cream', ['#fbf3e6', '#d9c3aa'], 'x2="1" y2=".4"')}${gradient('table', ['#4b372f', '#2a1f1b'])}</defs>
+     <rect y="980" width="${W}" height="220" fill="url(#table)"/>
+     <ellipse cx="800" cy="1000" rx="560" ry="60" fill="#efe6da"/>
+     <path d="M380 720v250q420 90 840 0V720z" fill="url(#cream)"/><ellipse cx="800" cy="720" rx="420" ry="80" fill="#fdf8ef"/>
+     ${[560, 680, 800, 920, 1040].map((x, i) => candle(x, 560 + Math.abs(i - 2) * -6)).join('')}`,
+  kite: () =>
+    `${sky(['#86a9c4', '#bdd0da', '#e8ebe4'], glow('sun', '#ffffff', 0.55))}
+     <g filter="url(#far)" fill="#ffffff" opacity=".6"><ellipse cx="420" cy="330" rx="330" ry="56"/><ellipse cx="1240" cy="560" rx="380" ry="50"/><ellipse cx="620" cy="700" rx="420" ry="44"/></g>
+     <path d="M1010 330q-160 340-520 660" stroke="#55646c" stroke-width="2.5" fill="none" opacity=".7"/>
+     <g transform="translate(1010 330) rotate(24)"><path d="M0-120 74 0 0 150-74 0z" fill="#b2493c"/><path d="M0-120 74 0 0 150z" fill="#8f382e"/><path d="M0-120V150M-74 0H74" stroke="#f2e6d8" stroke-width="3"/><path d="M0 150q40 60-8 120t14 120" stroke="#b2493c" stroke-width="5" fill="none"/></g>
+     ${ridge(19, 1000, 40, '#8ba58c')}${ridge(43, 1090, 40, '#5b7d62', 2)}`,
+  city: () =>
+    `${sky(['#1d2840', '#48506f', '#a97f7d', '#d9a783', '#d9a783'])}
+     <g filter="url(#soft)">${skyline(5, 1000, 420, '#4c4d66', '#f3cf9a')}</g>
+     ${skyline(21, 1130, 560, '#1c2337', '#ffd99b')}
+     <path d="M760 1200V330l24-190 24 190v870z" fill="#161c2d"/>`,
+  garden: () =>
+    `${sky(['#5e7d5f', '#38563f'], glow('sun', '#f4f3c9', 0.6))}
+     <g filter="url(#far)">${leaves(3, 60, ['#86a56f', '#4e7350', '#a8bd82'], 320)}</g>
+     <circle cx="1180" cy="200" r="620" fill="url(#sun)"/>
+     ${leaves(17, 70, ['#5d8757', '#3f6a47', '#7ba064', '#2f5639'], 210, 'filter="url(#soft)"')}
+     ${leaves(29, 34, ['#6f9a60', '#4a7a4d', '#8fb274'], 250)}`,
 };
-export const drawScene = (name: string) => draw(W, H, SCENES[name]!);
+export const drawScene = (name: string) => develop(W, H, SCENES[name]!());
 
 export interface Face {
-  skin: string;
-  cloth: string;
-  background: string;
-  hair: 'short' | 'scarf' | 'curly' | 'none';
-  glasses?: boolean;
-  grey?: boolean;
+  /** The light behind the person. */
+  light: string;
+  hair: 'short' | 'scarf' | 'long';
 }
-export function drawFace({ skin, cloth, background, hair, glasses, grey }: Face): Promise<Buffer> {
-  const hairColor = grey ? '#c9c9c4' : '#2b211d';
-  const head = '<ellipse cx="200" cy="185" rx="78" ry="92"';
-  return draw(
+
+/** Someone in front of a bright window: only the outline is visible. */
+export function drawFace({ light, hair }: Face): Promise<Buffer> {
+  const shoulders =
+    '<path d="M22 420q4-104 98-130 38-10 44-46l72 0q6 36 44 46 94 26 98 130z"/><ellipse cx="200" cy="172" rx="62" ry="78"/>';
+  const head = {
+    short: '<path d="M136 178c-14-76 20-108 66-108 48 0 76 34 62 108z"/>',
+    long: '<path d="M200 66c-58 0-84 42-82 100 2 60-8 96-26 130 40 20 176 20 216 0-18-34-24-70-24-130 0-58-26-100-84-100z"/>',
+    scarf:
+      '<path d="M200 62c-64 0-92 48-90 110 2 58 0 92-34 136 56 30 192 30 248 0-34-44-32-78-34-136 2-62-26-110-90-110z"/>',
+  }[hair];
+  return develop(
     400,
     400,
-    `<rect width="400" height="400" fill="${background}"/>
-     <path d="M50 400q10-120 150-120t150 120z" fill="${cloth}"/>
-     ${hair === 'scarf' ? `<path d="M200 62c-90 0-118 74-112 150 6 80 40 120 112 120s106-40 112-120c6-76-22-150-112-150z" fill="${cloth}"/>` : ''}
-     ${hair === 'curly' ? [130, 165, 200, 235, 270].map((x, i) => `<circle cx="${x}" cy="${[135, 100, 88, 100, 135][i]}" r="42" fill="${hairColor}"/>`).join('') : ''}
-     ${head} fill="${skin}"/>
-     ${hair === 'short' ? `<path d="M118 180c-8-80 36-112 82-112s90 32 82 112c-14-40-40-56-82-56s-68 16-82 56z" fill="${hairColor}"/>` : ''}
-     ${hair === 'scarf' ? `<path d="M126 160c4-52 34-80 74-80s70 28 74 80c-30-32-118-32-148 0z" fill="${cloth}"/>` : ''}
-     <circle cx="170" cy="190" r="8" fill="#2b211d"/><circle cx="230" cy="190" r="8" fill="#2b211d"/>
-     ${glasses ? '<g fill="none" stroke="#3a3a3a" stroke-width="6"><circle cx="170" cy="190" r="26"/><circle cx="230" cy="190" r="26"/><path d="M196 188h8"/></g>' : ''}
-     <path d="M168 232q32 30 64 0" stroke="#8a3b2e" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+    `<defs>${gradient('wall', [light, light, '#2b323c'], 'x2=".7" y2="1"')}${glow('window', '#ffffff', 0.75)}${blur('edge', 1.1)}${blur('halo', 14)}</defs>
+     <rect width="400" height="400" fill="url(#wall)"/><circle cx="130" cy="110" r="270" fill="url(#window)"/>
+     <g fill="#ffffff" opacity=".35" filter="url(#halo)">${shoulders}${head}</g>
+     <g fill="#29303a" filter="url(#edge)">${shoulders}${head}</g>`,
   );
 }
 

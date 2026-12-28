@@ -1,4 +1,5 @@
 import { pageHeader } from '../js/components/page-header/page-header.js';
+import { emptyState } from '../js/components/empty-state/empty-state.js';
 import { dropdown } from '../js/components/dropdown/dropdown.js';
 import { toastProblem } from '../js/components/toast/toast.js';
 import { card } from '../js/components/cards/cards.js';
@@ -16,13 +17,17 @@ export async function renderTreePage(container, { user }) {
   const { members, links, problems } = await getTree();
   const heading = pageHeader({
     title: 'Family tree',
-    lead: `${user.familyName}. Point at someone to see their line, or choose a person.`,
+    lead: 'Point at someone to see their ancestors and descendants. Drag to move.',
   });
   if (members.length === 0) {
     container.replaceChildren(
       heading,
-      el('p', {}, 'Nobody here yet. '),
-      el('a', { href: '#/members' }, 'Add family members first'),
+      emptyState({
+        icon: 'tree',
+        title: 'Nobody here yet',
+        text: 'The tree is drawn from the family members and how they are related.',
+        action: ['#/members', 'Go to family members'],
+      }),
     );
     return;
   }
@@ -160,9 +165,6 @@ export async function renderTreePage(container, { user }) {
         ]
       : []),
   );
-  // Before anything is drawn, so the lines are laid once.
-  frame.classList.add('drawing');
-  setTimeout(() => frame.classList.remove('drawing'), 1500);
   draw();
   fit();
 
