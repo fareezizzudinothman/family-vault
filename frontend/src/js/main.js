@@ -52,6 +52,7 @@ import { renderDashboardPage } from '../pages/dashboard.page.js';
 import { renderSettingsPage } from '../pages/settings.page.js';
 import { themePicker } from './components/theme-picker/theme-picker.js';
 import { drawNavigation } from './components/navigation/navigation.js';
+import { guideButton } from './components/guide/guide.js';
 import { gate } from './components/gate/gate.js';
 import { pageHeader } from './components/page-header/page-header.js';
 import { loadSettings, settings } from './core/settings.js';
@@ -325,6 +326,16 @@ function takeToken(path, query) {
   return token;
 }
 
+/** Pages that need no login. All others show the login form until someone is logged in. */
+const OPEN_PAGES = ['/status', '/forgot', '/reset', '/invite'];
+const whereAmI = () => {
+  const path = location.hash.slice(1).split('?')[0] || '/';
+  return {
+    path: user || OPEN_PAGES.includes(path) ? path : '/login',
+    permissions: user?.permissions,
+  };
+};
+
 async function route() {
   const [address, query] = location.hash.slice(1).split('?');
   const path = address || '/';
@@ -376,7 +387,7 @@ window.addEventListener('session-ended', () => {
 });
 window.addEventListener('hashchange', navigate);
 
-document.getElementById('theme').append(themePicker());
+document.getElementById('tools').append(guideButton(whereAmI), themePicker());
 const [, session] = await Promise.allSettled([loadSettings(), getSessionUser()]);
 // After a server or database problem the login form will show the message.
 if (session.status === 'fulfilled') setUser(session.value);

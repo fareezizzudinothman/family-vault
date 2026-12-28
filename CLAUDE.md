@@ -1684,10 +1684,10 @@ Last updated: 2026-12-28
 
 The owner is moving to another laptop. On a new computer, before other work:
 
-1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-11-property` (local until the owner asks to push; GitHub has everything up to `feature/phase-10-vehicles`), and each phase branches from the one before.
+1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/guides` (local until the owner asks to push; GitHub has everything up to `feature/phase-10-vehicles`), and each phase branches from the one before.
 2. `.env`, the database and `storage/` are not in Git. If `.env` is missing, run `npm run setup:env`. Never ask for or write down the old passwords.
 3. On a new, empty database, apply all patches in `databases/patches/pending/` in order. "Applied to the local database" in the changelog means the old laptop.
-4. Run `npm test` and `npm run test:e2e`. Expected: 500 server tests and 38 browser tests pass.
+4. Run `npm test` and `npm run test:e2e`. Expected: 503 server tests and 40 browser tests pass.
 5. Start the app with `docker compose --profile app up -d --build --wait app`, then `npm run demo:add`.
 
 ## Owner Decisions
@@ -1705,6 +1705,7 @@ These came after the master information and take priority over it where they dif
 - 2026-12-28: The owner rejected the metro map design as childish. The interface is a calm, professional product: warm white, charcoal, deep navy, emerald as second accent. No metaphors, cartoons, large headings or many colours. Each module has a layout that suits its content. Rules and components: `docs/ui-ux/DESIGN_SYSTEM.md`. Backend, database and data stay as they are for design work.
 - 2026-12-28: The storage folder is `storage/` in the project. The setting to move it from the app was removed; this replaces "Storage path management" in section 7. Do not add it again.
 - 2026-12-28: The owner approved the premium interface and asked for more themes at the top right. Never write fixed colours in components, so every theme works.
+- 2026-12-28: The owner asked for an information button with a guideline for every function. Every page has a guide behind the Guide button; add or update it with every new or changed page (skill `guide`).
 - Unchanged: no deploying.
 
 ## Phase Status
@@ -1735,6 +1736,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-28: Guide button with help for every page, asked for by the owner, on branch `feature/guides` (from `feature/phase-11-property`). No database patch.
 - 2026-12-28: Phase 11 built and tested on branch `feature/phase-11-property` (from `feature/phase-10-vehicles`). New patch: `0011_property`, applied to the local database. Code for records, linked photos and documents is now shared: skills `family-records` and `photo-links`.
 - 2026-12-28: `feature/premium-redesign` and `feature/phase-10-vehicles` pushed to GitHub, asked for by the owner.
 - 2026-12-28: Phase 10 and six colour themes built and tested on branch `feature/phase-10-vehicles` (from `feature/premium-redesign`). New patch: `0010_vehicles`, applied to the local database.

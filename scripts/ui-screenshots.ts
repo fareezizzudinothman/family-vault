@@ -88,6 +88,7 @@ const OVERLAYS: [name: string, address: string, open: (page: Page) => Promise<un
   ['modal', '/children', openQuestion],
   ['slideshow', '/gallery', (page) => page.getByRole('button', { name: 'Slideshow' }).click()],
   ['select', '/settings', (page) => page.getByLabel('Time zone').fill('kuala')],
+  ['guide', '/property', (page) => page.getByRole('button', { name: 'Guide' }).click()],
   ['theme', '/', (page) => page.getByRole('button', { name: 'Theme' }).click()],
   ['tree-menu', '/tree', (page) => page.getByRole('button', { name: 'Save', exact: true }).click()],
   // Last, because the choice is kept.

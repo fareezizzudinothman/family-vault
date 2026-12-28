@@ -2,6 +2,7 @@ import { svg } from '../utils/dom.js';
 
 /** Drawn on a 24 × 24 grid with a thin line. Each value is one or more SVG paths. */
 const PATHS = {
+  info: ['M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17Z', 'M12 11.25v5', 'M12 7.75v.01'],
   home: ['M4 11.5 12 4.5l8 7', 'M6 10v9.5h12V10', 'M10 19.5V14h4v5.5'],
   family: [
     'M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',

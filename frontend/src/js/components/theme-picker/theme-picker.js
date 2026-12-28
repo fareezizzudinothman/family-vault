@@ -26,7 +26,7 @@ export function themePicker() {
     el('span', { class: 'theme-sample', 'data-theme': value, 'aria-hidden': 'true' });
   const toggle = el(
     'button',
-    { type: 'button', class: 'secondary theme-toggle', 'aria-label': 'Theme' },
+    { type: 'button', class: 'secondary tool', 'aria-label': 'Theme' },
     icon('palette'),
     el('span', {}, 'Theme'),
   );

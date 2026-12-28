@@ -95,7 +95,7 @@ More in [Security](docs/SECURITY.md).
 You need Node.js 24 or newer, Docker with Compose, and OpenSSL.
 
 ```bash
-git clone --branch feature/phase-11-property https://github.com/fareezizzudinothman/family-vault.git
+git clone --branch feature/guides https://github.com/fareezizzudinothman/family-vault.git
 cd family-vault
 ```
 
@@ -170,13 +170,14 @@ Family Vault is still being built and is **not ready for production yet**.
 | Vehicles                       |                                                 |
 | Property and assets            |                                                 |
 | Start page and settings        |                                                 |
+| A guide on every page          |                                                 |
 | Phone and tablet layouts       |                                                 |
 
 Details: [roadmap](docs/ROADMAP.md) and [project status](docs/PROJECT_STATUS.md).
 
 ## Built with
 
-TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 500 server tests and 38 browser tests.
+TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 503 server tests and 40 browser tests.
 
 ## Documentation
 

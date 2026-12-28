@@ -20,6 +20,7 @@ const SCENARIOS = [
   'insurance',
   'vehicles',
   'property',
+  'guide',
   'theme',
   'motion',
 ] as const;

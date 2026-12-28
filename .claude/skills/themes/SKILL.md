@@ -5,7 +5,7 @@ description: Add or change the colour themes and the Theme button at the top rig
 
 # Themes
 
-Navy is in `frontend/src/css/tokens.css`, the others in `themes.css`. Logic: `frontend/src/js/core/theme.js`. Button: `components/theme-picker/`.
+Navy is in `frontend/src/css/tokens.css`, the others in `themes.css`. Logic: `frontend/src/js/core/theme.js`. Button: `components/theme-picker/`, beside the Guide button.
 
 - To add one: a `[data-theme='name']` block with the same names as the others, and an entry in `COLOURS`.
 - Every colour has a light and a dark value. Text needs a contrast of 4.5 to 1 on `--bg`, `--side`, `--surface` and `--subtle`, and `--field` 3 to 1. Calculate it.

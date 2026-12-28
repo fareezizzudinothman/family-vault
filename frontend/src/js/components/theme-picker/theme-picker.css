@@ -84,20 +84,6 @@
   margin: 0;
 }
 
-@media (width < 48rem) {
-  button.theme-toggle {
-    width: 2.75rem;
-    padding: 0;
-    border-color: transparent;
-    background: none;
-    box-shadow: none;
-  }
-
-  .theme-toggle span {
-    display: none;
-  }
-}
-
 @media (pointer: coarse) {
   .theme-group label {
     min-height: 2.75rem;

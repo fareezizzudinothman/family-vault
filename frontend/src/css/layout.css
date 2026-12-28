@@ -21,7 +21,7 @@
 
 .app-name {
   min-width: 0;
-  padding-right: 8.5rem;
+  padding-right: 11.25rem;
   overflow: hidden;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -33,12 +33,14 @@
 .app-user {
   position: absolute;
   top: calc(0.25rem + env(safe-area-inset-top));
-  right: 3.5rem;
+  right: 6.25rem;
 }
 
-/* The theme button is in the top right corner of every page. */
-.app-theme {
+/* Guide and Theme are in the top right corner of every page. */
+.app-tools {
   position: absolute;
+  display: flex;
+  gap: 0.5rem;
   z-index: 4;
   top: calc(0.25rem + env(safe-area-inset-top));
   right: 0.5rem;
@@ -123,7 +125,7 @@ main {
     font-size: 0.75rem;
   }
 
-  .app-theme {
+  .app-tools {
     top: 0.75rem;
     right: 1.5rem;
   }
@@ -181,7 +183,7 @@ main {
     font-weight: 400;
   }
 
-  .app-theme {
+  .app-tools {
     right: 2.5rem;
   }
 
@@ -198,4 +200,23 @@ body:not(.signed-in) main {
 
 body:not(.signed-in) .view {
   max-width: none;
+}
+
+/* On phones the buttons at the top right are only symbols. */
+@media (width < 48rem) {
+  .app-tools {
+    gap: 0;
+  }
+
+  button.tool {
+    width: 2.75rem;
+    padding: 0;
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+  }
+
+  .tool span {
+    display: none;
+  }
 }

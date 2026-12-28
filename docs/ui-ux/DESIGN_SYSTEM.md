@@ -79,6 +79,7 @@ In `frontend/src/js/components/`, one folder each. Check here before building so
 | Drawer            | `openDrawer()`                         | Short forms; `wide` for previews                                    |
 | Steps             | `wizard()`                             | Forms with more than about eight fields                             |
 | Files             | `dropZone()`, `uploadProgress()`       |                                                                     |
+| Guide             | `guideButton()`                        | Help for every page, at the top right. Texts in `core/guides.js`    |
 | Theme             | `themePicker()`                        | At the top right of every page                                      |
 | Vehicles          | `vehicleCard()`, `plate()`             |                                                                     |
 | Property          | `propertyCard()`, `cover()`            | `cover()` is a photo, or a symbol without one                       |

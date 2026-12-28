@@ -5,8 +5,8 @@ Last updated: 2026-12-28
 - User verified phases: 01, 02, 03, 04, 05.
 - Built and tested, awaiting verification: **06, Document Vault**, **System Settings and Dashboard**, **07, Photo and Video Gallery**, **08, Children Management**, **09, Insurance Management**, **10, Vehicle Management** and **11, Property and Assets**, with demo data. The owner approved the premium interface on 2026-12-28 and asked for more themes, which are built.
 - Phases advance automatically while all tests pass (owner decision, 2026-12-23).
-- Test results: 500 unit, integration and security tests and 38 browser tests pass.
-- `feature/phase-11-property` is only local. Earlier work is on GitHub.
+- Test results: 503 unit, integration and security tests and 40 browser tests pass.
+- `feature/phase-11-property` and `feature/guides` are only local. Earlier work is on GitHub.
 
 ## Waiting on the owner
 
@@ -30,6 +30,7 @@ Last updated: 2026-12-28
 - Vehicle records are deleted at once, without a trash. A vehicle has one loan and one policy, and no photos. What is left of a loan is an estimate: payments left times the monthly amount, without interest rules of the bank.
 - Property records are deleted at once, without a trash. A property has one loan, one policy and one rental contract at a time. Bills do not move to their next date by themselves: change it after paying.
 - A property's documents are chosen from the category Property. Assets offer only the newest documents.
+- Guides are in English only, like the rest of the app.
 - The chosen theme is kept in each browser, not in the account.
 - Premium payments are recorded by hand; the app does not remind about each one.
 - HEIC photos cannot be used as a profile photo or in the gallery. iPhones normally convert them to JPEG when uploading from Safari.
