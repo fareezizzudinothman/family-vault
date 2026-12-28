@@ -1,4 +1,4 @@
-/* Events in order, joined by a line. */
+/* Events in order, as stops on a line. */
 
 .timeline {
   margin: 0;
@@ -8,34 +8,120 @@
 
 .timeline li {
   position: relative;
-  padding: 0 0 1rem 1.5rem;
-}
-
-.timeline li::before {
-  content: '';
-  position: absolute;
-  top: 0.4375rem;
-  left: 0;
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  background: var(--tone);
-}
-
-.timeline li:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  top: 1.25rem;
-  bottom: -0.25rem;
-  left: 0.25rem;
-  width: 2px;
-  background: var(--border);
-}
-
-.timeline li {
   display: flex;
   align-items: start;
   justify-content: space-between;
   gap: 1rem;
+  padding: 0 0 1.375rem 2.25rem;
   overflow-wrap: anywhere;
+}
+
+.timeline li > :first-child {
+  min-width: 0;
+}
+
+.timeline li::before,
+.timeline li::after {
+  content: '';
+  position: absolute;
+}
+
+.timeline li::before {
+  top: 0.5rem;
+  bottom: -0.5rem;
+  left: calc(0.6875rem - 3px);
+  width: 6px;
+  background: var(--line);
+}
+
+.timeline li:last-child::before {
+  display: none;
+}
+
+.timeline li::after {
+  top: 0.0625rem;
+  left: 0;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 5px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+/* With the year before the line, like a timetable. */
+.timeline.years li {
+  padding-left: 6.25rem;
+}
+
+.timeline.years li::before {
+  left: calc(4.6875rem - 3px);
+}
+
+.timeline.years li::after {
+  left: 4rem;
+}
+
+.timeline-mark {
+  position: absolute;
+  top: -0.25rem;
+  left: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.day {
+  margin: 1.75rem 0 1rem;
+}
+
+.day:first-child {
+  margin-top: 0;
+}
+
+/* Records with a photo as stops: the milestones of a child. */
+.journey > li {
+  position: relative;
+  padding: 0 0 1.75rem 2.75rem;
+}
+
+.journey > li + li {
+  border: 0;
+}
+
+.journey > li::before,
+.journey > li::after {
+  content: '';
+  position: absolute;
+}
+
+.journey > li::before {
+  top: 1rem;
+  bottom: -1rem;
+  left: calc(0.875rem - 4px);
+  width: 8px;
+  background: var(--line);
+}
+
+.journey > li:last-child::before {
+  display: none;
+}
+
+.journey > li::after {
+  top: 0;
+  left: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 6px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.journey strong {
+  font-size: 1.25rem;
+}
+
+.journey .record-photo {
+  width: 7rem;
+  height: 7rem;
+  border-radius: 0.875rem;
 }

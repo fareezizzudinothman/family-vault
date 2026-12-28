@@ -1,3 +1,5 @@
+import { pageHeader } from '../js/components/page-header/page-header.js';
+import { lockers, sheet, vaultDoor } from '../js/components/vault/vault.js';
 import { toastProblem } from '../js/components/toast/toast.js';
 import { dropZone, uploadProgress } from '../js/components/upload/upload.js';
 import { confirmAction } from '../js/components/modal/modal.js';
@@ -27,6 +29,13 @@ const VISIBILITY = [
   ['private', 'Only me'],
 ];
 const SOON_DAYS = 90;
+const ICONS = {
+  personal: 'account',
+  medical: 'vaccination',
+  financial: 'money',
+  property: 'home',
+};
+const iconOf = (category) => ICONS[category] ?? category;
 
 const nameOf = (options, value) => options.find(([key]) => key === value)?.[1];
 const can = (user, permission) => user.permissions.includes(permission);
@@ -36,7 +45,7 @@ const secondary = (label, onclick) =>
 /** "Expired" or "Expires" with the date, highlighted when it needs attention. */
 function expiryLabel(expiresOn) {
   const text = `${expiresOn < today() ? 'Expired' : 'Expires'} ${formatDate(expiresOn)}`;
-  return el('span', { class: expiresOn <= today(SOON_DAYS) ? 'warn' : undefined }, text);
+  return el('span', { class: expiresOn <= today(SOON_DAYS) ? 'chip urgent' : 'chip' }, text);
 }
 
 function documentRow(item) {
@@ -48,14 +57,15 @@ function documentRow(item) {
   ];
   return el(
     'li',
-    { class: 'row' },
+    { class: 'file' },
+    sheet({ ...item, icon: iconOf(item.category) }),
     el(
       'div',
       {},
       el('a', { href: `#/documents/${item.id}` }, item.title),
       el('div', { class: 'muted' }, facts.join(' · ')),
+      ...(item.expiresOn ? [expiryLabel(item.expiresOn)] : []),
     ),
-    ...(item.expiresOn ? [el('div', { class: 'muted' }, expiryLabel(item.expiresOn))] : []),
   );
 }
 
@@ -64,7 +74,7 @@ export async function renderDocumentsPage(container, { user, trashed = false, me
     api.listDocuments({ trashed, member }),
     can(user, 'members.view') ? listMembers() : [],
   ]);
-  const list = el('ul', { class: 'list' });
+  const list = el('ul', { class: 'files' });
   const count = el('p', { class: 'muted', role: 'status' });
   const error = el('p', { class: 'form-error', role: 'alert' });
   const position = el('span', { class: 'muted' });
@@ -101,7 +111,6 @@ export async function renderDocumentsPage(container, { user, trashed = false, me
     'div',
     { class: 'filters' },
     field('search', 'Search', search),
-    select('category', 'Category', [['', 'All'], ...CATEGORIES]),
     select('member', 'Person', [
       ['', 'Everyone'],
       ...members.map(({ id, fullName }) => [id, fullName]),
@@ -121,6 +130,14 @@ export async function renderDocumentsPage(container, { user, trashed = false, me
     ]),
   );
   filters.member.value = member;
+  const boxes = lockers(
+    [
+      { value: '', label: 'Everything', icon: 'documents' },
+      ...CATEGORIES.map(([value, label]) => ({ value, label, icon: iconOf(value) })),
+    ],
+    () => load(1),
+  );
+  filters.category = boxes.state;
 
   function show(result) {
     list.replaceChildren(...result.documents.map(documentRow));
@@ -156,20 +173,23 @@ export async function renderDocumentsPage(container, { user, trashed = false, me
   const pager = el('div', { class: 'row' }, previous, position, next);
   show(first);
   container.replaceChildren(
-    el('h1', {}, trashed ? 'Trash' : 'Documents'),
-    el(
-      'p',
-      { class: 'lead' },
-      trashed
+    pageHeader({
+      title: trashed ? 'Trash' : 'Documents',
+      lead: trashed
         ? 'Documents stay here until someone deletes them for good.'
-        : `${user.familyName} · ${formatSize(first.usedBytes)} stored`,
-    ),
-    ...(can(user, 'documents.manage') && !trashed
-      ? [el('p', {}, el('a', { class: 'button-link', href: '#/documents/new' }, 'Add documents'))]
-      : []),
+        : `${user.familyName} · ${formatSize(first.usedBytes)} in the vault`,
+      actions:
+        can(user, 'documents.manage') && !trashed
+          ? [el('a', { class: 'button-link', href: '#/documents/new' }, 'Add documents')]
+          : [],
+      aside: vaultDoor(),
+    }),
+    boxes.element,
     controls,
     error,
-    card(null, count, list, pager),
+    count,
+    list,
+    pager,
     el(
       'p',
       { class: 'links' },
@@ -245,24 +265,38 @@ export async function renderDocumentPage(container, { user, id }) {
   ].filter(([, value]) => value);
 
   container.replaceChildren(
-    el('p', {}, el('a', { href: '#/documents' }, 'All documents')),
-    el('h1', {}, item.title),
-    ...(item.trashed ? [el('p', { class: 'lead' }, 'This document is in the trash.')] : []),
-    el('div', { class: 'actions preview' }, ...actions),
-    filePreview({
-      url: api.contentUrl(id, item.currentVersion),
-      mimeType: item.mimeType,
-      name: item.title,
+    pageHeader({
+      back: ['#/documents', 'All documents'],
+      title: item.title,
+      lead: item.trashed ? 'This document is in the trash.' : nameOf(CATEGORIES, item.category),
+      actions,
     }),
-    card(
-      'Details',
+    el(
+      'div',
+      { class: 'split' },
       el(
-        'dl',
-        { class: 'facts' },
-        ...facts.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, value)]),
+        'div',
+        { class: 'desk' },
+        filePreview({
+          url: api.contentUrl(id, item.currentVersion),
+          mimeType: item.mimeType,
+          name: item.title,
+        }),
+      ),
+      el(
+        'div',
+        {},
+        card(
+          'Details',
+          el(
+            'dl',
+            { class: 'facts' },
+            ...facts.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, value)]),
+          ),
+        ),
+        versionsSection(item, manage && !item.trashed, reload),
       ),
     ),
-    versionsSection(item, manage && !item.trashed, reload),
   );
 }
 
@@ -420,8 +454,7 @@ export async function renderDocumentAddPage(container, { user }) {
   const readPeople = addPeopleChoice(editor, members);
 
   container.replaceChildren(
-    el('p', {}, el('a', { href: '#/documents' }, 'Cancel')),
-    el('h1', {}, 'Add documents'),
+    pageHeader({ back: ['#/documents', 'Cancel'], title: 'Add documents', aside: vaultDoor() }),
     card(null, editor, progress.element),
   );
 }
@@ -447,8 +480,7 @@ export async function renderDocumentEditPage(container, { user, id }) {
   });
   const readPeople = addPeopleChoice(editor, members, item.members);
   container.replaceChildren(
-    el('p', {}, el('a', { href: `#/documents/${id}` }, 'Cancel')),
-    el('h1', {}, `Edit ${item.title}`),
+    pageHeader({ back: [`#/documents/${id}`, 'Cancel'], title: `Edit ${item.title}` }),
     card(null, editor),
   );
 }

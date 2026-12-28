@@ -1,3 +1,5 @@
+import { avatar } from './members.page.js';
+import { pageHeader } from '../js/components/page-header/page-header.js';
 import { toast } from '../js/components/toast/toast.js';
 import { confirmAction } from '../js/components/modal/modal.js';
 import { card } from '../js/components/cards/cards.js';
@@ -21,16 +23,25 @@ const can = (user, permission) => user.permissions.includes(permission);
 
 export async function renderPeoplePage(container, { user, onUserChange }) {
   const { users, assignableRoles } = await listPeople();
+  const side = [
+    ...(can(user, 'users.manage') ? [await invitationsSection(assignableRoles)] : []),
+    ...(can(user, 'family.manage') ? [familySection(user, onUserChange)] : []),
+  ];
   container.replaceChildren(
-    el('h1', {}, 'Accounts'),
-    el('p', { class: 'lead' }, user.familyName),
-    card(
-      'Who can log in',
-      el('ul', { class: 'list' }, ...users.map((person) => personRow(person, user))),
+    pageHeader({
+      title: 'Accounts',
+      lead: `${user.familyName} · who can log in and what they see`,
+    }),
+    el(
+      'div',
+      { class: 'split' },
+      card(
+        'Who can log in',
+        el('ul', { class: 'list' }, ...users.map((person) => personRow(person, user))),
+      ),
+      el('div', {}, ...side),
     ),
   );
-  if (can(user, 'users.manage')) container.append(await invitationsSection(assignableRoles));
-  if (can(user, 'family.manage')) container.append(familySection(user, onUserChange));
 }
 
 function personRow(person, user) {
@@ -43,12 +54,17 @@ function personRow(person, user) {
     { class: 'row' },
     el(
       'div',
-      {},
-      el('a', { href: `#/people/${person.id}` }, person.displayName),
-      person.id === user.id ? ' (you)' : '',
-      el('div', { class: 'muted' }, `${person.email} · ${state}`),
+      { class: 'member' },
+      avatar({ id: person.id, fullName: person.displayName }),
+      el(
+        'div',
+        {},
+        el('a', { href: `#/people/${person.id}` }, person.displayName),
+        person.id === user.id ? ' (you)' : '',
+        el('div', { class: 'muted' }, `${person.email} · ${state}`),
+      ),
     ),
-    el('span', {}, ROLE_NAMES[person.role]),
+    el('span', { class: 'chip' }, ROLE_NAMES[person.role]),
   );
 }
 
@@ -145,11 +161,18 @@ export async function renderPersonPage(container, { user, id }) {
     if (notice) toast(notice);
     const editable = current.canManage && can(user, 'users.manage');
     container.replaceChildren(
-      el('p', {}, el('a', { href: '#/people' }, 'All accounts')),
-      el('h1', {}, current.displayName),
-      el('p', { class: 'lead' }, `${current.email} · ${ROLE_NAMES[current.role]}`),
-      ...(editable ? [detailsSection(current), accessSection(current)] : []),
-      permissionsSection(current),
+      pageHeader({
+        back: ['#/people', 'All accounts'],
+        title: current.displayName,
+        lead: `${current.email} · ${ROLE_NAMES[current.role]}`,
+        media: avatar({ id: current.id, fullName: current.displayName }, true),
+      }),
+      el(
+        'div',
+        { class: 'split' },
+        permissionsSection(current),
+        el('div', {}, ...(editable ? [detailsSection(current), accessSection(current)] : [])),
+      ),
     );
   }
 

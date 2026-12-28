@@ -6,7 +6,8 @@ let nextId = 0;
 /**
  * Builds a form with labels, error messages and a submit button.
  * `fields`: [{ name, label, hint, options, ...input attributes }]. `options` is a list of
- * [value, text] pairs and makes the field a select; `rows` makes it a text area.
+ * [value, text] pairs and makes the field a select; `rows` makes it a text area; the type
+ * `switch` turns something on or off and gives a boolean.
  * Fields are required unless `required: null` is given. `onSubmit(values)` may throw an
  * ApiError; its field messages appear under the inputs and others above the button.
  */
@@ -25,6 +26,7 @@ export function form({ fields, submitLabel, onSubmit }) {
         required: '',
         'aria-describedby': `${id}-hint ${id}-error`,
         ...attributes,
+        ...(attributes.type === 'switch' && { type: 'checkbox', role: 'switch', required: null }),
       },
       ...(options ?? []).map(([value, text]) => el('option', { value }, text)),
     );
@@ -56,12 +58,14 @@ export function form({ fields, submitLabel, onSubmit }) {
     formError.textContent = error && !shown ? error.message : '';
   }
 
+  const read = (input) => (input.getAttribute('role') === 'switch' ? input.checked : input.value);
+
   async function submit(event) {
     event.preventDefault();
     showErrors(null);
     button.disabled = true;
     try {
-      const values = [...inputs].map(([name, { input }]) => [name, input.value]);
+      const values = [...inputs].map(([name, { input }]) => [name, read(input)]);
       await onSubmit(Object.fromEntries(values));
     } catch (error) {
       showErrors(error);
@@ -72,7 +76,9 @@ export function form({ fields, submitLabel, onSubmit }) {
 
   const element = el('form', { onsubmit: submit }, ...rows, formError, button);
   for (const { name, value } of fields) {
-    if (value !== undefined && value !== null) inputs.get(name).input.value = value;
+    const { input } = inputs.get(name);
+    if (typeof value === 'boolean') input.checked = value;
+    else if (value !== undefined && value !== null) input.value = value;
   }
   return element;
 }

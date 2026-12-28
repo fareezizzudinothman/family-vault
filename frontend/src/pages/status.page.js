@@ -1,3 +1,4 @@
+import { gate } from '../js/components/gate/gate.js';
 import { getSystemStatus } from '../js/services/health.service.js';
 import { el } from '../js/utils/dom.js';
 
@@ -41,6 +42,6 @@ export function renderStatusPage(container) {
     button.disabled = false;
   }
 
-  container.replaceChildren(el('h1', {}, 'System status'), summary, list, button, back);
+  container.replaceChildren(gate(el('h1', {}, 'System status'), summary, list, button, back));
   return refresh();
 }

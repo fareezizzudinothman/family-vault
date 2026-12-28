@@ -1,10 +1,12 @@
+import { pageHeader } from '../js/components/page-header/page-header.js';
+import { prefersStill } from '../js/components/animations/motion.js';
 import { toast, toastProblem } from '../js/components/toast/toast.js';
 import { dropZone, uploadProgress } from '../js/components/upload/upload.js';
 import { confirmAction } from '../js/components/modal/modal.js';
 import { card } from '../js/components/cards/cards.js';
 import { form } from '../js/components/form.js';
 import { addPeopleChoice, splitTags } from '../js/components/people-choice.js';
-import { openSlideshow } from '../js/components/slideshow.js';
+import { openSlideshow } from '../js/components/gallery/slideshow.js';
 import * as api from '../js/services/gallery.service.js';
 import { listMembers } from '../js/services/members.service.js';
 import { el } from '../js/utils/dom.js';
@@ -50,6 +52,11 @@ export function thumbnail(item) {
     : el('span', { class: 'no-thumbnail' }, 'Video');
 }
 
+/** What the gallery showed last, to go to the next one from a single photo. */
+let sequence = [];
+/** The photo that was pressed and where it was, so it can grow from there. */
+let opened = null;
+
 function mediaTile(item) {
   const marks = [
     ...(item.kind === 'video' ? ['▶'] : []),
@@ -58,8 +65,18 @@ function mediaTile(item) {
   ];
   return el(
     'a',
-    { class: 'photo', href: `#/gallery/${item.id}`, 'aria-label': describe(item) },
+    {
+      class: 'photo',
+      href: `#/gallery/${item.id}`,
+      'aria-label': describe(item),
+      onclick: ({ currentTarget }) => {
+        opened = { id: item.id, from: currentTarget.getBoundingClientRect() };
+      },
+    },
     thumbnail(item),
+    ...(item.caption
+      ? [el('span', { class: 'photo-caption', 'aria-hidden': 'true' }, item.caption)]
+      : []),
     ...(marks.length
       ? [el('span', { class: 'marks', 'aria-hidden': 'true' }, marks.join(' '))]
       : []),
@@ -166,6 +183,7 @@ export async function renderGalleryPage(container, options) {
     items = page === 1 ? result.media : [...items, ...result.media];
     count.textContent = `${result.total} ${result.total === 1 ? 'item' : 'items'}`;
     more.hidden = page >= result.pages;
+    sequence = items;
     slideshow.hidden = !items.some(({ kind }) => kind === 'photo');
     drawGrid();
   }
@@ -251,20 +269,20 @@ export async function renderGalleryPage(container, options) {
     (trashed ? 'These stay here until someone deletes them for good.' : user.familyName);
   show(first);
   container.replaceChildren(
-    ...(album ? [el('p', {}, el('a', { href: '#/gallery/albums' }, 'All albums'))] : []),
-    el('h1', {}, title),
-    el('p', { class: 'lead' }, album?.visibility === 'private' ? `${lead} · Only me` : lead),
-    el(
-      'div',
-      { class: 'actions quick' },
-      ...(manage && !trashed
-        ? [link(albumId ? `#/gallery/albums/${albumId}/add` : '#/gallery/new', 'Add photos')]
-        : []),
-      ...(albumId || trashed ? [] : [link('#/gallery/albums', 'Albums')]),
-      ...(album && manage ? [link(`#/gallery/albums/${albumId}/edit`, 'Edit album')] : []),
-      slideshow,
-      ...(manage && !trashed ? [selectButton] : []),
-    ),
+    pageHeader({
+      back: album ? ['#/gallery/albums', 'All albums'] : null,
+      title,
+      lead: album?.visibility === 'private' ? `${lead} · Only me` : lead,
+      actions: [
+        ...(manage && !trashed
+          ? [link(albumId ? `#/gallery/albums/${albumId}/add` : '#/gallery/new', 'Add photos')]
+          : []),
+        ...(albumId || trashed ? [] : [link('#/gallery/albums', 'Albums')]),
+        ...(album && manage ? [link(`#/gallery/albums/${albumId}/edit`, 'Edit album')] : []),
+        slideshow,
+        ...(manage && !trashed ? [selectButton] : []),
+      ],
+    }),
     controls,
     error,
     bar,
@@ -356,11 +374,13 @@ export async function renderMediaPage(container, { user, id }) {
   ].filter(([, value]) => value);
 
   container.replaceChildren(
-    el('p', {}, el('a', { href: '#/gallery' }, 'Photos and videos')),
-    el('h1', {}, describe(item)),
-    ...(item.trashed ? [el('p', { class: 'lead' }, 'This is in the trash.')] : []),
-    el('div', { class: 'preview' }, viewer(item)),
-    el('div', { class: 'actions quick' }, ...actions),
+    pageHeader({
+      back: ['#/gallery', 'Photos and videos'],
+      title: describe(item),
+      lead: item.trashed ? 'This is in the trash.' : formatClockTime(item.takenAt),
+      actions,
+    }),
+    stage(item),
     card(
       'Details',
       el(
@@ -381,6 +401,79 @@ export async function renderMediaPage(container, { user, id }) {
           : []),
       ),
     ),
+  );
+}
+
+/** The photo in the dark, with the ones around it. Arrow keys go to the next one. */
+function stage(item) {
+  const view = viewer(item);
+  const index = sequence.findIndex(({ id }) => id === item.id);
+  const address = (other) => `#/gallery/${other.id}`;
+  const turn = (other, className, sign, label) =>
+    other
+      ? [
+          el(
+            'a',
+            { class: `stage-turn ${className}`, href: address(other), 'aria-label': label },
+            sign,
+          ),
+        ]
+      : [];
+  const [before, after] = index < 0 ? [] : [sequence[index - 1], sequence[index + 1]];
+  const nearby = index < 0 ? [] : sequence.slice(Math.max(0, index - 4), index + 5);
+  if (view.matches('img')) growFrom(item.id, view);
+
+  const onKey = (event) => {
+    if (!view.isConnected) return document.removeEventListener('keydown', onKey);
+    if (event.target.closest?.('input, select, textarea, video, dialog')) return;
+    const other = { ArrowLeft: before, ArrowRight: after }[event.key];
+    if (other) location.hash = address(other);
+  };
+  document.addEventListener('keydown', onKey);
+  return el(
+    'div',
+    { class: 'stage' },
+    el('div', { class: 'stage-view' }, view),
+    ...turn(before, 'previous', '‹', 'Previous'),
+    ...turn(after, 'next', '›', 'Next'),
+    ...(nearby.length > 1
+      ? [
+          el(
+            'nav',
+            { class: 'film', 'aria-label': 'Nearby' },
+            ...nearby.map((other) =>
+              el(
+                'a',
+                {
+                  href: address(other),
+                  'aria-label': describe(other),
+                  'aria-current': other.id === item.id ? 'true' : null,
+                },
+                thumbnail(other),
+              ),
+            ),
+          ),
+        ]
+      : []),
+  );
+}
+
+/** Lets the photo grow out of the small one that was pressed in the gallery. */
+async function growFrom(id, image) {
+  const from = opened?.id === id ? opened.from : null;
+  opened = null;
+  if (!from || prefersStill()) return;
+  await image.decode().catch(() => {});
+  const to = image.getBoundingClientRect();
+  if (!to.width) return;
+  const [x, y] = [from.left - to.left, from.top - to.top];
+  const scale = Math.max(from.width / to.width, from.height / to.height);
+  image.animate(
+    [
+      { transformOrigin: '0 0', transform: `translate(${x}px, ${y}px) scale(${scale})` },
+      { transformOrigin: '0 0' },
+    ],
+    { duration: 420, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
   );
 }
 
@@ -438,8 +531,7 @@ export async function renderMediaEditPage(container, { user, id }) {
   });
   const readPeople = addPeopleChoice(editor, members, item.members, 'Who is in it');
   container.replaceChildren(
-    el('p', {}, el('a', { href: `#/gallery/${id}` }, 'Cancel')),
-    el('h1', {}, 'Edit details'),
+    pageHeader({ back: [`#/gallery/${id}`, 'Cancel'], title: 'Edit details' }),
     el('div', { class: 'edit-thumbnail' }, thumbnail(item)),
     card(null, editor),
   );
@@ -519,8 +611,7 @@ export async function renderMediaAddPage(container, { albumId }) {
   followAlbum();
 
   container.replaceChildren(
-    el('p', {}, el('a', { href: back }, 'Back')),
-    el('h1', {}, 'Add photos and videos'),
+    pageHeader({ back: [back, 'Back'], title: 'Add photos and videos' }),
     card(null, editor, progress.element, problems),
   );
 }
@@ -534,12 +625,12 @@ async function addPoster(id, file) {
 export async function renderAlbumsPage(container, { user }) {
   const albums = await api.listAlbums();
   container.replaceChildren(
-    el('p', {}, el('a', { href: '#/gallery' }, 'Photos and videos')),
-    el('h1', {}, 'Albums'),
-    el('p', { class: 'lead' }, user.familyName),
-    ...(can(user, 'gallery.manage')
-      ? [el('p', {}, link('#/gallery/albums/new', 'New album'))]
-      : []),
+    pageHeader({
+      back: ['#/gallery', 'Photos and videos'],
+      title: 'Albums',
+      lead: user.familyName,
+      actions: can(user, 'gallery.manage') ? [link('#/gallery/albums/new', 'New album')] : [],
+    }),
     albums.length
       ? el(
           'div',
@@ -603,8 +694,10 @@ export async function renderAlbumEditPage(container, { id }) {
     if (await attempt(() => api.deleteAlbum(id))) location.hash = '#/gallery/albums';
   });
   container.replaceChildren(
-    el('p', {}, el('a', { href: `#/gallery/albums${id ? `/${id}` : ''}` }, 'Cancel')),
-    el('h1', {}, id ? 'Edit album' : 'New album'),
+    pageHeader({
+      back: [`#/gallery/albums${id ? `/${id}` : ''}`, 'Cancel'],
+      title: id ? 'Edit album' : 'New album',
+    }),
     card(null, editor),
     ...(id ? [remove] : []),
   );

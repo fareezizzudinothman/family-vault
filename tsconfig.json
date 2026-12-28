@@ -18,5 +18,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["backend", "databases", "tests", "*.config.ts"]
+  "include": ["backend", "databases", "tests", "scripts", "*.config.ts"]
 }

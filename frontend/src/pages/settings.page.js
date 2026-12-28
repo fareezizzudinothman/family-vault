@@ -1,3 +1,4 @@
+import { pageHeader, withStops } from '../js/components/page-header/page-header.js';
 import { toast } from '../js/components/toast/toast.js';
 import { confirmAction } from '../js/components/modal/modal.js';
 import { card } from '../js/components/cards/cards.js';
@@ -14,10 +15,6 @@ const MODULE_NAMES = {
   children: 'Children',
   insurance: 'Insurance',
 };
-const ON_OFF = [
-  ['on', 'On'],
-  ['off', 'Off'],
-];
 const CURRENCIES = ['MYR', 'SGD', 'IDR', 'BND', 'THB', 'USD', 'EUR', 'GBP', 'AUD', 'SAR'];
 
 const facts = (rows) =>
@@ -60,9 +57,7 @@ export async function renderSettingsPage(container, { onChange }) {
     ...new Set([settings.general.timezone, 'UTC', ...Intl.supportedValuesOf('timeZone')]),
   ].sort();
 
-  container.replaceChildren(
-    el('h1', {}, 'Settings'),
-    el('p', { class: 'lead' }, 'These apply to everyone who uses this app.'),
+  const cards = [
     part('General', 'general', null, [
       { name: 'appName', label: 'Name of the app', maxlength: '40' },
       { name: 'timezone', label: 'Time zone', options: timezones.map((zone) => [zone, zone]) },
@@ -100,13 +95,9 @@ export async function renderSettingsPage(container, { onChange }) {
       Object.entries(MODULE_NAMES).map(([name, label]) => ({
         name,
         label,
-        options: ON_OFF,
-        value: settings.modules[name] ? 'on' : 'off',
+        type: 'switch',
       })),
-      async (values) => {
-        const next = Object.fromEntries(
-          Object.entries(values).map(([name, value]) => [name, value === 'on']),
-        );
+      async (next) => {
         const off = Object.keys(next).filter((name) => settings.modules[name] && !next[name]);
         const names = off.map((name) => MODULE_NAMES[name]).join(', ');
         if (
@@ -173,6 +164,10 @@ export async function renderSettingsPage(container, { onChange }) {
     ]),
     storageSection(system),
     databaseSection(system.database),
+  ];
+  container.replaceChildren(
+    pageHeader({ title: 'Settings', lead: 'These apply to everyone who uses this app.' }),
+    withStops(cards),
   );
 }
 

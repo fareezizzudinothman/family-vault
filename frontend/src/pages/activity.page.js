@@ -1,7 +1,9 @@
+import { pageHeader } from '../js/components/page-header/page-header.js';
+import { timeline } from '../js/components/timeline/timeline.js';
 import { card } from '../js/components/cards/cards.js';
 import { listActivity } from '../js/services/people.service.js';
 import { el } from '../js/utils/dom.js';
-import { formatDateTime, ROLE_NAMES } from '../js/utils/format.js';
+import { formatDay, formatTime, ROLE_NAMES } from '../js/utils/format.js';
 
 const ACTIONS = {
   'auth.login': 'Logged in',
@@ -85,20 +87,22 @@ function describeDetails({ relatedId, ...details }) {
 export const describeAction = ({ action, actorName, targetName }) =>
   `${actorName ?? targetName ?? 'System'}: ${ACTIONS[action] ?? action}`;
 
-function entryRow({ action, actorName, targetName, details, ip, createdAt }) {
-  const facts = [formatDateTime(createdAt), ip, describeDetails(details)].filter(Boolean);
-  return el(
-    'li',
-    {},
-    el('strong', {}, actorName ?? targetName ?? 'System'),
-    `: ${ACTIONS[action] ?? action}`,
-    actorName && targetName ? ` (${targetName})` : '',
-    el('div', { class: 'muted' }, facts.join(' · ')),
-  );
+function entryStop({ action, actorName, targetName, details, ip, createdAt }) {
+  return {
+    title: el(
+      'span',
+      {},
+      el('strong', {}, actorName ?? targetName ?? 'System'),
+      `: ${ACTIONS[action] ?? action}`,
+      actorName && targetName ? ` (${targetName})` : '',
+    ),
+    when: [formatTime(createdAt), ip, describeDetails(details)].filter(Boolean).join(' · '),
+  };
 }
 
 export async function renderActivityPage(container) {
-  const list = el('ul', { class: 'list' });
+  const list = el('div');
+  const entries = [];
   const error = el('p', { class: 'form-error', role: 'alert' });
   const more = el('button', { type: 'button', class: 'secondary' }, 'Show older');
   let next = null;
@@ -107,7 +111,14 @@ export async function renderActivityPage(container) {
     more.disabled = true;
     try {
       const page = await listActivity(next);
-      list.append(...page.entries.map(entryRow));
+      entries.push(...page.entries);
+      const days = Map.groupBy(entries, ({ createdAt }) => formatDay(createdAt));
+      list.replaceChildren(
+        ...[...days].flatMap(([day, found]) => [
+          el('h2', { class: 'day' }, day),
+          timeline(found.map(entryStop)),
+        ]),
+      );
       next = page.next;
       more.hidden = !next;
       error.textContent = '';
@@ -119,8 +130,7 @@ export async function renderActivityPage(container) {
 
   more.addEventListener('click', load);
   container.replaceChildren(
-    el('h1', {}, 'Activity'),
-    el('p', { class: 'lead' }, 'Logins and account changes, newest first.'),
+    pageHeader({ title: 'Activity', lead: 'Logins and changes, newest first.' }),
     card(null, list, error, more),
   );
   await load();

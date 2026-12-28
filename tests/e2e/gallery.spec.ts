@@ -77,6 +77,18 @@ test('add photos and a video, sort them into albums and watch them', async ({ pa
   await page.keyboard.press('Escape');
   await expect(page.locator('dialog')).toHaveCount(0);
 
+  // From one photo to the next, and back to the album.
+  await page.locator('.photo').first().click();
+  await page.waitForTimeout(500);
+  await expect(page.locator('.film a')).toHaveCount(3);
+  await expect(page.locator('.film a[aria-current]')).toHaveCount(1);
+  const address = page.url();
+  await page.keyboard.press('ArrowRight');
+  await expect(page).not.toHaveURL(address);
+  await page.getByRole('link', { name: 'Previous' }).click();
+  await expect(page).toHaveURL(address);
+  await page.getByRole('link', { name: title }).click();
+
   await page.getByLabel('Show', { exact: true }).selectOption('video');
   await expect(page.getByText('1 item', { exact: true })).toBeVisible();
   await page.locator('.photo').click();

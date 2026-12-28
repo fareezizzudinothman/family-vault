@@ -60,6 +60,11 @@ test('explore the family tree and save it', async ({ page }, info) => {
   await expect(tree.getByText('F', { exact: true })).toHaveCount(2); // Fatimah and Farid
   await page.screenshot({ path: info.outputPath('tree.png') });
 
+  // Someone's own line stays bright: Salmah is not an ancestor or descendant of Aminah.
+  await tree.getByRole('link', { name: 'Aminah' }).focus();
+  await expect(tree.locator('a.related')).toHaveCount(5);
+  await expect(tree.getByRole('link', { name: 'Salmah' })).not.toHaveClass(/related/);
+
   await page.getByRole('button', { name: 'Hide descendants of Ahmad' }).press('Enter');
   await expect(tree.getByRole('link')).toHaveCount(6);
   await expect(page.getByRole('button', { name: 'Show descendants of Ahmad' })).toBeFocused();

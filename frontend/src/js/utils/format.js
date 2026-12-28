@@ -11,6 +11,13 @@ function format(date, options) {
 export const formatDateTime = (value) =>
   format(new Date(value), { timeStyle: 'short', timeZone: settings.timezone });
 
+/** Only the day, or only the time, of a moment. */
+export const formatDay = (value) => format(new Date(value), { timeZone: settings.timezone });
+export const formatTime = (value) =>
+  new Intl.DateTimeFormat(undefined, { timeStyle: 'short', timeZone: settings.timezone }).format(
+    new Date(value),
+  );
+
 /** For dates without a time, such as birthdays: `YYYY-MM-DD`. */
 export const formatDate = (value) => format(new Date(`${value}T00:00:00Z`), { timeZone: 'UTC' });
 

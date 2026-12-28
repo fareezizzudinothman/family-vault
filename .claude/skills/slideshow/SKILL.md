@@ -5,6 +5,6 @@ description: Change or debug the Family Vault slideshow. Use when slides do not 
 
 # Slideshow
 
-`openSlideshow(photos)` in `frontend/src/js/components/slideshow.js` takes gallery items and shows their previews in a full-screen dialog, five seconds each. The gallery passes only the photos loaded so far, without videos.
+`openSlideshow(photos)` in `frontend/src/js/components/gallery/slideshow.js` takes gallery items and shows their previews in a full-screen dialog, five seconds each. The gallery passes only the photos loaded so far, without videos.
 
 Closing, or going to another page, stops the timer and removes the dialog. Test: `npx playwright test gallery`.

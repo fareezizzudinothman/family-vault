@@ -24,6 +24,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "screenshots": "tsx --env-file-if-exists=.env scripts/ui-screenshots.ts",
     "test:db": "docker compose --profile test up -d --wait postgres-test",
     "test": "npm run -s test:db && vitest run",
     "test:unit": "vitest run tests/unit",

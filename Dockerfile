@@ -2,7 +2,8 @@
 FROM node:24-alpine AS dependencies
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+# npm only skips an optional package that it cannot download, so check that sharp works.
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && node -e "import('sharp')"
 
 FROM node:24-alpine AS build
 WORKDIR /app

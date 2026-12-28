@@ -1,29 +1,67 @@
-/* A long form in steps. */
+/* A long form in steps: a journey with a stop for each. */
 
 .wizard-steps {
   display: flex;
-  gap: 0.5rem;
-  margin: 0;
+  margin: 0.25rem 0 0.5rem;
   padding: 0;
   list-style: none;
 }
 
 .wizard-steps li {
+  position: relative;
+  display: grid;
   flex: 1;
-  padding-top: 0.5rem;
-  border-top: 4px solid var(--border);
+  justify-items: center;
+  gap: 0.5rem;
   color: var(--muted);
-  font-size: 0.875rem;
+  text-align: center;
 }
 
-.wizard-steps li.done,
-.wizard-steps [aria-current] {
-  border-top-color: var(--tone);
+.wizard-steps li::before {
+  content: '';
+  z-index: 1;
+  width: 2rem;
+  height: 2rem;
+  border: 6px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+/* The way to the next stop. */
+.wizard-steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(1rem - 4px);
+  left: 50%;
+  width: 100%;
+  height: 8px;
+  background: var(--border);
+}
+
+.wizard-steps li.done::before,
+.wizard-steps [aria-current]::before {
+  border-color: var(--line);
+}
+
+.wizard-steps li.done::before {
+  background: var(--line);
+}
+
+.wizard-steps li.done::after {
+  background: var(--line) !important;
+}
+
+.wizard-steps [aria-current]::before {
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--line) 30%, transparent);
 }
 
 .wizard-steps [aria-current] {
   color: var(--text);
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.wizard > p.muted {
+  margin: 1rem 0 1.25rem;
 }
 
 .wizard > button {

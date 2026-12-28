@@ -8,45 +8,104 @@
     --glide: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
-  /* Opening a page: its parts arrive one after the other. */
-  .entering > *,
-  .entering > .bento > *,
-  .entering :is(.tile, .policy, .album) {
+  /* The train in the menu travels to the page that was opened. */
+  .train.moving {
+    transition: translate 0.55s cubic-bezier(0.5, 0, 0.15, 1);
+  }
+
+  .app-nav a[aria-current] .stop {
+    transition: color 0.2s 0.35s;
+  }
+
+  /* Opening a page: the sign's line is laid first, then the parts arrive. */
+  .entering .sign-track::before {
+    transform-origin: left;
+    animation: grow 0.6s var(--glide) backwards;
+  }
+
+  .entering .sign-stop {
+    animation: pull-in 0.65s var(--glide) backwards;
+  }
+
+  .entering :is(.sign-body, .concourse-top) > * {
+    animation: arrive 0.45s 0.15s var(--glide) backwards;
+  }
+
+  .entering > :not(.sign, .concourse),
+  .entering :is(.split, .with-stops) > * > .card,
+  .entering :is(.person, .file, .policy, .album, .locker) {
     animation: arrive 0.5s var(--glide) backwards;
   }
 
-  .entering > .bento {
-    animation: none;
+  .entering :nth-child(2) {
+    animation-delay: 0.08s;
   }
 
-  .entering > :nth-child(2),
-  .bento > :nth-child(2),
-  :is(.tile, .policy, .album):nth-child(2) {
-    animation-delay: 0.05s;
+  .entering :nth-child(3) {
+    animation-delay: 0.14s;
   }
 
-  .entering > :nth-child(3),
-  .bento > :nth-child(3),
-  :is(.tile, .policy, .album):nth-child(3) {
-    animation-delay: 0.1s;
-  }
-
-  .entering > :nth-child(4),
-  .bento > :nth-child(4),
-  :is(.tile, .policy, .album):nth-child(4) {
-    animation-delay: 0.15s;
-  }
-
-  .entering > :nth-child(5),
-  .bento > :nth-child(5),
-  :is(.tile, .policy, .album):nth-child(5) {
+  .entering :nth-child(4) {
     animation-delay: 0.2s;
   }
 
-  .entering > :nth-child(n + 6),
-  .bento > :nth-child(n + 6),
-  :is(.tile, .policy, .album):nth-child(n + 6) {
-    animation-delay: 0.25s;
+  .entering :nth-child(n + 5) {
+    animation-delay: 0.26s;
+  }
+
+  .entering .board .due {
+    animation: flip 0.45s var(--glide) backwards;
+  }
+
+  .entering .timeline li::before {
+    transform-origin: top;
+    animation: fall 0.6s 0.3s var(--glide) backwards;
+  }
+
+  /* The lines of the map and of the login page are drawn. */
+  .map-line,
+  .gate-line {
+    animation: draw 1.1s 0.1s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+  }
+
+  .map-ring,
+  .map-icon,
+  .map-label,
+  .map-detail,
+  .map-train {
+    animation: appear 0.4s 0.9s backwards;
+  }
+
+  .map-stop,
+  .map-line,
+  .map-ring {
+    transition:
+      opacity 0.2s,
+      stroke-width 0.2s,
+      fill 0.2s;
+  }
+
+  .tree.drawing .tree-line {
+    stroke-dasharray: 1;
+    animation: draw 1.2s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+  }
+
+  .tree.drawing :is(a, .tree-toggle) {
+    animation: appear 0.5s 0.35s backwards;
+  }
+
+  .tree :is(a, .tree-line) {
+    transition: opacity 0.2s;
+  }
+
+  .tree .tree-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulse 2.4s ease-out infinite;
+  }
+
+  .vault-wheel {
+    animation: unlock 1.4s 0.2s cubic-bezier(0.6, 0, 0.2, 1) backwards;
   }
 
   .entering .bar {
@@ -73,40 +132,60 @@
   }
 
   /* Things that can be opened lift a little, and buttons give way. */
-  :is(.tile, .policy, .button-link, button, .album img, .photo img, .app-nav a, .icon, .chip) {
+  :is(
+    .person,
+    .file,
+    .policy,
+    .album,
+    .locker,
+    .button-link,
+    button,
+    .photo img,
+    .person img,
+    .icon
+  ),
+  .photo-caption,
+  .film a,
+  .album::before,
+  .album::after,
+  .stage-turn,
+  input[role='switch'],
+  input[role='switch']::before {
     transition:
-      transform 0.25s var(--glide),
+      transform 0.3s var(--glide),
+      opacity 0.2s,
       background-color 0.2s,
       border-color 0.2s,
-      box-shadow 0.25s;
+      box-shadow 0.3s;
   }
 
   @media (hover: hover) {
-    :is(.tile, .policy):hover {
-      border-color: var(--tone);
-      box-shadow: 0 0.5rem 1.25rem -0.75rem color-mix(in oklab, var(--tone) 60%, transparent);
-      transform: translateY(-3px);
+    :is(.person, .file, .policy):hover {
+      box-shadow: 0 1.25rem 2rem -1rem rgb(16 27 65 / 45%);
+      transform: translateY(-5px);
     }
 
-    .tile:hover .icon,
-    .policy:hover .icon {
-      transform: scale(1.12) rotate(-6deg);
+    :is(.photo, .person):hover img {
+      transform: scale(1.06);
     }
 
-    :is(.photo, .album):hover img {
-      transform: scale(1.05);
+    .album:hover::before {
+      transform: rotate(7deg) translateX(3%);
     }
 
-    .app-nav a:not([aria-current]):hover {
-      background: color-mix(in oklab, var(--tone) 8%, transparent);
+    .album:hover::after {
+      transform: rotate(-6deg) translateX(-3%);
     }
 
-    .app-nav a:hover .icon {
-      transform: scale(1.12);
+    .file:hover .sheet .icon,
+    .locker:hover .icon,
+    .app-nav a:hover .stop .icon,
+    .stage-turn:hover {
+      transform: scale(1.15);
     }
   }
 
-  :is(button, .button-link, .tile, .policy, .app-nav a):active:not(:disabled) {
+  :is(button, .button-link, .person, .file, .policy, .stop, .stage-turn):active:not(:disabled) {
     transform: scale(0.97);
   }
 
@@ -115,11 +194,14 @@
   }
 
   .select-bar,
-  .modal[open],
   .toast,
   .dropdown-list,
   .wizard-step {
     animation: arrive 0.3s var(--glide);
+  }
+
+  .modal[open] {
+    animation: pop 0.35s var(--glide);
   }
 
   .drawer[open] {
@@ -143,8 +225,8 @@
     }
   }
 
-  dialog.slideshow img {
-    animation: appear 0.4s;
+  dialog.slideshow > img {
+    animation: zoom 6s ease-out;
   }
 
   /* The house: a calm scene, slow enough not to distract. */
@@ -237,5 +319,60 @@
 
   to {
     transform: rotate(1.2deg);
+  }
+}
+
+@keyframes pull-in {
+  from {
+    transform: translateX(-9rem);
+  }
+}
+
+@keyframes flip {
+  from {
+    opacity: 0;
+    transform: perspective(40rem) rotateX(-80deg);
+  }
+}
+
+@keyframes fall {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.16, 1.2);
+  }
+}
+
+@keyframes unlock {
+  from {
+    transform: rotate(-200deg);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes zoom {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+
+  8% {
+    opacity: 1;
   }
 }

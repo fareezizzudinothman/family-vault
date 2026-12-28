@@ -38,6 +38,8 @@ import { renderTreePage } from '../pages/tree.page.js';
 import { renderDashboardPage } from '../pages/dashboard.page.js';
 import { renderSettingsPage } from '../pages/settings.page.js';
 import { drawNavigation } from './components/navigation/navigation.js';
+import { gate } from './components/gate/gate.js';
+import { pageHeader } from './components/page-header/page-header.js';
 import { loadSettings, settings } from './core/settings.js';
 import { getSessionUser, logout } from './services/auth.service.js';
 import { el } from './utils/dom.js';
@@ -206,7 +208,9 @@ function showNav(path) {
   const shown = links.map((link) => ({ ...link, current: isCurrent(link) }));
   drawNavigation(nav, shown);
   // Each section has its own colour.
-  main.className = `tone-${shown.find(({ current }) => current)?.tone ?? 'home'}`;
+  const section = shown.find(({ current }) => current) ?? NAV[0];
+  main.className = `tone-${section.tone}`;
+  main.dataset.icon = section.icon;
 }
 
 function showLogin(notice) {
@@ -214,10 +218,13 @@ function showLogin(notice) {
 }
 
 function showProblem(error) {
-  newView().append(
-    el('h1', {}, 'This page cannot be shown'),
+  const content = [
     el('p', { class: 'lead', role: 'alert' }, error.message),
     el('p', { class: 'links' }, el('a', { href: '#/' }, 'Go to the start page')),
+  ];
+  const title = 'This page cannot be shown';
+  newView().append(
+    ...(user ? [pageHeader({ title }), ...content] : [gate(el('h1', {}, title), ...content)]),
   );
 }
 

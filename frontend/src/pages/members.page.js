@@ -1,3 +1,6 @@
+import { pageHeader, withStops } from '../js/components/page-header/page-header.js';
+import { people, personCard } from '../js/components/person-card/person-card.js';
+import { openDrawer } from '../js/components/drawer/drawer.js';
 import { timeline } from '../js/components/timeline/timeline.js';
 import { toast, toastProblem } from '../js/components/toast/toast.js';
 import { confirmAction } from '../js/components/modal/modal.js';
@@ -46,29 +49,23 @@ function lifeSummary({ dateOfBirth, dateOfDeath }) {
     : 'Date of birth not given';
 }
 
-function memberRow(member, extra) {
-  return el(
-    'li',
-    { class: 'row' },
-    el(
-      'div',
-      { class: 'member' },
-      avatar(member),
-      el(
-        'div',
-        {},
-        el('a', { href: `#/members/${member.id}` }, member.fullName),
-        member.nickname ? ` (${member.nickname})` : '',
-        el('div', { class: 'muted' }, lifeSummary(member)),
-      ),
-    ),
-    ...(extra ? [extra] : []),
-  );
-}
+const memberCard = (member, lines, action) =>
+  personCard({
+    href: `#/members/${member.id}`,
+    name: member.fullName,
+    picture: avatar(member),
+    lines,
+    action,
+  });
+
+const shortLife = ({ dateOfBirth, dateOfDeath }) =>
+  dateOfDeath
+    ? [dateOfBirth, dateOfDeath].map((date) => date?.slice(0, 4) ?? '?').join(' – ')
+    : dateOfBirth && `${ageAt(dateOfBirth)} years old`;
 
 export async function renderMembersPage(container, { user, archived = false }) {
   const members = await api.listMembers(archived);
-  const list = el('ul', { class: 'list' });
+  const list = people([]);
   const search = el('input', { type: 'search', id: 'member-search' });
 
   function show() {
@@ -76,7 +73,9 @@ export async function renderMembersPage(container, { user, archived = false }) {
     const found = members.filter(({ fullName, nickname }) =>
       `${fullName} ${nickname ?? ''}`.toLowerCase().includes(wanted),
     );
-    list.replaceChildren(...found.map((member) => memberRow(member)));
+    list.replaceChildren(
+      ...found.map((member) => memberCard(member, [member.nickname, shortLife(member)])),
+    );
     if (found.length === 0) {
       list.append(el('li', { class: 'muted' }, wanted ? 'Nobody matches.' : 'Nobody here yet.'));
     }
@@ -85,13 +84,25 @@ export async function renderMembersPage(container, { user, archived = false }) {
   show();
 
   container.replaceChildren(
-    el('h1', {}, archived ? 'Archived family members' : 'Family members'),
-    el('p', { class: 'lead' }, user.familyName),
-    ...(can(user, 'members.manage') && !archived
-      ? [el('p', {}, el('a', { class: 'button-link', href: '#/members/new' }, 'Add a person'))]
-      : []),
-    el('div', { class: 'field' }, el('label', { for: 'member-search' }, 'Search by name'), search),
-    card(null, list),
+    pageHeader({
+      title: archived ? 'Archived family members' : 'Family members',
+      lead: `${user.familyName} · ${members.length} ${members.length === 1 ? 'person' : 'people'}`,
+      actions:
+        can(user, 'members.manage') && !archived
+          ? [el('a', { class: 'button-link', href: '#/members/new' }, 'Add a person')]
+          : [],
+    }),
+    el(
+      'div',
+      { class: 'filters' },
+      el(
+        'div',
+        { class: 'field' },
+        el('label', { for: 'member-search' }, 'Search by name'),
+        search,
+      ),
+    ),
+    list,
     el(
       'p',
       { class: 'links' },
@@ -131,67 +142,71 @@ export async function renderMemberPage(container, { user, id }) {
   ];
 
   container.replaceChildren(
-    el('p', {}, el('a', { href: '#/members' }, 'All family members')),
+    pageHeader({
+      back: ['#/members', 'All family members'],
+      title: member.fullName,
+      lead: join(member.archived && 'Archived', lifeSummary(member)),
+      media: avatar(member, true),
+      actions: [
+        ...(editable
+          ? [el('a', { class: 'button-link', href: `#/members/${id}/edit` }, 'Edit')]
+          : []),
+        ...(can(user, 'documents.view') && settings.modules.documents
+          ? [el('a', { class: 'button-link', href: `#/documents/member/${id}` }, 'Documents')]
+          : []),
+        ...(can(user, 'gallery.view') && settings.modules.gallery
+          ? [el('a', { class: 'button-link', href: `#/gallery/member/${id}` }, 'Photos')]
+          : []),
+        ...(isChild
+          ? [el('a', { class: 'button-link', href: `#/children/${id}` }, 'Growing up')]
+          : []),
+        ...(manage ? [archiveButton(member, reload)] : []),
+      ],
+    }),
     el(
       'div',
-      { class: 'member' },
-      avatar(member, true),
+      { class: 'split' },
       el(
         'div',
         {},
-        el('h1', {}, member.fullName),
-        el('div', { class: 'muted' }, lifeSummary(member)),
+        timelineSection(member, manage, reload),
+        await relativesSection(member, manage, reload),
       ),
-    ),
-    ...(member.archived ? [el('p', { class: 'lead' }, 'This person is archived.')] : []),
-    el(
-      'p',
-      { class: 'actions' },
-      ...(editable
-        ? [el('a', { class: 'button-link', href: `#/members/${id}/edit` }, 'Edit')]
-        : []),
-      ...(can(user, 'documents.view') && settings.modules.documents
-        ? [el('a', { class: 'button-link', href: `#/documents/member/${id}` }, 'Documents')]
-        : []),
-      ...(can(user, 'gallery.view') && settings.modules.gallery
-        ? [el('a', { class: 'button-link', href: `#/gallery/member/${id}` }, 'Photos')]
-        : []),
-      ...(isChild
-        ? [el('a', { class: 'button-link', href: `#/children/${id}` }, 'Growing up')]
-        : []),
-      ...(manage ? [archiveButton(member, reload)] : []),
-    ),
-    card('About', factList(facts)),
-    card(
-      'Emergency contacts',
-      factList(
-        member.emergencyContacts.map(({ name, relationship, phone }) => [
-          relationship ? `${name} (${relationship})` : name,
-          phoneLink(phone),
-        ]),
-      ),
-    ),
-    ...(member.identifications
-      ? [
-          card(
-            'Identification',
-            factList(
-              member.identifications.map(({ type, number, country, expiresOn }) => [
-                nameOf(ID_TYPES, type),
-                [number, country, expiresOn && `expires ${formatDate(expiresOn)}`]
-                  .filter(Boolean)
-                  .join(' · '),
-              ]),
-            ),
+      el(
+        'div',
+        {},
+        card('About', factList(facts)),
+        card(
+          'Emergency contacts',
+          factList(
+            member.emergencyContacts.map(({ name, relationship, phone }) => [
+              relationship ? `${name} (${relationship})` : name,
+              phoneLink(phone),
+            ]),
           ),
-        ]
-      : []),
-    ...(await insuranceSection(member, user)),
-    await relativesSection(member, manage, reload),
-    timelineSection(member, manage, reload),
+        ),
+        ...(member.identifications
+          ? [
+              card(
+                'Identification',
+                factList(
+                  member.identifications.map(({ type, number, country, expiresOn }) => [
+                    nameOf(ID_TYPES, type),
+                    [number, country, expiresOn && `expires ${formatDate(expiresOn)}`]
+                      .filter(Boolean)
+                      .join(' · '),
+                  ]),
+                ),
+              ),
+            ]
+          : []),
+        ...(await insuranceSection(member, user)),
+      ),
+    ),
   );
 }
 
+const join = (...parts) => parts.filter(Boolean).join(' · ');
 const phoneLink = (number) => el('a', { href: `tel:${number.replace(/[^\d+]/g, '')}` }, number);
 
 function factList(facts) {
@@ -258,36 +273,28 @@ async function insuranceSection(member, user) {
 }
 
 async function relativesSection(member, manage, reload) {
-  const rows = member.relatives.map((relative) =>
-    memberRow(
+  const cards = member.relatives.map((relative) =>
+    memberCard(
       relative,
-      el(
-        'div',
-        { class: 'actions' },
-        RELATIONS[relative.relation],
-        ...(manage && relative.relationshipId
-          ? [
-              removeButton(
-                `the link to ${relative.fullName}`,
-                () => api.removeRelationship(member.id, relative.relationshipId),
-                reload,
-              ),
-            ]
-          : []),
-      ),
+      [RELATIONS[relative.relation]],
+      manage && relative.relationshipId
+        ? removeButton(
+            `the link to ${relative.fullName}`,
+            () => api.removeRelationship(member.id, relative.relationshipId),
+            reload,
+          )
+        : null,
     ),
   );
   const content = [
-    rows.length
-      ? el('ul', { class: 'list' }, ...rows)
-      : el('p', { class: 'muted' }, 'Nobody linked yet.'),
+    cards.length ? people(cards, 'small') : el('p', { class: 'muted' }, 'Nobody linked yet.'),
   ];
   if (manage) {
     const others = (await api.listMembers()).filter(({ id }) => id !== member.id);
     if (others.length) {
       content.push(
-        form({
-          submitLabel: 'Add relative',
+        drawerButton('Add relative', {
+          submitLabel: 'Save relative',
           fields: [
             {
               name: 'type',
@@ -300,8 +307,9 @@ async function relativesSection(member, manage, reload) {
               options: others.map(({ id, fullName }) => [id, fullName]),
             },
           ],
-          onSubmit: async ({ type, relatedId }) => {
+          onSubmit: async ({ type, relatedId }, close) => {
             await api.addRelationship(member.id, type, relatedId);
+            close();
             await reload();
           },
         }),
@@ -311,9 +319,33 @@ async function relativesSection(member, manage, reload) {
   return card('Family', ...content);
 }
 
+/** A button that opens a form beside the page. */
+const drawerButton = (title, { onSubmit, ...options }) =>
+  el(
+    'button',
+    {
+      type: 'button',
+      class: 'secondary',
+      onclick: () => {
+        const close = openDrawer({
+          title,
+          content: form({
+            ...options,
+            onSubmit: async (values) => {
+              await onSubmit(values, () => close());
+              toast('Saved.');
+            },
+          }),
+        });
+      },
+    },
+    title,
+  );
+
 function timelineSection(member, manage, reload) {
   const items = member.timeline.map((event) => ({
     title: el('strong', {}, event.title),
+    mark: event.happenedOn.slice(0, 4),
     when: formatDate(event.happenedOn),
     text: event.description,
     action:
@@ -326,15 +358,16 @@ function timelineSection(member, manage, reload) {
   ];
   if (manage) {
     content.push(
-      form({
-        submitLabel: 'Add event',
+      drawerButton('Add event', {
+        submitLabel: 'Save event',
         fields: [
           { name: 'title', label: 'What happened', maxlength: '150' },
           { name: 'happenedOn', label: 'Date', type: 'date' },
           { name: 'description', label: 'Description', rows: '2', required: null },
         ],
-        onSubmit: async (event) => {
+        onSubmit: async (event, close) => {
           await api.addEvent(member.id, event);
+          close();
           await reload();
         },
       }),
@@ -383,9 +416,7 @@ export async function renderMemberEditPage(container, { user, id }) {
   const label = (value) => ({ name: 'label', label: 'Label', value, maxlength: '40' });
   const optional = (name, text) => ({ name, label: text, required: null });
 
-  container.replaceChildren(
-    el('p', {}, el('a', { href: id ? `#/members/${id}` : '#/members' }, id ? 'Done' : 'Cancel')),
-    el('h1', {}, id ? `Edit ${member.fullName}` : 'Add a person'),
+  const cards = [
     ...(manage && id ? [photoSection(member, save)] : []),
     ...(manage ? [card('Details', details())] : []),
     ...(manage && id
@@ -419,6 +450,14 @@ export async function renderMemberEditPage(container, { user, id }) {
           ]),
         ]
       : []),
+  ];
+  container.replaceChildren(
+    pageHeader({
+      back: id ? [`#/members/${id}`, 'Done'] : ['#/members', 'Cancel'],
+      title: id ? `Edit ${member.fullName}` : 'Add a person',
+      media: id && avatar(member, true),
+    }),
+    id ? withStops(cards) : cards[0],
   );
 }
 

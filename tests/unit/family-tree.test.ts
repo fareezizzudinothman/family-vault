@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createPdf } from '../../frontend/src/js/utils/export-image.js';
-import { buildGraph, hiddenPeople, kinship } from '../../frontend/src/js/utils/tree-graph.js';
+import {
+  bloodline,
+  buildGraph,
+  hiddenPeople,
+  kinship,
+} from '../../frontend/src/js/utils/tree-graph.js';
 import { BOX, layoutTree } from '../../frontend/src/js/utils/tree-layout.js';
 import { findProblems, type TreeMember } from '../../backend/src/modules/members/tree.js';
 
@@ -245,4 +250,22 @@ describe('findProblems', () => {
     ]);
     expect(findProblems(members, [parent('Fine', 'Child')])).toEqual([]);
   });
+});
+
+it('the line of a person has ancestors, descendants and partners, but no siblings', () => {
+  const members = ['grandpa', 'father', 'mother', 'aunt', 'me', 'child'].map((id) => ({ id }));
+  const graph = buildGraph(members, [
+    { type: 'parent', from: 'grandpa', to: 'father' },
+    { type: 'parent', from: 'grandpa', to: 'aunt' },
+    { type: 'spouse', from: 'father', to: 'mother' },
+    { type: 'parent', from: 'father', to: 'me' },
+    { type: 'parent', from: 'me', to: 'child' },
+  ]);
+  expect([...bloodline(graph, 'father')].sort()).toEqual([
+    'child',
+    'father',
+    'grandpa',
+    'me',
+    'mother',
+  ]);
 });

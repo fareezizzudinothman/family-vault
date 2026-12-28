@@ -32,7 +32,7 @@ test('see the start page and change settings', async ({ page }, info) => {
   await expect(page.locator('.app-name')).toHaveText('Rumah Kita');
 
   const modules = page.locator('section', { has: page.getByRole('heading', { name: 'Modules' }) });
-  await modules.getByLabel('Documents').selectOption('off');
+  await modules.getByRole('switch', { name: 'Documents' }).uncheck();
   await modules.getByRole('button').click();
   await answer(page, 'Cancel');
   await expect(modules.getByText('Nothing was changed.')).toBeVisible();

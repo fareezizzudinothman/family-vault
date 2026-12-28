@@ -1,3 +1,5 @@
+import { pageHeader } from '../js/components/page-header/page-header.js';
+import { avatar } from './members.page.js';
 import { toast } from '../js/components/toast/toast.js';
 import { card } from '../js/components/cards/cards.js';
 import { form, newPasswordField } from '../js/components/form.js';
@@ -21,11 +23,17 @@ const PASSWORD_FIELD = {
 
 export function renderAccountPage(container, { user, onUserChange }) {
   container.replaceChildren(
-    el('h1', {}, 'My account'),
-    el('p', { class: 'lead' }, `${user.displayName} · ${user.email}`),
-    passwordSection(),
-    mfaSection(user, onUserChange),
-    devicesSection(),
+    pageHeader({
+      title: 'My account',
+      lead: `${user.displayName} · ${user.email}`,
+      media: avatar({ id: user.id, fullName: user.displayName }, true),
+    }),
+    el(
+      'div',
+      { class: 'split' },
+      el('div', {}, passwordSection(), devicesSection()),
+      mfaSection(user, onUserChange),
+    ),
   );
 }
 

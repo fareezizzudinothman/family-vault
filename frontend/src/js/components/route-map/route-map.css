@@ -1,0 +1,111 @@
+/* The start page's map of all sections. */
+
+.map {
+  display: block;
+  width: 100%;
+}
+
+.map-line {
+  fill: none;
+  stroke: var(--lamp);
+  stroke-width: 8;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+
+.map-ring {
+  fill: var(--night);
+  stroke: var(--lamp);
+  stroke-width: 6;
+}
+
+.map-area {
+  fill: transparent;
+}
+
+.map-icon {
+  color: var(--lamp);
+}
+
+.map-stop {
+  text-decoration: none;
+}
+
+.map-label {
+  fill: #ffffff;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.map-detail {
+  fill: var(--night-muted);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.map-home {
+  fill: #ffffff;
+}
+
+.map-home-icon {
+  color: var(--night);
+}
+
+.map-train {
+  fill: #ffffff;
+}
+
+.map-stop:focus-visible .map-ring {
+  fill: var(--lamp);
+}
+
+.map-stop:focus-visible .map-icon {
+  color: var(--night);
+}
+
+.map-stop:focus-visible .map-line {
+  stroke-width: 11;
+}
+
+/* The other lines step back. */
+.map:has(.map-stop:focus-visible) .map-stop:not(:focus-visible) {
+  opacity: 0.4;
+}
+
+/* Not after a tap, where nothing says that the finger has left. */
+@media (hover: hover) {
+  .map-stop:hover .map-ring {
+    fill: var(--lamp);
+  }
+
+  .map-stop:hover .map-icon {
+    color: var(--night);
+  }
+
+  .map-stop:hover .map-line {
+    stroke-width: 11;
+  }
+
+  .map:has(.map-stop:hover) .map-stop:not(:hover) {
+    opacity: 0.4;
+  }
+}
+
+.map-stop:focus-visible {
+  outline: none;
+}
+
+.map-stop:focus-visible .map-ring {
+  stroke: #ffffff;
+}
+
+/* The drawing shrinks with the screen, so its text must be larger there. */
+@media (48rem <= width < 72rem) {
+  .map-label {
+    font-size: 26px;
+  }
+
+  .map-detail {
+    font-size: 21px;
+  }
+}

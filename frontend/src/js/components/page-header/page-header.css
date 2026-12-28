@@ -1,0 +1,221 @@
+/* The sign at the top of every page. */
+
+.sign {
+  position: relative;
+  margin-bottom: 1.5rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  overflow: hidden;
+  border-radius: var(--round);
+  background: var(--line);
+  color: var(--on-line);
+}
+
+/* The line runs through the whole sign, behind its stops. */
+.sign-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-bottom: 1rem;
+}
+
+.sign-track::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 4px);
+  right: -1.5rem;
+  left: -1.5rem;
+  height: 8px;
+  background: color-mix(in srgb, var(--on-line) 38%, var(--line));
+}
+
+.sign-track > * {
+  position: relative;
+}
+
+.sign-stop {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 5px solid var(--on-line);
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.sign-back {
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 3px solid color-mix(in srgb, var(--on-line) 55%, var(--line));
+  border-radius: 99px;
+  background: var(--line);
+  color: var(--on-line);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sign-back::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.5rem;
+  border-bottom: 2.5px solid;
+  border-left: 2.5px solid;
+  transform: rotate(45deg);
+}
+
+.sign-body {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.sign-text {
+  flex: 1 1 16rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sign h1 {
+  margin: 0;
+}
+
+.sign-lead {
+  max-width: 46rem;
+  margin: 0.25rem 0 0;
+}
+
+.sign .chips {
+  margin: 0.625rem 0 0;
+}
+
+.sign .chip {
+  background: color-mix(in srgb, var(--on-line) 16%, var(--line));
+  color: inherit;
+}
+
+.sign .chip.urgent {
+  background: #ffffff;
+  color: #b3261e;
+}
+
+.sign-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.sign .button-link,
+.sign button {
+  border: 2px solid color-mix(in srgb, var(--on-line) 55%, var(--line));
+  background: none;
+  color: var(--on-line);
+}
+
+.sign .sign-actions > .button-link:first-child {
+  border-color: var(--on-line);
+  background: var(--on-line);
+  color: light-dark(var(--line), var(--line));
+}
+
+.sign :focus-visible {
+  outline-color: var(--on-line);
+}
+
+.sign .avatar.large {
+  width: 7.5rem;
+  height: 7.5rem;
+  border: 5px solid var(--on-line);
+}
+
+@media (width < 48rem) {
+  .sign {
+    margin: -1rem -1rem 1.25rem;
+    padding: 1rem 1rem 1.25rem;
+    border-radius: 0 0 var(--round) var(--round);
+  }
+
+  .sign .avatar.large {
+    width: 5.5rem;
+    height: 5.5rem;
+  }
+
+  .sign-text {
+    flex-basis: 11rem;
+  }
+
+  .sign-actions {
+    width: 100%;
+  }
+}
+
+/* A route beside a long page. */
+.stops {
+  display: none;
+}
+
+@media (width >= 64rem) {
+  .with-stops {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .stops {
+    position: sticky;
+    top: 1.5rem;
+    display: grid;
+  }
+
+  .stops button {
+    position: relative;
+    padding: 0 0.5rem 0 2.25rem;
+    background: none;
+    color: var(--text);
+    font-weight: 500;
+    text-align: left;
+  }
+
+  .stops button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0.875rem;
+    width: 6px;
+    background: var(--line);
+  }
+
+  .stops button:first-child::before {
+    top: 50%;
+  }
+
+  .stops button:last-child::before {
+    bottom: 50%;
+  }
+
+  .stops button::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 0.5625rem);
+    left: 0.5rem;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 4px solid var(--line);
+    border-radius: 50%;
+    background: var(--surface);
+  }
+
+  .stops button:hover::after {
+    background: var(--line);
+  }
+}
+
+.card {
+  scroll-margin-top: 1rem;
+}

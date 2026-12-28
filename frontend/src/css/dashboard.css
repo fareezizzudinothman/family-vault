@@ -1,116 +1,79 @@
-/* The start page: tiles of different sizes, and the house. */
+/* The start page: the map, the departure board and what is new. */
 
-.bento {
-  display: grid;
-  gap: 1rem;
-}
-
-.bento > * {
-  margin: 0;
-  min-width: 0;
-}
-
-@media (width >= 48rem) {
-  .bento {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .bento > * {
-    grid-column: 1 / -1;
-  }
-
-  .bento > .wide {
-    grid-column: span 4;
-  }
-
-  .bento > .narrow {
-    grid-column: span 2;
-  }
-
-  .bento > .half {
-    grid-column: span 3;
-  }
-}
-
-@media (48rem <= width < 72rem) {
-  .bento > .wide,
-  .bento > .narrow {
-    grid-column: span 3;
-  }
-}
-
-.hero,
-.welcome {
-  position: relative;
-  overflow: hidden;
-  border-radius: 1.25rem;
-  background: linear-gradient(var(--sky-top), var(--sky-low));
-  color: var(--sky-ink);
-}
-
-.hero {
-  display: grid;
-  align-items: center;
-  min-height: 17rem;
-}
-
-.hero-text {
-  position: relative;
-  max-width: 32rem;
-  padding: 1.5rem;
-}
-
-.hero h1 {
-  font-size: clamp(2rem, 5vw, 3.25rem);
-  letter-spacing: -0.025em;
-}
-
-.hero-date,
-.hero-family {
-  margin: 0;
-}
-
-.hero-date {
-  font-weight: 600;
-}
-
-.hero .actions {
-  margin: 1.25rem 0 0;
-}
-
-.hero .button-link {
-  border-color: transparent;
-  background: var(--sky-button);
-  color: var(--sky-button-ink);
-}
-
-.welcome {
-  height: 11rem;
+.concourse {
   margin-bottom: 1.5rem;
+  padding: 1.75rem 2rem 1.5rem;
+  border-radius: var(--round);
+  background: var(--night);
+  color: var(--night-text);
 }
 
-/* On phones the text needs the space above the house. */
+.concourse-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.25rem;
+}
+
+.concourse h1 {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+}
+
+.concourse p {
+  margin: 0;
+  color: var(--night-muted);
+  font-size: 1.125rem;
+}
+
+.concourse .button-link {
+  border-color: rgb(255 255 255 / 28%);
+  color: #ffffff;
+}
+
+.concourse .button-link:first-child {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: var(--night);
+}
+
 @media (width < 48rem) {
-  .hero {
-    padding-bottom: 8.5rem;
+  .concourse {
+    margin: -1rem -1rem 1.25rem;
+    padding: 1.25rem 1rem;
+    border-radius: 0 0 var(--round) var(--round);
   }
 
-  .hero .actions {
+  .concourse .actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.5rem;
+    width: 100%;
   }
 
-  .hero .button-link {
-    padding-inline: 0.5rem;
-    font-size: 0.875rem;
+  .concourse .button-link {
     justify-content: center;
+    padding: 0 0.5rem;
   }
+}
 
-  .hero .scene {
-    top: auto;
-    height: 11rem;
-  }
+.board-area {
+  background: #0a1130;
+  color: var(--night-text);
+}
+
+.board-area > h2::before {
+  border-color: #ffc53d;
+}
+
+/* What is due, like departures: soonest first, the time in lights. */
+.board {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .due {
@@ -125,11 +88,76 @@
   overflow-wrap: anywhere;
 }
 
+.board .due {
+  padding: 0.625rem 0;
+  border-top: 1px solid #22305f;
+}
+
+.board .due a {
+  color: #ffffff;
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.board .due a:hover {
+  text-decoration: underline;
+}
+
+.board .muted {
+  color: var(--night-muted);
+}
+
+.board .badge {
+  border-radius: 50%;
+  background: var(--line);
+  color: var(--on-line);
+}
+
+.board .chip {
+  min-width: 7rem;
+  background: none;
+  color: #ffc53d;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.board .chip.urgent {
+  color: #ff938a;
+}
+
 .all-done {
   display: flex;
   align-items: center;
   gap: 0.875rem;
   margin: 0;
+}
+
+.board-area .badge {
+  background: var(--line);
+  color: var(--on-line);
+}
+
+.birthdays {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.birthday + .birthday {
+  margin-top: 1rem;
+}
+
+.birthday .avatar {
+  width: 4rem;
+  height: 4rem;
+}
+
+.birthday a {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
 }
 
 .mosaic {
@@ -138,8 +166,4 @@
 
 .mosaic .photo:first-child {
   grid-area: span 2 / span 2;
-}
-
-.mosaic .photo {
-  border-radius: 0.75rem;
 }

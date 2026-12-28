@@ -104,8 +104,15 @@ test('the menu works with the keyboard, and nothing moves on request', async ({ 
   await page.getByLabel('Password', { exact: true }).fill(E2E_PASSWORD);
   await page.getByRole('button', { name: 'Log in' }).click();
   await expect(page.getByRole('heading', { name: /Hello/ })).toBeVisible();
-  await expect(page.locator('.tile').first()).toBeVisible();
+  await expect(page.locator('.map-stop').first()).toBeVisible();
   expect(await page.evaluate<number>('document.getAnimations().length')).toBe(0);
+
+  // The map leads to every section.
+  const map = page.getByRole('navigation', { name: 'Route map' });
+  await expect(map.getByRole('link')).toHaveCount(6);
+  // The middle of the whole link is on its line, where other lines pass.
+  await map.getByRole('link', { name: 'Insurance' }).locator('.map-area').click();
+  await expect(page.getByRole('heading', { name: 'Insurance', exact: true })).toBeVisible();
 
   if (info.project.name === 'mobile') {
     const menu = page.getByRole('button', { name: 'Menu' });

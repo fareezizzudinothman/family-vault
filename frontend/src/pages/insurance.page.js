@@ -1,3 +1,4 @@
+import { pageHeader } from '../js/components/page-header/page-header.js';
 import { toastProblem } from '../js/components/toast/toast.js';
 import { wizard } from '../js/components/wizard/wizard.js';
 import { confirmAction } from '../js/components/modal/modal.js';
@@ -112,16 +113,23 @@ function policyCard(policy) {
   return el(
     'a',
     { class: 'policy', href: `#/insurance/${policy.id}` },
-    el('span', { class: 'badge' }, icon('insurance')),
-    el('span', { class: 'policy-kind' }, nameOf(CATEGORIES, policy.category)),
-    el('strong', {}, titleOf(policy)),
-    el('span', { class: 'muted' }, policy.plan ? policy.provider : ''),
-    el('span', { class: 'policy-people' }, policy.insured.map(({ name }) => name).join(', ')),
     el(
       'span',
-      { class: 'policy-end' },
-      el('b', {}, policy.coverageAmount === null ? '' : wholeMoney(policy.coverageAmount)),
-      dateChip(policy),
+      { class: 'policy-head' },
+      el('span', { class: 'policy-kind' }, icon('insurance'), nameOf(CATEGORIES, policy.category)),
+      el('strong', {}, titleOf(policy)),
+      el('span', {}, policy.plan ? policy.provider : ''),
+    ),
+    el(
+      'span',
+      { class: 'policy-rest' },
+      el('span', {}, policy.insured.map(({ name }) => name).join(', ') || 'Nobody chosen yet'),
+      el(
+        'span',
+        { class: 'policy-end' },
+        el('b', {}, policy.coverageAmount === null ? '' : wholeMoney(policy.coverageAmount)),
+        dateChip(policy),
+      ),
     ),
   );
 }
@@ -187,17 +195,14 @@ export async function renderInsurancePage(container, { user, ended = false }) {
   ];
 
   container.replaceChildren(
-    el('h1', {}, ended ? 'Ended policies' : 'Insurance'),
-    el('p', { class: 'lead' }, user.familyName),
-    ...(can(user, 'insurance.manage') && !ended
-      ? [
-          el(
-            'p',
-            { class: 'actions quick' },
-            el('a', { class: 'button-link', href: '#/insurance/new' }, 'Add policy'),
-          ),
-        ]
-      : []),
+    pageHeader({
+      title: ended ? 'Ended policies' : 'Insurance',
+      lead: user.familyName,
+      actions:
+        can(user, 'insurance.manage') && !ended
+          ? [el('a', { class: 'button-link', href: '#/insurance/new' }, 'Add policy')]
+          : [],
+    }),
     ...(ended ? [] : overview),
     ...(ended ? [] : [el('h2', { class: 'month' }, 'Policies')]),
     shown.length
@@ -252,63 +257,72 @@ export async function renderPolicyPage(container, { user, id }) {
     ['Notes', policy.notes],
   ].filter(([, value]) => value);
 
+  const records = Object.entries(RECORDS).map(([name, kind]) =>
+    recordSection({
+      kind,
+      records: policy.records[name],
+      manage,
+      reload,
+      onAdd: (values) => api.addRecord(id, name, values),
+      onSave: (record, values) => api.updateRecord(id, name, record.id, values),
+      onDelete: (record) => api.deleteRecord(id, name, record.id),
+    }),
+  );
+
   container.replaceChildren(
-    el('p', {}, link('#/insurance', 'All insurance')),
-    el('h1', {}, titleOf(policy)),
-    el(
-      'p',
-      { class: 'chips' },
-      el('span', { class: 'chip' }, nameOf(CATEGORIES, policy.category)),
-      dateChip(policy),
-    ),
-    ...(manage
-      ? [
-          el(
-            'p',
-            { class: 'actions quick' },
+    pageHeader({
+      back: ['#/insurance', 'All insurance'],
+      title: titleOf(policy),
+      lead: policy.plan && policy.provider,
+      chips: el(
+        'p',
+        { class: 'chips' },
+        el('span', { class: 'chip' }, nameOf(CATEGORIES, policy.category)),
+        dateChip(policy),
+      ),
+      actions: manage
+        ? [
             el('a', { class: 'button-link', href: `#/insurance/${id}/edit` }, 'Edit'),
             el(
               'button',
               { type: 'button', class: 'secondary', onclick: end },
               policy.archived ? 'Make active again' : 'Mark as ended',
             ),
-          ),
-        ]
-      : []),
-    card(
-      'Policy',
+          ]
+        : [],
+    }),
+    el(
+      'div',
+      { class: 'split' },
+      el('div', {}, ...records),
       el(
-        'dl',
-        { class: 'facts' },
-        ...facts.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, value)]),
-      ),
-    ),
-    ...(can(user, 'documents.view') && settings.modules.documents
-      ? [
-          card(
-            'Documents',
-            policy.documents.length
-              ? el(
-                  'ul',
-                  { class: 'list' },
-                  ...policy.documents.map((document) =>
-                    el('li', {}, link(`#/documents/${document.id}`, document.title)),
-                  ),
-                )
-              : el('p', { class: 'muted' }, 'None linked yet. Choose them under Edit.'),
+        'div',
+        {},
+        card(
+          'Policy',
+          el(
+            'dl',
+            { class: 'facts' },
+            ...facts.flatMap(([label, value]) => [el('dt', {}, label), el('dd', {}, value)]),
           ),
-        ]
-      : []),
-    ...Object.entries(RECORDS).map(([name, kind]) =>
-      recordSection({
-        kind,
-        records: policy.records[name],
-        manage,
-        reload,
-        onAdd: (values) => api.addRecord(id, name, values),
-        onSave: (record, values) => api.updateRecord(id, name, record.id, values),
-        onDelete: (record) => api.deleteRecord(id, name, record.id),
-      }),
+        ),
+        ...(can(user, 'documents.view') && settings.modules.documents
+          ? [
+              card(
+                'Documents',
+                policy.documents.length
+                  ? el(
+                      'ul',
+                      { class: 'list' },
+                      ...policy.documents.map((document) =>
+                        el('li', {}, link(`#/documents/${document.id}`, document.title)),
+                      ),
+                    )
+                  : el('p', { class: 'muted' }, 'None linked yet. Choose them under Edit.'),
+              ),
+            ]
+          : []),
+      ),
     ),
   );
 }
@@ -392,8 +406,10 @@ export async function renderPolicyEditPage(container, { user, id }) {
     ]);
   }
   container.replaceChildren(
-    el('p', {}, el('a', { href: `#/insurance${id ? `/${id}` : ''}` }, 'Cancel')),
-    el('h1', {}, id ? 'Edit policy' : 'Add policy'),
+    pageHeader({
+      back: [`#/insurance${id ? `/${id}` : ''}`, 'Cancel'],
+      title: id ? 'Edit policy' : 'Add policy',
+    }),
     card(null, editor),
   );
 }

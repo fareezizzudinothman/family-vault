@@ -47,6 +47,19 @@ function distances(edges, start) {
 }
 
 /**
+ * A person with their ancestors, descendants and partners.
+ * @param {Graph} graph
+ * @param {string} id
+ * @returns {Set<string>}
+ */
+export const bloodline = (graph, id) =>
+  new Set([
+    ...distances(graph.parents, id).keys(),
+    ...distances(graph.children, id).keys(),
+    ...(graph.spouses.get(id) ?? []),
+  ]);
+
+/**
  * People hidden because someone above them is collapsed: all descendants, and partners
  * who have no parents of their own in the tree.
  * @param {Graph} graph

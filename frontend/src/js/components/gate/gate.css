@@ -1,0 +1,76 @@
+/* The page before logging in. */
+
+.gate {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+}
+
+.gate-art {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr 4.5rem;
+  height: 38dvh;
+  min-height: 15rem;
+  overflow: hidden;
+  background: linear-gradient(var(--sky-top), var(--sky-low));
+}
+
+.gate-art .scene {
+  position: static;
+}
+
+.gate-lines {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  background: var(--night);
+}
+
+.gate-line {
+  fill: none;
+  stroke: var(--lamp);
+  stroke-width: 4.5;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+
+.gate-form {
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 3rem;
+}
+
+.gate-form button[type='submit'] {
+  width: 100%;
+  min-height: 3.25rem;
+}
+
+@media (width >= 60rem) {
+  .gate {
+    grid-template: 1fr / 1.35fr 1fr;
+  }
+
+  .gate-art {
+    grid-template-rows: 1fr 22dvh;
+    height: 100dvh;
+  }
+
+  .gate-form {
+    align-self: center;
+  }
+
+  .gate-form h1 {
+    font-size: 3rem;
+  }
+}
+
+body:has(#nav[hidden]) .app-name {
+  color: var(--night);
+}
+
+body:has(.sky-night, .sky-dusk):has(#nav[hidden]) .app-name {
+  color: #ffffff;
+}

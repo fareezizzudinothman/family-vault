@@ -1679,16 +1679,16 @@ Last updated: 2026-12-28
 - Built and tested, awaiting verification: 06, System Settings and Dashboard, 07, 08, 09.
 - Owner to do: try the app at http://localhost:3100. The demo login comes from `npm run demo:add`.
 - Outstanding issues: none (limitations are in docs/PROJECT_STATUS.md).
-- Before Phase 10: the owner is looking at the new design first. Start Phase 10 when they say to continue.
+- Before Phase 10: the owner must review and approve the redesigned interface. Do not start Phase 10 before that, even though all tests pass.
 
 ## Continuing on Another Computer
 
 The owner is moving to another laptop. On a new computer, before other work:
 
-1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/component-library`, and each phase branches from the one before.
+1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/ui-redesign`, and each phase branches from the one before.
 2. `.env`, the database and `storage/` are not in Git. If `.env` is missing, run `npm run setup:env`. Never ask for or write down the old passwords.
 3. On a new, empty database, apply all patches in `databases/patches/pending/` in order. "Applied to the local database" in the changelog means the old laptop.
-4. Run `npm test` and `npm run test:e2e`. Expected after Phase 09: 438 server tests and 32 browser tests pass.
+4. Run `npm test` and `npm run test:e2e`. Expected after the redesign: 439 server tests and 32 browser tests pass.
 5. Start the app with `docker compose --profile app up -d --build --wait app`, then `npm run demo:add`.
 
 ## Owner Decisions
@@ -1703,6 +1703,7 @@ These came after the master information and take priority over it where they dif
 - 2026-12-23: Claude Code may apply SQL patches to the local development database itself. Production is patched separately and manually during migration, so patches stay in `pending/` until then. The app itself still never runs patches.
 - 2026-12-24: The owner asked to push the project to GitHub, to move development to another device. Keep sensitive files and the owner's email address out of it. Later pushes still need a request.
 - 2026-12-28: Interface components are in `frontend/src/js/components/<name>/`: modal, drawer, wizard, toast, dropdown, tabs, cards, timeline, navigation, upload, charts, animations. Use them for new pages.
+- 2026-12-28: The interface follows the metro map design in `docs/modules/look-and-feel.md`. New pages use `pageHeader()`, the section colours and the existing components. Backend, database and data stay as they are for design work.
 - Unchanged: no deploying.
 
 ## Phase Status
@@ -1733,6 +1734,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-28: Complete visual redesign of all pages as a metro map, on branch `feature/ui-redesign` (from `feature/component-library`). Awaiting the owner's approval. Before and after pictures: `docs/ui-ux/FINAL_REDESIGN_REPORT.md`. No backend change and no database patch.
 - 2026-12-28: Interface components in their own folders, with new modal, drawer, wizard, toast, dropdown and drop zone, on branch `feature/component-library`. No database patch needed.
 - 2026-12-28: Photos in the family tree, asked for by the owner, on branch `feature/family-tree-photos` (from `feature/phase-09-insurance` on GitHub). No database patch needed.
 - 2026-12-24: Prepared for GitHub: stricter `.gitignore`, `prompt.md` for setting up a new device. The history on GitHub uses a private email address, so its commit numbers differ from the old laptop. Continue from GitHub, not from the old laptop's copy.

@@ -1,5 +1,5 @@
-import { mediaUrl } from '../services/gallery.service.js';
-import { el } from '../utils/dom.js';
+import { mediaUrl } from '../../services/gallery.service.js';
+import { el } from '../../utils/dom.js';
 
 const SECONDS = 5;
 
@@ -9,6 +9,11 @@ export function openSlideshow(photos) {
   let timer = null;
   const image = el('img', { alt: '' });
   const caption = el('p', { class: 'slide-caption', 'aria-live': 'polite' });
+  const line = el(
+    'div',
+    { class: 'slide-line', 'aria-hidden': 'true' },
+    ...photos.map(() => el('span')),
+  );
   const button = (label, onclick, name) =>
     el('button', { type: 'button', onclick, 'aria-label': name }, label);
   const play = button('Pause', toggle);
@@ -18,6 +23,7 @@ export function openSlideshow(photos) {
     { class: 'slideshow', 'aria-label': 'Slideshow' },
     image,
     caption,
+    line,
     el(
       'div',
       { class: 'slide-controls' },
@@ -35,6 +41,9 @@ export function openSlideshow(photos) {
     caption.textContent = [photo.caption, `${index + 1} of ${photos.length}`]
       .filter(Boolean)
       .join(' · ');
+    [...line.children].forEach((stop, i) => stop.classList.toggle('done', i <= index));
+    // Starts the entrance again for the new photo.
+    image.replaceWith(image);
     // Loads the next one early, so it appears at once.
     new Image().src = mediaUrl(photos[(index + 1) % photos.length].id, 'preview');
   }

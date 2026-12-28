@@ -53,9 +53,10 @@ test('add people, details, a photo and a relationship', async ({ page }, info) =
     .poll(() => page.evaluate<number>("document.querySelector('img.avatar').naturalWidth"))
     .toBe(512);
 
+  await page.getByRole('button', { name: 'Add relative' }).click();
   await page.getByLabel('Relationship').selectOption('parent');
   await page.getByLabel('Person').selectOption({ label: 'Ahmad bin Ali' });
-  await page.getByRole('button', { name: 'Add relative' }).click();
+  await page.getByRole('button', { name: 'Save relative' }).click();
   await page.getByRole('link', { name: 'Ahmad bin Ali' }).click();
   await expect(page.getByText('Mina was born')).toBeVisible();
   const fits = await page.evaluate<boolean>(

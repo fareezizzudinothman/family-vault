@@ -13,6 +13,7 @@ const secondary = (label, onclick, description) =>
  *
  * `kind`: { title, item, fields, lines, warn }. `fields` are those of `form`. `lines(record,
  * context)` gives the heading and the details below it, `warn(record)` a short warning.
+ * `journey` draws them as stops on a line.
  * `extra(record)` may add something to the form: { element, read() } with more values.
  * After each change `reload()` draws the page again.
  */
@@ -109,7 +110,7 @@ export function recordSection({
     { class: 'card' },
     el('h2', {}, title),
     records.length
-      ? el('ul', { class: 'list' }, ...records.map(row))
+      ? el('ul', { class: kind.journey ? 'list journey' : 'list' }, ...records.map(row))
       : el('p', { class: 'muted' }, 'Nothing added yet.'),
     ...(manage ? [secondary(`Add ${item}`, () => openForm(null))] : []),
   );

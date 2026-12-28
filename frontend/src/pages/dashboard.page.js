@@ -1,7 +1,6 @@
-import { tile } from '../js/components/cards/cards.js';
 import { timeline } from '../js/components/timeline/timeline.js';
 import { barList } from '../js/components/charts/bar-list.js';
-import { houseScene, timeOfDay } from '../js/components/animations/house-scene.js';
+import { routeMap } from '../js/components/route-map/route-map.js';
 import { icon } from '../js/components/icons.js';
 import { settings } from '../js/core/settings.js';
 import { getDashboard } from '../js/services/settings.service.js';
@@ -30,29 +29,37 @@ const area = (className, title, content, link) =>
 const list = (rows, empty) =>
   rows.length ? el('ul', { class: 'list' }, ...rows) : el('p', { class: 'muted' }, empty);
 
-function hero(user, actions) {
+const plain = (rows, empty) =>
+  rows.length ? el('ul', { class: 'birthdays' }, ...rows) : el('p', { class: 'muted' }, empty);
+
+function concourse(user, actions, stops) {
   return el(
     'section',
-    { class: `hero sky-${timeOfDay()}` },
-    houseScene(),
+    { class: 'concourse' },
     el(
       'div',
-      { class: 'hero-text' },
-      el('p', { class: 'hero-date' }, formatLongDate(today())),
-      el('h1', {}, `Hello, ${user.displayName}`),
-      el('p', { class: 'hero-family' }, user.familyName),
+      { class: 'concourse-top' },
+      el(
+        'div',
+        {},
+        el('p', {}, `${user.familyName} · ${formatLongDate(today())}`),
+        el('h1', {}, `Hello, ${user.displayName}`),
+      ),
       ...(actions.length
         ? [
             el(
-              'p',
+              'div',
               { class: 'actions' },
               ...actions.map(([, href, label]) => el('a', { class: 'button-link', href }, label)),
             ),
           ]
         : []),
     ),
+    ...(stops.length ? [routeMap(stops)] : []),
   );
 }
+
+const count = (number, one, many) => `${number} ${number === 1 ? one : many}`;
 
 /** Everything with a date to act on, from all sections, soonest first. */
 function collectDue({ documents, identifications, children, insurance }) {
@@ -122,15 +129,34 @@ export async function renderDashboardPage(container, { user }) {
   const { members, identifications, documents, gallery, children, insurance, activity } = data;
   const can = (permission) => user.permissions.includes(permission);
 
-  const tiles = [
-    members && ['family', 'family', '#/members', members.count, 'Family members'],
-    documents && ['documents', 'documents', '#/documents', documents.count, 'Documents'],
-    gallery && ['photos', 'photos', '#/gallery', gallery.photos, 'Photos'],
-    gallery?.videos && ['photos', 'photos', '#/gallery', gallery.videos, 'Videos'],
-    insurance && ['insurance', 'insurance', '#/insurance', insurance.active, 'Active policies'],
+  const photos =
+    gallery &&
+    [
+      count(gallery.photos, 'photo', 'photos'),
+      gallery.videos && count(gallery.videos, 'video', 'videos'),
+    ]
+      .filter(Boolean)
+      .join(', ');
+  const stops = [
+    members && ['family', '#/members', 'Family', count(members.count, 'person', 'people')],
+    gallery && ['photos', '#/gallery', 'Photos', photos],
+    documents && [
+      'documents',
+      '#/documents',
+      'Documents',
+      count(documents.count, 'document', 'documents'),
+    ],
+    members && settings.modules.familyTree && ['tree', '#/tree', 'Family tree', 'Who is who'],
+    children && ['children', '#/children', 'Children', 'Growing up'],
+    insurance && [
+      'insurance',
+      '#/insurance',
+      'Insurance',
+      count(insurance.active, 'policy', 'policies'),
+    ],
   ]
     .filter(Boolean)
-    .map(([tone, icon, href, value, label]) => tile({ tone, icon, href, value, label }));
+    .map(([tone, href, label, detail]) => ({ tone, icon: tone, href, label, detail }));
   const actions = [
     [can('gallery.manage') && gallery, '#/gallery/new', 'Add photos'],
     [can('documents.manage') && documents, '#/documents/new', 'Add documents'],
@@ -141,92 +167,114 @@ export async function renderDashboardPage(container, { user }) {
   const seesDates = documents || identifications || children || insurance;
 
   container.replaceChildren(
+    concourse(user, actions, stops),
     el(
       'div',
-      { class: 'bento' },
-      hero(user, actions),
-      ...(tiles.length ? [el('div', { class: 'tiles' }, ...tiles)] : []),
-      ...(seesDates
-        ? [
-            area(
-              'wide',
-              'Needs attention',
-              due.length
-                ? el('ul', { class: 'list' }, ...due.map(dueRow))
-                : el(
-                    'p',
-                    { class: 'all-done tone-tree' },
-                    el('span', { class: 'badge' }, icon('done')),
-                    'Nothing is due in the next 90 days.',
-                  ),
-            ),
-          ]
-        : []),
-      ...(members
-        ? [
-            area(
-              'narrow',
-              'Upcoming birthdays',
-              list(
-                members.birthdays.map((person) =>
-                  el(
-                    'li',
-                    { class: 'due' },
-                    avatar(person),
+      { class: 'split' },
+      el(
+        'div',
+        {},
+        ...(seesDates
+          ? [
+              area(
+                'board-area',
+                'Needs attention',
+                due.length
+                  ? el('ul', { class: 'board' }, ...due.map(dueRow))
+                  : el(
+                      'p',
+                      { class: 'all-done tone-tree' },
+                      el('span', { class: 'badge' }, icon('done')),
+                      'Nothing is due in the next 90 days.',
+                    ),
+              ),
+            ]
+          : []),
+        ...(gallery?.newest.length
+          ? [
+              area(
+                'tone-photos',
+                'Newest photos and videos',
+                el(
+                  'div',
+                  { class: 'photos mosaic' },
+                  ...gallery.newest.slice(0, 5).map((item) =>
                     el(
-                      'div',
-                      { class: 'due-text' },
-                      el('a', { href: `#/members/${person.id}` }, person.fullName),
+                      'a',
+                      {
+                        class: 'photo',
+                        href: `#/gallery/${item.id}`,
+                        'aria-label': item.caption ?? 'Without a caption',
+                      },
+                      thumbnail(item),
+                    ),
+                  ),
+                ),
+              ),
+            ]
+          : []),
+        ...(documents
+          ? [
+              area(
+                'tone-documents',
+                'Newest documents',
+                list(
+                  documents.recent.map(({ id, title, createdAt }) =>
+                    el(
+                      'li',
+                      { class: 'row' },
+                      el('a', { href: `#/documents/${id}` }, title),
+                      el('span', { class: 'muted' }, formatDateTime(createdAt)),
+                    ),
+                  ),
+                  'No documents yet.',
+                ),
+              ),
+            ]
+          : []),
+      ),
+      el(
+        'div',
+        {},
+        ...(members
+          ? [
+              area(
+                'tone-family',
+                'Upcoming birthdays',
+                plain(
+                  members.birthdays.map((person) =>
+                    el(
+                      'li',
+                      { class: 'due birthday' },
+                      avatar(person),
                       el(
                         'div',
-                        { class: 'muted' },
-                        `Turns ${person.turns} · ${formatDate(person.date)}`,
+                        { class: 'due-text' },
+                        el('a', { href: `#/members/${person.id}` }, person.fullName),
+                        el(
+                          'div',
+                          { class: 'muted' },
+                          `Turns ${person.turns} · ${formatDate(person.date)}`,
+                        ),
+                      ),
+                      el(
+                        'span',
+                        { class: person.date === today() ? 'chip festive' : 'chip' },
+                        inDays(person.date),
                       ),
                     ),
-                    el(
-                      'span',
-                      { class: person.date === today() ? 'chip festive' : 'chip' },
-                      inDays(person.date),
-                    ),
                   ),
+                  'No birthdays in the next 60 days.',
                 ),
-                'No birthdays in the next 60 days.',
+                settings.modules.familyTree ? ['#/tree', 'Family tree'] : null,
               ),
-              settings.modules.familyTree ? ['#/tree', 'Family tree'] : null,
-            ),
-          ]
-        : []),
-      ...(gallery?.newest.length
-        ? [
-            area(
-              'wide',
-              'Newest photos and videos',
-              el(
-                'div',
-                { class: 'photos mosaic' },
-                ...gallery.newest.slice(0, 5).map((item) =>
-                  el(
-                    'a',
-                    {
-                      class: 'photo',
-                      href: `#/gallery/${item.id}`,
-                      'aria-label': item.caption ?? 'Without a caption',
-                    },
-                    thumbnail(item),
-                  ),
-                ),
-              ),
-            ),
-          ]
-        : []),
-      ...(insurance?.active
-        ? [
-            area(
-              'narrow',
-              'Insurance cover',
-              el(
-                'div',
-                { class: 'tone-insurance' },
+            ]
+          : []),
+        ...(insurance?.active
+          ? [
+              area(
+                'tone-insurance',
+                'Insurance cover',
                 barList(
                   insurance.categories.slice(0, 5).map(({ category, coverage }) => ({
                     label: category.replace('_', ' '),
@@ -234,45 +282,26 @@ export async function renderDashboardPage(container, { user }) {
                     text: coverage ? formatMoney(coverage, 0) : 'No amount',
                   })),
                 ),
+                ['#/insurance', 'All insurance'],
               ),
-              ['#/insurance', 'All insurance'],
-            ),
-          ]
-        : []),
-      ...(documents
-        ? [
-            area(
-              'half',
-              'Newest documents',
-              list(
-                documents.recent.map(({ id, title, createdAt }) =>
-                  el(
-                    'li',
-                    { class: 'row' },
-                    el('a', { href: `#/documents/${id}` }, title),
-                    el('span', { class: 'muted' }, formatDateTime(createdAt)),
-                  ),
+            ]
+          : []),
+        ...(activity
+          ? [
+              area(
+                'tone-home',
+                'Recent activity',
+                timeline(
+                  activity.map((entry) => ({
+                    title: describeAction(entry),
+                    when: formatDateTime(entry.createdAt),
+                  })),
                 ),
-                'No documents yet.',
+                ['#/activity', 'All activity'],
               ),
-            ),
-          ]
-        : []),
-      ...(activity
-        ? [
-            area(
-              'half',
-              'Recent activity',
-              timeline(
-                activity.map((entry) => ({
-                  title: describeAction(entry),
-                  when: formatDateTime(entry.createdAt),
-                })),
-              ),
-              ['#/activity', 'All activity'],
-            ),
-          ]
-        : []),
+            ]
+          : []),
+      ),
     ),
   );
 }

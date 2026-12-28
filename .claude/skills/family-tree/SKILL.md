@@ -8,7 +8,7 @@ description: Change or debug the Family Vault family tree chart, including layou
 - Data: `GET /api/members/tree`, from `backend/src/modules/members/tree.ts`. It has no table of its own; it uses `member_relationships`.
 - Layout: `frontend/src/js/utils/tree-layout.js`. Partners form one group in one row; children go below their parents.
 - Photos: `frontend/src/js/utils/tree-photos.js` loads them after the first drawing, as data URLs.
-- Drawing: `frontend/src/js/components/family-tree.js`. Page: `frontend/src/pages/tree.page.js`.
+- Drawing: `frontend/src/js/components/family-tree/family-tree.js`. Each couple's children share a line colour. Pointing at someone brightens their `bloodline()`. Page: `frontend/src/pages/tree.page.js`.
 
 ## Rules
 

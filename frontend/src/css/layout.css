@@ -1,58 +1,133 @@
-/* The frame around every page: header, menu and content. */
+/* The frame around every page: the night blue menu and the content. */
+
+:root {
+  --rail: 0rem;
+}
 
 .app-header {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   padding: calc(0.75rem + env(safe-area-inset-top)) 1rem 0.75rem;
+  background: var(--night);
+  color: var(--night-text);
+}
+
+.app-header img {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.625rem;
 }
 
 .app-name {
-  font-family: var(--display);
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   font-weight: 700;
+  line-height: 1.1;
 }
 
 #logout {
   margin-left: auto;
+  border-color: rgb(255 255 255 / 25%);
+  color: var(--night-text);
   white-space: nowrap;
 }
 
 main {
-  max-width: 44rem;
+  max-width: 84rem;
   margin: 0 auto;
-  padding: 1rem 1rem calc(6.5rem + env(safe-area-inset-bottom));
+  padding: 1rem 1rem calc(7rem + env(safe-area-inset-bottom));
 }
 
-main:has(.bento, .tree, .photos, .albums, .policies) {
-  max-width: 76rem;
+/* A page that is only a form or a list is easier to read when it is not too wide. */
+.view:not(
+    :has(.split, .map, .tree, .photos, .albums, .policies, .people, .files, .stage, .with-stops)
+  )
+  > :not(.sign) {
+  max-width: 54rem;
 }
 
-body:has(#nav[hidden]) main {
-  max-width: 28rem;
+.view > .lead:has(+ *) {
+  margin-bottom: 1rem;
 }
 
-@media (width >= 60rem) {
+@media (width >= 48rem) {
   body:not(:has(#nav[hidden])) {
+    --rail: 6rem;
+
     display: grid;
-    grid-template-columns: 15.5rem minmax(0, 1fr);
+    grid-template-columns: var(--rail) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
   }
 
-  .app-header {
-    padding: 1.25rem 1rem 1rem 1.25rem;
+  /* The menu's colour reaches the bottom of long pages. */
+  body:not(:has(#nav[hidden]))::before {
+    content: '';
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--rail);
+    background: var(--night);
+  }
+
+  body:not(:has(#nav[hidden])) .app-header {
+    position: relative;
+    flex-direction: column;
+    padding: 1rem 0.5rem;
+  }
+
+  body:not(:has(#nav[hidden])) .app-name {
+    display: none;
+  }
+
+  .app-header #logout {
+    order: 1;
+    min-height: 2.25rem;
+    margin: 0;
+    padding: 0 0.625rem;
+    font-size: 0.8125rem;
   }
 
   body:not(:has(#nav[hidden])) main {
     grid-row: 1 / span 2;
     grid-column: 2;
     width: 100%;
-    padding: 1.5rem 2rem 3rem;
+    padding: 1.5rem 1.5rem 3rem;
+  }
+}
+
+@media (width >= 72rem) {
+  body:not(:has(#nav[hidden])) {
+    --rail: 16rem;
   }
 
-  .app-header #logout {
-    min-height: 2.25rem;
-    padding: 0 0.625rem;
-    font-size: 0.8125rem;
+  body:not(:has(#nav[hidden])) .app-header {
+    flex-flow: row wrap;
+    padding: 1.5rem 1.25rem 1rem;
   }
+
+  body:not(:has(#nav[hidden])) .app-name {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  body:not(:has(#nav[hidden])) main {
+    padding: 2rem 2.25rem 4rem;
+  }
+}
+
+/* Before logging in there is no menu, and the page brings its own picture. */
+body:has(#nav[hidden]) .app-header {
+  position: absolute;
+  z-index: 1;
+  background: none;
+}
+
+body:has(#nav[hidden]) main {
+  max-width: none;
+  padding: 0;
+}
+
+body:has(#nav[hidden]) .view {
+  max-width: none;
 }

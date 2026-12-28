@@ -99,6 +99,16 @@ test('add, preview, find, change and delete documents', async ({ page }, info) =
   await answer(page, 'Cancel');
   await expect(page.getByText('2 documents')).toBeVisible();
 
+  const kinds = page.getByRole('group', { name: 'Kinds' });
+  await kinds.getByRole('button', { name: 'Identity' }).click();
+  await expect(page.getByText('1 document', { exact: true })).toBeVisible();
+  await expect(kinds.getByRole('button', { name: 'Identity' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await kinds.getByRole('button', { name: 'Everything' }).click();
+  await expect(page.getByText('2 documents')).toBeVisible();
+
   await page.getByLabel('Search').fill('important');
   await expect(page.getByText('1 document', { exact: true })).toBeVisible();
   await page.screenshot({ path: info.outputPath('documents.png'), fullPage: true });

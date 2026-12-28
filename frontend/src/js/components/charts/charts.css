@@ -28,14 +28,14 @@
   fill: none;
   stroke-dasharray: 1;
   stroke: var(--tone);
-  stroke-width: 2;
+  stroke-width: 5;
   stroke-linejoin: round;
 }
 
 .chart-dot {
-  fill: var(--tone);
-  stroke: var(--surface);
-  stroke-width: 2;
+  fill: var(--surface);
+  stroke: var(--tone);
+  stroke-width: 4;
 }
 
 .chart-readout {
@@ -73,7 +73,7 @@
 
 .bar-track {
   grid-column: 1 / -1;
-  height: 0.625rem;
+  height: 0.875rem;
   border-radius: 99px;
   background: color-mix(in oklab, var(--tone) 12%, var(--surface));
 }

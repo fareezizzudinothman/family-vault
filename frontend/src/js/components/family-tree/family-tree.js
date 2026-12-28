@@ -1,11 +1,14 @@
-import { svg } from '../utils/dom.js';
-import { initials, tintOf } from '../utils/person.js';
-import { hiddenPeople, kinship } from '../utils/tree-graph.js';
-import { BOX, layoutTree } from '../utils/tree-layout.js';
+import { svg } from '../../utils/dom.js';
+import { initials, tintOf } from '../../utils/person.js';
+import { hiddenPeople, kinship } from '../../utils/tree-graph.js';
+import { BOX, layoutTree } from '../../utils/tree-layout.js';
 
 const PADDING = 24;
-const MAX_NAME = 21;
-const FACE = { y: 44, radius: 32 };
+const MAX_NAME = 19;
+const FACE = { y: 54, radius: 40 };
+/** Each couple's children get the next colour. Clear on light and dark backgrounds. */
+const COLOURS = ['#f0702f', '#3b82f0', '#d63f86', '#5da12d', '#8662e0', '#0fa39b'];
+const CORNER = 16;
 /** The light colours of the tint- classes, for exports. */
 const TINTS = ['#f7d9c6', '#d5e6c0', '#cfe0f5', '#f5d2e2', '#f6e3ad', '#ddd7f7'];
 const shorten = (text) => (text.length > MAX_NAME ? `${text.slice(0, MAX_NAME - 1)}…` : text);
@@ -17,6 +20,7 @@ const shorten = (text) => (text.length > MAX_NAME ? `${text.slice(0, MAX_NAME - 
 export function drawTree({ graph, focus, collapsed, zoom, photos, onToggle }) {
   const { nodes, width, height } = layoutTree(graph, hiddenPeople(graph, collapsed));
   const names = focus ? kinship(graph, focus) : new Map();
+  const { lines, colours } = drawLines(graph, nodes);
   const total = { width: width + 2 * PADDING, height: height + 2 * PADDING };
 
   return svg(
@@ -28,7 +32,7 @@ export function drawTree({ graph, focus, collapsed, zoom, photos, onToggle }) {
       height: total.height * zoom,
       'data-width': total.width,
       'data-height': total.height,
-      'font-family': 'system-ui, sans-serif',
+      'font-family': 'Barlow, system-ui, sans-serif',
       'aria-label': 'Family tree',
     },
     svg(
@@ -36,9 +40,13 @@ export function drawTree({ graph, focus, collapsed, zoom, photos, onToggle }) {
       { id: 'tree-face' },
       svg('circle', { cx: BOX.width / 2, cy: FACE.y, r: FACE.radius }),
     ),
-    ...lines(graph, nodes),
+    ...lines.map(({ draw }) => draw),
     ...[...nodes].map(([id, position]) =>
-      personBox(graph.people.get(id), position, names.get(id), id === focus, photos.get(id)),
+      personBox(graph.people.get(id), position, names.get(id), {
+        isFocus: id === focus,
+        photo: photos.get(id),
+        colour: colours.get(id),
+      }),
     ),
     ...[...nodes]
       .filter(([id]) => graph.children.get(id).length > 0)
@@ -48,7 +56,7 @@ export function drawTree({ graph, focus, collapsed, zoom, photos, onToggle }) {
   );
 }
 
-function personBox(person, { x, y }, relation, isFocus, photo) {
+function personBox(person, { x, y }, relation, { isFocus, photo, colour }) {
   const years = [person.dateOfBirth, person.dateOfDeath].map((date) => date?.slice(0, 4));
   const life = years[1] ? `${years[0] ?? '?'} – ${years[1]}` : years[0] ? `Born ${years[0]}` : '';
   const text = (content, offset, className, size, fill, weight) =>
@@ -70,23 +78,44 @@ function personBox(person, { x, y }, relation, isFocus, photo) {
     {
       href: `#/members/${person.id}`,
       transform: `translate(${x} ${y})`,
+      'data-id': person.id,
       class: isFocus ? 'tree-focus' : undefined,
       opacity: person.archived ? 0.6 : undefined,
     },
     svg('title', {}, person.fullName),
+    // Only visible while it moves.
+    ...(isFocus
+      ? [
+          svg('rect', {
+            class: 'tree-pulse',
+            width: BOX.width,
+            height: BOX.height,
+            rx: 22,
+            fill: '#93d455',
+            opacity: 0,
+          }),
+        ]
+      : []),
     svg('rect', {
       class: 'tree-box',
       width: BOX.width,
       height: BOX.height,
-      rx: 10,
-      fill: '#f5f7f6',
-      stroke: isFocus ? '#1f5f5b' : '#55635f',
-      'stroke-width': isFocus ? 3 : 1,
+      rx: 22,
+      fill: isFocus ? '#38751a' : '#ffffff',
+      stroke: isFocus ? '#38751a' : (colour ?? '#aab6d2'),
+      'stroke-width': 4,
     }),
     ...face(person, photo),
-    text(shorten(person.nickname ?? person.fullName), 98, 'tree-name', 15, '#1b2422', 600),
-    text(life, 116, 'tree-detail', 12, '#55635f'),
-    text(shorten(relation ?? ''), 132, 'tree-detail', 12, '#55635f'),
+    text(
+      shorten(person.nickname ?? person.fullName),
+      118,
+      'tree-name',
+      17,
+      isFocus ? '#ffffff' : '#13204a',
+      700,
+    ),
+    text(life, 137, 'tree-detail', 14, isFocus ? '#ffffff' : '#56638a'),
+    text(shorten(relation ?? ''), 155, 'tree-detail', 14, isFocus ? '#ffffff' : '#56638a', 600),
   );
 }
 
@@ -112,11 +141,11 @@ function face(person, photo) {
       'text',
       {
         x: center.cx,
-        y: center.cy + 8,
-        class: 'tree-name',
-        fill: '#1b2422',
-        'font-size': 22,
-        'font-weight': 600,
+        y: center.cy + 10,
+        class: 'tree-name tree-initials',
+        fill: '#13204a',
+        'font-size': 28,
+        'font-weight': 700,
         'text-anchor': 'middle',
         'aria-hidden': 'true',
       },
@@ -144,37 +173,77 @@ function toggle(person, { x, y }, isCollapsed, onToggle) {
         onToggle();
       },
     },
-    svg('circle', { r: 13, fill: '#ffffff', stroke: '#1f5f5b', 'stroke-width': 2 }),
+    svg('circle', { r: 13, fill: '#ffffff', stroke: '#13204a', 'stroke-width': 3 }),
     svg(
       'text',
-      { class: 'tree-sign', y: 6, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700 },
+      {
+        class: 'tree-sign',
+        y: 6,
+        fill: '#13204a',
+        'text-anchor': 'middle',
+        'font-size': 18,
+        'font-weight': 700,
+      },
       isCollapsed ? '+' : '−',
     ),
   );
 }
 
-function lines(graph, nodes) {
-  const line = (d) =>
-    svg('path', { class: 'tree-line', d, fill: 'none', stroke: '#55635f', 'stroke-width': 1.5 });
+/** The lines, and the colour each child got from their parents. */
+function drawLines(graph, nodes) {
+  const lines = [];
+  const colours = new Map();
+  const byParents = new Map();
+  const line = (d, colour, people) =>
+    lines.push({
+      draw: svg('path', {
+        class: 'tree-line',
+        d,
+        fill: 'none',
+        stroke: colour,
+        'stroke-width': 6,
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        pathLength: 1,
+        'data-people': people.join(' '),
+      }),
+    });
   const middle = (id) => nodes.get(id).x + BOX.width / 2;
-  const result = [];
   for (const [id, { y }] of nodes) {
     for (const spouse of graph.spouses.get(id)) {
       if (!nodes.has(spouse) || spouse < id) continue;
       // Drawn behind the boxes, so only the part between them is visible.
       const height = y + BOX.height / 2;
-      result.push(line(`M${middle(id)} ${height}H${middle(spouse)}`));
-    }
-    const parents = graph.parents.get(id).filter((parent) => nodes.has(parent));
-    const couple = parents.length === 2 && graph.spouses.get(parents[0]).includes(parents[1]);
-    const starts = couple
-      ? [{ x: (middle(parents[0]) + middle(parents[1])) / 2, y: nodes.get(parents[0]).y }]
-      : parents.map((parent) => ({ x: middle(parent), y: nodes.get(parent).y }));
-    for (const start of starts) {
-      const from = start.y + BOX.height / 2;
-      const bend = y - 26;
-      result.push(line(`M${start.x} ${from}V${bend}H${middle(id)}V${y}`));
+      line(`M${middle(id)} ${height}H${middle(spouse)}`, '#8b98bd', [id, spouse]);
     }
   }
-  return result;
+  for (const [id, { y }] of nodes) {
+    const parents = graph.parents.get(id).filter((parent) => nodes.has(parent));
+    if (parents.length === 0) continue;
+    const key = parents.toSorted().join();
+    if (!byParents.has(key)) byParents.set(key, COLOURS[byParents.size % COLOURS.length]);
+    const colour = byParents.get(key);
+    colours.set(id, colour);
+    const couple = parents.length === 2 && graph.spouses.get(parents[0]).includes(parents[1]);
+    const starts = couple
+      ? [{ x: (middle(parents[0]) + middle(parents[1])) / 2, from: parents[0] }]
+      : parents.map((parent) => ({ x: middle(parent), from: parent }));
+    for (const { x, from } of starts) {
+      const start = nodes.get(from).y + BOX.height / 2;
+      line(track(x, start, middle(id), y), colour, [id, ...parents]);
+    }
+  }
+  return { lines, colours };
+}
+
+/** Down, across and down again, with round corners like a railway. */
+function track(x, y, toX, toY) {
+  const bend = toY - 34;
+  const side = Math.sign(toX - x);
+  const corner = Math.min(CORNER, Math.abs(toX - x) / 2);
+  if (corner < 1) return `M${x} ${y}V${toY}`;
+  return (
+    `M${x} ${y}V${bend - corner}Q${x} ${bend} ${x + side * corner} ${bend}` +
+    `H${toX - side * corner}Q${toX} ${bend} ${toX} ${bend + corner}V${toY}`
+  );
 }

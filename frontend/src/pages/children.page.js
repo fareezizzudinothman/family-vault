@@ -1,3 +1,5 @@
+import { pageHeader } from '../js/components/page-header/page-header.js';
+import { people, personCard } from '../js/components/person-card/person-card.js';
 import { tabs } from '../js/components/tabs/tabs.js';
 import { toastProblem } from '../js/components/toast/toast.js';
 import { confirmAction } from '../js/components/modal/modal.js';
@@ -208,6 +210,7 @@ const KINDS = {
   milestones: {
     title: 'Milestones',
     item: 'milestone',
+    journey: true,
     fields: [
       need('kind', 'Kind', { options: MILESTONE_KINDS }),
       need('title', 'What happened', { maxlength: '150' }),
@@ -263,31 +266,25 @@ export async function renderChildrenPage(container, { user, archived = false }) 
     : el('p', { class: 'muted' }, 'Everyone in the family list is already here.');
 
   container.replaceChildren(
-    el('h1', {}, archived ? 'Archived children' : 'Children'),
-    el('p', { class: 'lead' }, user.familyName),
-    el(
-      'section',
-      { class: 'card' },
-      children.length
-        ? el(
-            'ul',
-            { class: 'list' },
-            ...children.map((child) =>
-              el(
-                'li',
-                { class: 'member' },
-                avatar(child),
-                el(
-                  'div',
-                  {},
-                  el('a', { href: `#/children/${child.id}` }, child.fullName),
-                  el('div', { class: 'muted' }, ageLine(child)),
-                ),
-              ),
-            ),
-          )
-        : el('p', { class: 'muted' }, 'No children here.'),
-    ),
+    pageHeader({
+      title: archived ? 'Archived children' : 'Children',
+      lead: 'Milestones, growth, health and school.',
+    }),
+    children.length
+      ? people(
+          children.map((child) =>
+            personCard({
+              href: `#/children/${child.id}`,
+              name: child.fullName,
+              picture: avatar(child),
+              lines: [
+                child.dateOfBirth && `${describeAge(child.dateOfBirth, today())} old`,
+                child.dateOfBirth && `Born ${formatDate(child.dateOfBirth)}`,
+              ],
+            }),
+          ),
+        )
+      : el('p', { class: 'muted' }, 'No children here.'),
     ...(mayAdd
       ? [
           card(
@@ -331,15 +328,26 @@ export async function renderChildPage(container, { user, id, tab = '' }) {
     }
   };
 
+  const records = kinds
+    .filter((kind) => child.records[kind])
+    .map((kind) => childRecords(kind, child, { user, manage, reload }));
+  // The wide part comes first: the charts, or else the records.
+  const side = tab === '' ? [birthSection(child, manage)] : [];
+  if (tab === 'growth') side.push(...records.splice(0, records.length, growthCharts(child)));
+
   container.replaceChildren(
-    el('p', {}, el('a', { href: '#/children' }, 'All children')),
-    el(
-      'div',
-      { class: 'member' },
-      avatar(child, true),
-      el('div', {}, el('h1', {}, child.fullName), el('div', { class: 'muted' }, ageLine(child))),
-    ),
-    ...(child.archived ? [el('p', { class: 'lead' }, 'These records are archived.')] : []),
+    pageHeader({
+      back: ['#/children', 'All children'],
+      title: child.fullName,
+      lead: join(child.archived && 'Archived', ageLine(child)),
+      media: avatar(child, true),
+      actions: [
+        ...(can(user, 'members.view')
+          ? [el('a', { class: 'button-link', href: `#/members/${id}` }, 'Family profile')]
+          : []),
+        ...(manage ? [secondary(child.archived ? 'Restore' : 'Archive', archive)] : []),
+      ],
+    }),
     tabs(
       'Records',
       shown.map(([key, label]) => ({
@@ -348,32 +356,18 @@ export async function renderChildPage(container, { user, id, tab = '' }) {
         current: key === tab,
       })),
     ),
-    ...(tab === '' ? [birthSection(child, manage)] : []),
-    ...(tab === 'growth' ? [growthCharts(child)] : []),
     ...(tab === 'health'
       ? [
           el(
             'p',
-            { class: 'muted' },
+            { class: 'lead' },
             'For keeping records only. Ask a doctor about anything that worries you.',
           ),
         ]
       : []),
-    ...kinds
-      .filter((kind) => child.records[kind])
-      .map((kind) => childRecords(kind, child, { user, manage, reload })),
-    ...(tab === ''
-      ? [
-          el(
-            'p',
-            { class: 'actions' },
-            ...(can(user, 'members.view')
-              ? [el('a', { class: 'button-link', href: `#/members/${id}` }, 'Family profile')]
-              : []),
-            ...(manage ? [secondary(child.archived ? 'Restore' : 'Archive', archive)] : []),
-          ),
-        ]
-      : []),
+    side.length
+      ? el('div', { class: 'split' }, el('div', {}, ...records), el('div', {}, ...side))
+      : el('div', { class: 'columns' }, ...records),
   );
 }
 
@@ -536,9 +530,11 @@ export async function renderChildEditPage(container, { id }) {
     },
   });
   container.replaceChildren(
-    el('p', {}, el('a', { href: `#/children/${id}` }, 'Cancel')),
-    el('h1', {}, `Birth of ${child.fullName}`),
-    el('p', { class: 'muted' }, 'Name and date of birth are changed in the family profile.'),
+    pageHeader({
+      back: [`#/children/${id}`, 'Cancel'],
+      title: `Birth of ${child.fullName}`,
+      lead: 'Name and date of birth are changed in the family profile.',
+    }),
     card(null, editor),
   );
 }

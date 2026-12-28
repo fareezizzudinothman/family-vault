@@ -1,22 +1,26 @@
+import { pageHeader } from '../js/components/page-header/page-header.js';
 import { dropdown } from '../js/components/dropdown/dropdown.js';
 import { toastProblem } from '../js/components/toast/toast.js';
 import { card } from '../js/components/cards/cards.js';
-import { drawTree } from '../js/components/family-tree.js';
+import { drawTree } from '../js/components/family-tree/family-tree.js';
 import { getTree } from '../js/services/members.service.js';
 import { el } from '../js/utils/dom.js';
 import { downloadPdf, downloadPng } from '../js/utils/export-image.js';
 import { loadPhotos } from '../js/utils/tree-photos.js';
-import { buildGraph } from '../js/utils/tree-graph.js';
+import { bloodline, buildGraph } from '../js/utils/tree-graph.js';
 
 const ZOOM = { min: 0.2, max: 2.5, step: 1.25 };
 const FILE_NAME = 'family-tree';
 
 export async function renderTreePage(container, { user }) {
   const { members, links, problems } = await getTree();
-  const heading = [el('h1', {}, 'Family tree'), el('p', { class: 'lead' }, user.familyName)];
+  const heading = pageHeader({
+    title: 'Family tree',
+    lead: `${user.familyName}. Point at someone to see their line, or choose a person.`,
+  });
   if (members.length === 0) {
     container.replaceChildren(
-      ...heading,
+      heading,
       el('p', {}, 'Nobody here yet. '),
       el('a', { href: '#/members' }, 'Add family members first'),
     );
@@ -66,8 +70,8 @@ export async function renderTreePage(container, { user }) {
     frame.scrollTop = middleY * zoom - frame.clientHeight / 2;
   }
   const fit = () => {
-    const width = Number(frame.firstChild.getAttribute('data-width'));
-    zoomTo(Math.min(1, frame.clientWidth / width));
+    const { width, height } = frame.firstChild.dataset;
+    zoomTo(Math.min(1, frame.clientWidth / width, frame.clientHeight / height));
   };
 
   frame.addEventListener(
@@ -80,6 +84,26 @@ export async function renderTreePage(container, { user }) {
     },
     { passive: false },
   );
+
+  const choose = (event) => showLine(event.target.closest?.('[data-id]')?.dataset.id);
+  /** Everyone above and below this person stays bright. */
+  function showLine(id) {
+    const related = id ? bloodline(graph, id) : new Set();
+    frame.firstChild.classList.toggle('choosing', Boolean(id));
+    for (const node of frame.querySelectorAll('[data-id], [data-people]')) {
+      const people = node.dataset.id ? [node.dataset.id] : node.dataset.people.split(' ');
+      const [child, ...parents] = people;
+      node.classList.toggle(
+        'related',
+        related.has(child) && (!parents.length || parents.some((parent) => related.has(parent))),
+      );
+    }
+  }
+  frame.addEventListener('pointerover', (event) => event.pointerType === 'mouse' && choose(event));
+  frame.addEventListener('pointerleave', () => showLine(null));
+  frame.addEventListener('focusin', choose);
+  frame.addEventListener('focusout', () => showLine(null));
+  dragToMove(frame);
 
   const attempt = (work) => () => work().catch(toastProblem);
   const button = (label, action, name) =>
@@ -95,23 +119,30 @@ export async function renderTreePage(container, { user }) {
     );
 
   container.replaceChildren(
-    ...heading,
+    heading,
     el(
       'div',
-      { class: 'field' },
-      el('label', { for: 'tree-focus' }, 'Show how people are related to'),
-      focus,
-    ),
-    el(
-      'div',
-      { class: 'actions' },
-      button('−', () => zoomTo(zoom / ZOOM.step), 'Zoom out'),
-      button('+', () => zoomTo(zoom * ZOOM.step), 'Zoom in'),
-      button('Fit', fit),
-      dropdown('Save', [
-        { label: 'As an image', onSelect: attempt(() => downloadPng(frame.firstChild, FILE_NAME)) },
-        { label: 'As a PDF', onSelect: attempt(() => downloadPdf(frame.firstChild, FILE_NAME)) },
-      ]),
+      { class: 'tree-tools' },
+      el(
+        'div',
+        { class: 'field' },
+        el('label', { for: 'tree-focus' }, 'Show how people are related to'),
+        focus,
+      ),
+      el(
+        'div',
+        { class: 'actions' },
+        button('−', () => zoomTo(zoom / ZOOM.step), 'Zoom out'),
+        button('+', () => zoomTo(zoom * ZOOM.step), 'Zoom in'),
+        button('Fit', fit),
+        dropdown('Save', [
+          {
+            label: 'As an image',
+            onSelect: attempt(() => downloadPng(frame.firstChild, FILE_NAME)),
+          },
+          { label: 'As a PDF', onSelect: attempt(() => downloadPdf(frame.firstChild, FILE_NAME)) },
+        ]),
+      ),
     ),
     frame,
     ...(problems.length
@@ -129,6 +160,9 @@ export async function renderTreePage(container, { user }) {
         ]
       : []),
   );
+  // Before anything is drawn, so the lines are laid once.
+  frame.classList.add('drawing');
+  setTimeout(() => frame.classList.remove('drawing'), 1500);
   draw();
   fit();
 
@@ -139,4 +173,39 @@ export async function renderTreePage(container, { user }) {
   const focused = controls().indexOf(document.activeElement);
   draw();
   controls()[focused]?.focus();
+}
+
+/** Moves the view with a pressed mouse. Fingers already do this. */
+function dragToMove(frame) {
+  let start = null;
+  let moved = false;
+  frame.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    start = { x: event.clientX + frame.scrollLeft, y: event.clientY + frame.scrollTop };
+    moved = false;
+  });
+  frame.addEventListener('pointermove', (event) => {
+    if (!start) return;
+    if (event.buttons === 0) return stop();
+    const [left, top] = [start.x - event.clientX, start.y - event.clientY];
+    if (Math.hypot(left - frame.scrollLeft, top - frame.scrollTop) > 4) moved = true;
+    if (!moved) return;
+    frame.classList.add('dragging');
+    frame.scrollTo(left, top);
+  });
+  const stop = () => {
+    start = null;
+    frame.classList.remove('dragging');
+  };
+  frame.addEventListener('pointerup', stop);
+  // Otherwise the browser drags the link, or opens the person at the end.
+  frame.addEventListener('dragstart', (event) => event.preventDefault());
+  frame.addEventListener(
+    'click',
+    (event) => {
+      if (moved) event.preventDefault();
+      moved = false;
+    },
+    { capture: true },
+  );
 }
