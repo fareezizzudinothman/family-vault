@@ -6,7 +6,7 @@ Last updated: 2026-12-29
 - Built and tested, awaiting verification: **06, Document Vault**, **System Settings and Dashboard**, **07, Photo and Video Gallery**, **08, Children Management**, **09, Insurance Management**, **10, Vehicle Management**, **11, Property and Assets**, **12, Financial Management**, **13, Contacts and Emergency** and **14, Calendar and Reminders**, with demo data. The owner approved the premium interface on 2026-12-28 and asked for more themes, which are built.
 - Phases advance automatically while all tests pass (owner decision, 2026-12-23).
 - Test results: 659 unit, integration and security tests and 48 browser tests pass.
-- Everything up to `feature/phase-13-contacts-emergency` is on GitHub. `feature/phase-14-calendar` is only local.
+- Everything up to `feature/phase-14-calendar` is on GitHub.
 
 ## Waiting on the owner
 

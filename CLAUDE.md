@@ -1684,7 +1684,7 @@ Last updated: 2026-12-29
 
 The owner is moving to another laptop. On a new computer, before other work:
 
-1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-14-calendar` (local until the owner asks to push; GitHub has everything up to `feature/phase-13-contacts-emergency`), and each phase branches from the one before.
+1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-14-calendar`, and each phase branches from the one before.
 2. `.env`, the database and `storage/` are not in Git. If `.env` is missing, run `npm run setup:env`. Never ask for or write down the old passwords.
 3. On a new, empty database, apply all patches in `databases/patches/pending/` in order. "Applied to the local database" in the changelog means the old laptop.
 4. Run `npm test` and `npm run test:e2e`. Expected: 659 server tests and 48 browser tests pass.
@@ -1737,6 +1737,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-29: `feature/phase-14-calendar` pushed to GitHub, asked for by the owner. Phase 15 started.
 - 2026-12-29: Phase 14 built and tested on branch `feature/phase-14-calendar` (from `feature/phase-13-contacts-emergency`). New patch: `0014_calendar_reminders`, applied to the local database. Dates of all modules now come from one place, `DatesService`: skill `calendar`.
 - 2026-12-29: `feature/phase-13-contacts-emergency` pushed to GitHub, asked for by the owner. Phase 14 started.
 - 2026-12-29: Phase 13 built and tested on branch `feature/phase-13-contacts-emergency` (from `feature/phase-12-finances`). New patch: `0013_contacts_emergency`, applied to the local database. Adults see emergency information by default, and every visit is logged.
