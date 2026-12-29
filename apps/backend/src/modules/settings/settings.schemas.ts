@@ -12,6 +12,8 @@ export const MODULES = {
   vehicles: 'Vehicles',
   property: 'Property and assets',
   finances: 'Finances',
+  contacts: 'Contacts',
+  emergency: 'Emergency information',
 } as const;
 export type ModuleName = keyof typeof MODULES;
 
@@ -45,6 +47,8 @@ export const settingsSchema = z.strictObject({
     vehicles: z.boolean(),
     property: z.boolean(),
     finances: z.boolean(),
+    contacts: z.boolean(),
+    emergency: z.boolean(),
   }),
   uploads: z.strictObject({
     maxFileSizeMb: whole(1, 2048),

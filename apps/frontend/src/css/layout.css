@@ -69,6 +69,7 @@ main {
     .properties,
     .assets,
     .people,
+    .directory,
     .library,
     .stage,
     .with-sections
@@ -218,5 +219,39 @@ body:not(.signed-in) .view {
 
   .tool span {
     display: none;
+  }
+}
+
+/* On paper: only the page itself, dark on white. */
+@media print {
+  :root {
+    color-scheme: light !important;
+  }
+
+  .app-header,
+  .app-nav,
+  .app-user,
+  .app-tools,
+  .signed-in::before,
+  .page-back,
+  .links,
+  .contact-reach,
+  main button,
+  main .actions {
+    display: none !important;
+  }
+
+  .signed-in {
+    padding: 0;
+  }
+
+  main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .card {
+    break-inside: avoid;
+    box-shadow: none;
   }
 }

@@ -112,7 +112,7 @@ export const addDocumentChoice = (editor, documents, chosen) =>
   addPeopleChoice(editor, documents.map(named), chosen.map(named), 'Documents');
 
 /** Draws the form, in steps when something new is added. */
-export function editPage(container, { item, steps, title, back, addTo, onSubmit }) {
+export function editPage(container, { item, steps, title, lead, back, addTo, onSubmit }) {
   const editor = form({
     submitLabel: item.id ? 'Save' : title,
     fields: steps
@@ -127,5 +127,8 @@ export function editPage(container, { item, steps, title, back, addTo, onSubmit 
       steps.map((step) => ({ ...step, fields: step.fields.map(({ name }) => name) })),
     );
   }
-  container.replaceChildren(pageHeader({ back: [back, 'Cancel'], title }), card(null, editor));
+  container.replaceChildren(
+    pageHeader({ back: [back, 'Cancel'], title, lead }),
+    card(null, editor),
+  );
 }

@@ -7,6 +7,15 @@
 - The Settings page shows the database address, but never the password. The activity log does not contain folders.
 - Passwords can never be shorter than 12 characters, and activity logging cannot be turned off.
 
+## Contacts and emergency (Phase 13)
+
+- Emergency information needs `emergency.view`. Administrators and adults have it by default; viewers and children do not.
+- The list of people contains nothing about health. Opening a page is logged with who, whose and when, but without its contents.
+- Children's health and insurance are included only for people who may see those, and the page says when something was left out.
+- No public links, QR codes or offline copies. "Print" makes a copy on paper, which the family has to keep safe.
+- Contacts from other pages are shown only to people who may see those pages.
+- Links to WhatsApp open in a new window and do not tell the other site where they came from.
+
 ## Finances (Phase 12)
 
 - Finances need `finances.view`, which only administrators have by default, not even adults. An administrator can allow it per person.

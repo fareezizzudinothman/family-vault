@@ -2,6 +2,14 @@
 
 Newest first. Production is patched separately and by hand.
 
+## 0013_contacts_emergency (Phase 13)
+
+- Status: applied to the local database on 2026-12-29. **Pending** for production.
+- Creates `contacts`, `contact_documents`, `emergency_profiles`, `emergency_profile_documents`, `emergency_conditions`, `emergency_allergies` and `emergency_medications`. Changes no existing table.
+- Depends on: `0004_family_members`, `0005_documents`.
+- Rollback: **deletes all contacts and all emergency profiles with their conditions, allergies and medicines**. Family members, their emergency contacts, and documents stay.
+- Tested: applied, used and rolled back in temporary databases.
+
 ## 0012_finances (Phase 12)
 
 - Status: applied to the local database on 2026-12-29. **Pending** for production.

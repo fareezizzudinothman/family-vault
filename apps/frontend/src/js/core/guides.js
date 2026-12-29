@@ -626,6 +626,134 @@ export const GUIDES = [
     ],
   },
   {
+    paths: ['/contacts', '/contacts/former'],
+    title: 'Contacts',
+    intro: 'People and places the family may need to reach.',
+    topics: [
+      steps(
+        'Find someone',
+        null,
+        'Type a part of the name, company or number under "Search contacts".',
+        'Or choose a group under "Show".',
+        'Press the symbols to call, to write on WhatsApp or to send an email.',
+      ),
+      steps(
+        'Add someone',
+        'contacts.manage',
+        'Press "Add contact".',
+        'Choose the kind. It decides in which group the contact appears.',
+        'Enter the WhatsApp number with its country code, such as +60.',
+      ),
+      text(
+        'Contacts you did not add here',
+        'Insurance agents, workshops, doctors and teachers are taken from the pages of the policy, vehicle or child. Press the name to go there and change them. You only see those from pages you may open.',
+      ),
+      text(
+        'Emergency numbers',
+        'Choose the kind "Emergency service" for an ambulance or the police. These numbers are also at the top of the page "Emergency".',
+        'contacts.manage',
+      ),
+    ],
+  },
+  {
+    paths: ['/contacts/:id'],
+    title: 'A contact',
+    topics: [
+      text(
+        'Favourites',
+        '"Add to favourites" moves the contact to the top of the list, for everyone in the family.',
+        'contacts.manage',
+      ),
+      text('WhatsApp', 'The number opens WhatsApp in a new window. Nothing else is sent to them.'),
+      text(
+        'No longer in touch?',
+        '"No longer needed" moves it to the former contacts. Nothing is deleted.',
+        'contacts.manage',
+      ),
+    ],
+  },
+  {
+    paths: ['/contacts/new', '/contacts/:id/edit'],
+    title: 'The form for a contact',
+    topics: [
+      text('What is needed', 'Only "Name" and "Kind". The rest can be added later.'),
+      text('WhatsApp number', 'Start with + and the country code, or WhatsApp cannot find it.'),
+      text('Never write down', 'Passwords, PINs or card numbers, also not under "Notes".'),
+    ],
+  },
+  {
+    paths: ['/emergency'],
+    title: 'Emergency',
+    intro: 'What a helper, a doctor or a hospital needs to know about each person.',
+    topics: [
+      text(
+        'In an emergency',
+        'Call for help first. Then press the name of the person to see allergies, conditions, medicines and who to call.',
+      ),
+      steps(
+        'Prepare for a person',
+        'emergency.manage',
+        'Press "Set up" on the card of the person.',
+        'Enter the hospital, the doctor and what to do first.',
+        'Then add allergies, conditions and medicines on the next page.',
+      ),
+      text(
+        '"Check again"',
+        'Nobody has confirmed the information for a year. Medicines and phone numbers change, so look through it.',
+      ),
+      text(
+        'Who sees this',
+        'Administrators and adults, unless it was changed under "Accounts". The activity log shows who opened whose information and when. There are no public links or QR codes.',
+      ),
+    ],
+  },
+  {
+    paths: ['/emergency/:id'],
+    title: 'Emergency information of a person',
+    topics: [
+      steps(
+        'Keep it up to date',
+        'emergency.manage',
+        'Press "Add allergy", "Add condition" or "Add medicine" for something new.',
+        'Remove medicines that are no longer taken.',
+        'Press "Still correct" when you have looked through everything.',
+      ),
+      text(
+        'Blood group and emergency contacts',
+        'They come from the family page of the person. Press "Blood group and emergency contacts" to change them there.',
+      ),
+      text(
+        'Children and insurance',
+        'Allergies, medicines and doctors of a child come from the Children page, and policies from Insurance. "Not complete" means that you may not see one of these.',
+      ),
+      text(
+        'Nothing added yet',
+        'It does not mean that there is no allergy or illness, only that nobody wrote it down.',
+      ),
+      text(
+        'On paper',
+        'The app needs the internet. Press "Print" for a copy at home or for a journey, and keep it safe.',
+      ),
+      records('emergency.manage'),
+    ],
+  },
+  {
+    paths: ['/emergency/new/:id', '/emergency/:id/edit'],
+    title: 'The form for emergency information',
+    topics: [
+      text(
+        'What is needed',
+        'Only "Checked on". Fill in what you know and add the rest later. Allergies, conditions and medicines are added afterwards.',
+      ),
+      text('Medical card', 'The number a hospital asks for. Never enter a PIN.'),
+      text(
+        'Instructions',
+        'Write them for someone who does not know the person, for example where the inhaler is.',
+      ),
+      text('Documents', 'Choose from the medical documents, for example a letter from a doctor.'),
+    ],
+  },
+  {
     paths: ['/finances', '/finances/former'],
     title: 'Finances',
     intro: 'What the family owns, owes and pays every month, on one page.',

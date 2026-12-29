@@ -17,6 +17,8 @@ export const settings = {
     vehicles: true,
     property: true,
     finances: true,
+    contacts: true,
+    emergency: true,
   },
   passwordMin: 12,
   logo: null,

@@ -1,0 +1,63 @@
+/* People and places to call, write or email. */
+
+.contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.contact > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.contact-name {
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.contact-name:hover {
+  text-decoration: underline;
+}
+
+.contact .muted {
+  font-size: var(--small);
+}
+
+.contact-number {
+  font-size: var(--small);
+  font-variant-numeric: tabular-nums;
+}
+
+.contact-reach {
+  display: flex;
+  flex: none;
+  gap: 0.375rem;
+}
+
+.reach {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--link);
+}
+
+.reach:hover {
+  border-color: var(--border-strong);
+  background: var(--subtle);
+}
+
+/* Cards with lists of different lengths, without gaps between them. */
+.directory {
+  columns: 24rem 2;
+  column-gap: 1.25rem;
+}
+
+.directory > .card {
+  break-inside: avoid;
+}

@@ -43,6 +43,7 @@ function collectDue({
   vehicles,
   property,
   finances,
+  emergency,
 }) {
   const idName = (type) => ID_TYPES.find(([key]) => key === type)?.[1] ?? type;
   return [
@@ -100,6 +101,14 @@ function collectDue({
       href: kind === 'warranty' ? `#/property/assets/${id}` : `#/property/${id}`,
       title: detail ? `${title}: ${billName(detail).toLowerCase()}` : title,
       what: PROPERTY_DATES[kind],
+      date: dueOn,
+    })),
+    ...(emergency?.due ?? []).map(({ id, title, dueOn }) => ({
+      tone: 'emergency',
+      icon: 'emergency',
+      href: `#/emergency/${id}`,
+      title: `Emergency information: ${title}`,
+      what: ['Check it again', 'Not checked for a year'],
       date: dueOn,
     })),
     ...(finances?.due ?? []).map(({ kind, id, title, dueOn }) => ({
@@ -315,6 +324,7 @@ export async function renderDashboardPage(container, { user }) {
     vehicles,
     property,
     finances,
+    emergency,
     activity,
   } = data;
   const actions = [
@@ -325,7 +335,14 @@ export async function renderDashboardPage(container, { user }) {
     .filter(([allowed]) => allowed)
     .map(([, href, label]) => el('a', { class: 'button-link', href }, label));
   const seesDates =
-    documents || identifications || children || insurance || vehicles || property || finances;
+    documents ||
+    identifications ||
+    children ||
+    insurance ||
+    vehicles ||
+    property ||
+    finances ||
+    emergency;
   const due = seesDates ? collectDue(data) : [];
   const figures = keyFigures(data, due);
 

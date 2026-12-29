@@ -614,7 +614,14 @@ async function add(pool: pg.Pool): Promise<void> {
   );
   // Property and assets
   const owned = async (
-    base: 'properties' | 'assets' | 'finances/savings' | 'finances/loans' | 'finances/commitments',
+    base:
+      | 'properties'
+      | 'assets'
+      | 'finances/savings'
+      | 'finances/loans'
+      | 'finances/commitments'
+      | 'contacts'
+      | 'emergency',
     input: Record<string, unknown>,
     records: Record<string, Record<string, unknown>[]> = {},
     mediaIds: string[] = [],
@@ -878,6 +885,101 @@ async function add(pool: pg.Pool): Promise<void> {
     amount: 148,
     frequency: 'monthly',
     nextOn: day(6),
+  });
+
+  // Contacts and emergency information
+  const contact = async (kind: string, name: string, more: object, favourite = false) => {
+    const id = await owned('contacts', { kind, name, ...more });
+    if (favourite) await call('PUT', `/contacts/${id}/favourite`, { favourite });
+  };
+  await contact('emergency', 'Ambulance, police and fire', { phone: '999' });
+  await contact(
+    'doctor',
+    'Dr Contoh',
+    {
+      organisation: 'Klinik Keluarga Contoh',
+      phone: '+60 3-0000 0021',
+      whatsapp: '+60 10-000 0021',
+      notes: 'Closed on Friday afternoon.',
+    },
+    true,
+  );
+  await contact('hospital', 'Hospital Contoh', {
+    phone: '+60 3-0000 0022',
+    address: '2 Jalan Contoh, 40000 Shah Alam',
+  });
+  await contact(
+    'relative',
+    'Pak Long Karim',
+    { phone: '+60 10-000 0023', whatsapp: '+60 10-000 0023', address: 'Alor Setar' },
+    true,
+  );
+  await contact('friend', 'Neighbour Mei', {
+    phone: '+60 10-000 0024',
+    notes: 'Has a spare key of the house.',
+  });
+  await contact('school', 'SK Contoh, office', {
+    phone: '+60 3-0000 0025',
+    email: 'office@example.com',
+  });
+  await contact('bank', 'Bank Contoh', { phone: '+60 3-0000 0026' });
+  await contact('lawyer', 'Puan Demo', {
+    organisation: 'Contoh & Partners',
+    phone: '+60 3-0000 0027',
+    email: 'lawyer@example.com',
+  });
+  await contact('service', 'Sejuk Contoh', {
+    organisation: 'Air conditioners',
+    phone: '+60 3-0000 0012',
+  });
+  for (const [id, name, relationship, phone] of [
+    [grandfather, 'Faizal', 'Son', '+60 10-000 0002'],
+    [grandmother, 'Faizal', 'Son', '+60 10-000 0002'],
+    [father, 'Aisyah', 'Wife', '+60 10-000 0001'],
+    [mother, 'Faizal', 'Husband', '+60 10-000 0002'],
+    [son, 'Aisyah', 'Mother', '+60 10-000 0001'],
+  ] as const) {
+    await setList(id, 'emergencyContacts', [{ name, relationship, phone }]);
+  }
+  const hospital = { hospital: 'Hospital Contoh', hospitalPhone: '+60 3-0000 0022' };
+  const doctor = { doctor: 'Dr Contoh', doctorPhone: '+60 3-0000 0021' };
+  await owned(
+    'emergency',
+    {
+      memberId: grandfather,
+      ...hospital,
+      ...doctor,
+      cardProvider: 'Pensioner card',
+      cardNumber: 'DEMO-PC-1',
+      instructions:
+        'The spray is in the kitchen drawer on the left.\nHe hears better on the right side.',
+      checkedOn: day(-40),
+    },
+    {
+      allergies: [
+        { allergen: 'Penicillin', severity: 'severe', reaction: 'Swelling of the face' },
+        { allergen: 'Prawns', severity: 'mild', reaction: 'Itching' },
+      ],
+      conditions: [
+        { name: 'High blood pressure', since: yearsAgo(12, 0) },
+        { name: 'Angina', since: yearsAgo(4, 0), note: 'Checked twice a year.' },
+      ],
+      medications: [
+        { name: 'Sample tablet A', dosage: 'One every morning' },
+        { name: 'Sample spray B', dosage: 'When there is chest pain' },
+      ],
+    },
+  );
+  await owned(
+    'emergency',
+    { memberId: mother, ...hospital, ...doctor, checkedOn: day(-300) },
+    { conditions: [{ name: 'Asthma', since: yearsAgo(20, 0) }] },
+  );
+  await owned('emergency', {
+    memberId: son,
+    ...hospital,
+    instructions: 'The allergy pen is in the red pouch in his school bag.',
+    checkedOn: day(-5),
   });
 
   process.stdout.write('Demo family added.\n');

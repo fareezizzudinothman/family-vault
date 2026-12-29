@@ -73,6 +73,11 @@ const PAGES: [name: string, address: string, find?: RegExp][] = [
   ['finances-commitments', '/finances', /^#\/finances\/commitments\/[\da-f-]{36}$/],
   ['commitment', '{found}'],
   ['commitment-new', '/finances/commitments/new'],
+  ['contacts', '/contacts', /^#\/contacts\/[\da-f-]{36}$/],
+  ['contact', '{found}'],
+  ['contact-new', '/contacts/new'],
+  ['emergency', '/emergency', /^#\/emergency\/[\da-f-]{36}$/],
+  ['emergency-one', '{found}'],
   ['accounts', '/people', /^#\/people\/[\da-f-]{36}$/],
   ['account', '{found}'],
   ['activity', '/activity'],
@@ -98,6 +103,7 @@ const OVERLAYS: [name: string, address: string, open: (page: Page) => Promise<un
   ['guide', '/property', (page) => page.getByRole('button', { name: 'Guide' }).click()],
   ['theme', '/', (page) => page.getByRole('button', { name: 'Theme' }).click()],
   ['tree-menu', '/tree', (page) => page.getByRole('button', { name: 'Save', exact: true }).click()],
+  ['emergency-print', '/emergency', openPrint],
   // Last, because the choice is kept.
   ['theme-forest', '/vehicles', (page) => chooseColour(page, 'Forest')],
   ['theme-plum', '/', (page) => chooseColour(page, 'Plum')],
@@ -106,6 +112,12 @@ async function chooseColour(page: Page, name: string) {
   await page.getByRole('button', { name: 'Theme' }).click();
   await page.getByRole('radio', { name }).check();
   await page.keyboard.press('Escape');
+}
+/** How it looks on paper. */
+async function openPrint(page: Page) {
+  await page.locator('.person-link').first().click();
+  await page.getByRole('button', { name: 'Print' }).waitFor();
+  await page.emulateMedia({ media: 'print' });
 }
 async function openForm(page: Page) {
   await page.locator('.person-link').first().click();
@@ -177,6 +189,7 @@ async function capture(browser: Browser, view: keyof typeof VIEWS, login: [strin
     await open(page);
     await wait(900);
     await page.screenshot({ path: path.join(target, view, `${name}.png`) });
+    await page.emulateMedia({ media: null });
   }
   if (view === 'mobile') {
     await page.goto('/#/');

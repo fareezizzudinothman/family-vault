@@ -107,6 +107,14 @@
   --tone: light-dark(#4f5f3c, #b5c79c);
 }
 
+.tone-contacts {
+  --tone: light-dark(#46546b, #aab8cf);
+}
+
+.tone-emergency {
+  --tone: light-dark(#8a4038, #e3aaa2);
+}
+
 .tone-finances {
   --tone: light-dark(#2f5d50, #9fd0be);
 }

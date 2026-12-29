@@ -34,8 +34,8 @@ interface Input {
 }
 
 /**
- * What properties, assets, savings, loans and commitments have in common: records,
- * documents, photos and archiving.
+ * What properties, savings, contacts, emergency profiles and the like have in common:
+ * records, documents, photos and archiving.
  */
 export abstract class OwnedItems<
   Row extends { id: string; archived: boolean },
@@ -168,15 +168,15 @@ export abstract class OwnedItems<
     });
   }
 
-  private async find(auth: AuthContext, id: string): Promise<Row> {
+  protected async find(auth: AuthContext, id: string): Promise<Row> {
     const [row] = await this.load(auth.user.familyId, id);
     if (!row) throw notFound();
     return row;
   }
 
   /** The log never contains names, addresses or amounts. */
-  private audit(
-    db: pg.PoolClient,
+  protected audit(
+    db: pg.Pool | pg.PoolClient,
     auth: AuthContext,
     action: string,
     id: string,

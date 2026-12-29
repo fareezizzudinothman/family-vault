@@ -72,6 +72,12 @@ Net worth, loans and monthly costs on one page. Property, vehicles and insurance
 
 <img src="docs/images/finances.webp" alt="What a family owns, owes and pays every month, and the balance of savings on a phone" width="100%">
 
+### Contacts and emergencies
+
+Everyone the family may need to call, and one page per person with allergies, medicines and who to reach. Each visit to an emergency page is logged.
+
+<img src="docs/images/emergency.webp" alt="Emergency information of a person, and the contacts on a phone" width="100%">
+
 ### Your colours
 
 Six colour themes, each in light and dark, behind the Theme button at the top right. Everyone chooses their own.
@@ -101,7 +107,7 @@ More in [Security](docs/SECURITY.md).
 You need Node.js 24 or newer, Docker with Compose, and OpenSSL.
 
 ```bash
-git clone --branch feature/apps-folder https://github.com/fareezizzudinothman/family-vault.git
+git clone --branch feature/phase-13-contacts-emergency https://github.com/fareezizzudinothman/family-vault.git
 cd family-vault
 ```
 
@@ -121,6 +127,7 @@ npm run db:apply -- 0009_insurance
 npm run db:apply -- 0010_vehicles
 npm run db:apply -- 0011_property
 npm run db:apply -- 0012_finances
+npm run db:apply -- 0013_contacts_emergency
 npm run user:create  # your own login; invite others from the Accounts page
 npm run dev          # http://localhost:3100
 ```
@@ -168,15 +175,16 @@ Family Vault is still being built and is **not ready for production yet**.
 
 | Works now                      | Planned                                         |
 | ------------------------------ | ----------------------------------------------- |
-| Accounts and permissions       | Contacts and emergency information              |
-| Family members and family tree | Calendar and reminders                          |
-| Documents                      | Notes and household inventory                   |
-| Photos and videos              | Search across everything, optional AI assistant |
-| Children                       | Installing it as an app                         |
+| Accounts and permissions       | Calendar and reminders                          |
+| Family members and family tree | Notes and household inventory                   |
+| Documents                      | Search across everything, optional AI assistant |
+| Photos and videos              | Installing it as an app                         |
+| Children                       |                                                 |
 | Insurance                      |                                                 |
 | Vehicles                       |                                                 |
 | Property and assets            |                                                 |
 | Finances                       |                                                 |
+| Contacts and emergencies       |                                                 |
 | Start page and settings        |                                                 |
 | A guide on every page          |                                                 |
 | Phone and tablet layouts       |                                                 |
@@ -185,7 +193,7 @@ Details: [roadmap](docs/ROADMAP.md) and [project status](docs/PROJECT_STATUS.md)
 
 ## Built with
 
-TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 571 server tests and 42 browser tests.
+TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 613 server tests and 46 browser tests.
 
 ## Documentation
 
@@ -198,8 +206,8 @@ TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and 
 - [Architecture](docs/ARCHITECTURE.md) and [coding conventions](docs/CODING_CONVENTIONS.md)
 - [Database](databases/DATABASE.md) and [database changelog](databases/DATABASE_CHANGELOG.md)
 - [Storage](docs/STORAGE_ARCHITECTURE.md), [security](docs/SECURITY.md), [testing](docs/TESTING_STRATEGY.md), [deployment](docs/DEPLOYMENT.md)
-- Modules: [authentication](docs/modules/authentication.md), [user management](docs/modules/user-management.md), [family members](docs/modules/family-members.md), [family tree](docs/modules/family-tree.md), [documents](docs/modules/documents.md), [photos and videos](docs/modules/gallery.md), [children](docs/modules/children.md), [insurance](docs/modules/insurance.md), [vehicles](docs/modules/vehicles.md), [property and assets](docs/modules/property.md), [finances](docs/modules/finances.md), [look and feel](docs/modules/look-and-feel.md), [settings and start page](docs/modules/settings.md)
-- API: [health](docs/api/health.md), [authentication](docs/api/auth.md), [users](docs/api/users.md), [members](docs/api/members.md), [documents](docs/api/documents.md), [gallery](docs/api/gallery.md), [children](docs/api/children.md), [insurance](docs/api/insurance.md), [vehicles](docs/api/vehicles.md), [property and assets](docs/api/property.md), [finances](docs/api/finances.md), [settings](docs/api/settings.md)
+- Modules: [authentication](docs/modules/authentication.md), [user management](docs/modules/user-management.md), [family members](docs/modules/family-members.md), [family tree](docs/modules/family-tree.md), [documents](docs/modules/documents.md), [photos and videos](docs/modules/gallery.md), [children](docs/modules/children.md), [insurance](docs/modules/insurance.md), [vehicles](docs/modules/vehicles.md), [property and assets](docs/modules/property.md), [finances](docs/modules/finances.md), [contacts](docs/modules/contacts.md), [emergency information](docs/modules/emergency.md), [look and feel](docs/modules/look-and-feel.md), [settings and start page](docs/modules/settings.md)
+- API: [health](docs/api/health.md), [authentication](docs/api/auth.md), [users](docs/api/users.md), [members](docs/api/members.md), [documents](docs/api/documents.md), [gallery](docs/api/gallery.md), [children](docs/api/children.md), [insurance](docs/api/insurance.md), [vehicles](docs/api/vehicles.md), [property and assets](docs/api/property.md), [finances](docs/api/finances.md), [contacts](docs/api/contacts.md), [emergency](docs/api/emergency.md), [settings](docs/api/settings.md)
 - `.claude/skills/`: one skill per function, used by Claude Code
 - [CLAUDE.md](CLAUDE.md): the owner's master instructions
 - [Design system](docs/ui-ux/DESIGN_SYSTEM.md)

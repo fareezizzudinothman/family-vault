@@ -5,6 +5,7 @@ import { listAudit } from '../audit/audit.repository.js';
 import type { Permission } from '../users/permissions.js';
 import type { ChildrenService } from '../children/children.service.js';
 import type { DocumentsService } from '../documents/documents.service.js';
+import type { EmergencyService } from '../emergency/emergency.service.js';
 import type { FinancesService } from '../finances/finances.service.js';
 import type { GalleryService } from '../gallery/gallery.service.js';
 import type { InsuranceService } from '../insurance/insurance.service.js';
@@ -28,6 +29,7 @@ export function dashboardRoutes(
   vehicles: VehiclesService,
   property: PropertyService,
   finances: FinancesService,
+  emergency: EmergencyService,
   settings: SettingsService,
 ): Router {
   const router = Router();
@@ -49,6 +51,7 @@ export function dashboardRoutes(
       vehicleParts,
       propertyParts,
       financeParts,
+      emergencyParts,
       activity,
     ] = await Promise.all([
       may('members.view')
@@ -64,6 +67,7 @@ export function dashboardRoutes(
       may('vehicles.view') && modules.vehicles ? vehicles.summary(auth, soon, ITEMS) : undefined,
       may('property.view') && modules.property ? property.summary(auth, soon, ITEMS) : undefined,
       may('finances.view') && modules.finances ? finances.summary(auth, soon, ITEMS) : undefined,
+      may('emergency.view') && modules.emergency ? emergency.summary(auth, soon, ITEMS) : undefined,
       may('audit.view') ? listAudit(pool, familyId, { limit: ITEMS }) : undefined,
     ]);
     res.json({
@@ -77,6 +81,7 @@ export function dashboardRoutes(
         vehicles: vehicleParts,
         property: propertyParts,
         finances: financeParts,
+        emergency: emergencyParts,
         activity,
       },
     });

@@ -42,6 +42,17 @@ import {
   renderFinancesPage,
   renderFormerFinancesPage,
 } from '../pages/finances.page.js';
+import {
+  renderContactEditPage,
+  renderContactPage,
+  renderContactsPage,
+  renderFormerContactsPage,
+} from '../pages/contacts.page.js';
+import {
+  renderEmergencyEditPage,
+  renderEmergencyPage,
+  renderEmergencyProfilePage,
+} from '../pages/emergency.page.js';
 import { renderInvitePage } from '../pages/invite.page.js';
 import { renderLoginPage } from '../pages/login.page.js';
 import { renderForgotPage, renderResetPage } from '../pages/password.page.js';
@@ -103,6 +114,24 @@ const NAV = [
     module: 'children',
     icon: 'children',
     tone: 'children',
+  },
+  {
+    path: '/contacts',
+    label: 'Contacts',
+    group: 'People',
+    permission: 'contacts.view',
+    module: 'contacts',
+    icon: 'contacts',
+    tone: 'contacts',
+  },
+  {
+    path: '/emergency',
+    label: 'Emergency',
+    group: 'People',
+    permission: 'emergency.view',
+    module: 'emergency',
+    icon: 'emergency',
+    tone: 'emergency',
   },
   {
     path: '/documents',
@@ -256,6 +285,21 @@ const PAGES = [
   [
     /^\/finances\/(savings|loans|commitments)\/([\da-f-]{36})\/edit$/,
     (view, kind, id) => renderFinanceEditPage(view, { user, kind, id }),
+  ],
+  [/^\/contacts$/, (view) => renderContactsPage(view, { user })],
+  [/^\/contacts\/former$/, (view) => renderFormerContactsPage(view)],
+  [/^\/contacts\/new$/, (view) => renderContactEditPage(view, { user })],
+  [/^\/contacts\/([\da-f-]{36})$/, (view, id) => renderContactPage(view, { user, id })],
+  [/^\/contacts\/([\da-f-]{36})\/edit$/, (view, id) => renderContactEditPage(view, { user, id })],
+  [/^\/emergency$/, (view) => renderEmergencyPage(view, { user })],
+  [
+    /^\/emergency\/new\/([\da-f-]{36})$/,
+    (view, memberId) => renderEmergencyEditPage(view, { user, memberId }),
+  ],
+  [/^\/emergency\/([\da-f-]{36})$/, (view, id) => renderEmergencyProfilePage(view, { user, id })],
+  [
+    /^\/emergency\/([\da-f-]{36})\/edit$/,
+    (view, id) => renderEmergencyEditPage(view, { user, id }),
   ],
   [/^\/property$/, (view) => renderPropertyPage(view, { user })],
   [/^\/property\/former$/, (view) => renderPropertyPage(view, { user, former: true })],

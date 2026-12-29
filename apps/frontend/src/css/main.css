@@ -238,6 +238,12 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
+/* Text someone wrote with line breaks. */
+.instructions {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 .check {
   display: flex;
   align-items: center;

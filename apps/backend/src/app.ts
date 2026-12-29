@@ -24,6 +24,10 @@ import { membersRoutes } from './modules/members/members.routes.js';
 import { insuranceRoutes } from './modules/insurance/insurance.routes.js';
 import { assetSchema, propertySchema } from './modules/property/property.schemas.js';
 import { financesRoutes } from './modules/finances/finances.routes.js';
+import { contactsRoutes } from './modules/contacts/contacts.routes.js';
+import { ContactsService } from './modules/contacts/contacts.service.js';
+import { emergencyRoutes } from './modules/emergency/emergency.routes.js';
+import { EmergencyService } from './modules/emergency/emergency.service.js';
 import { FinancesService } from './modules/finances/finances.service.js';
 import { AssetService, PropertyService } from './modules/property/property.service.js';
 import { ownedItemRoutes } from './modules/records/owned-items.routes.js';
@@ -148,6 +152,19 @@ export function createApp({
     financesRoutes(finances),
   );
   app.use(
+    '/api/contacts',
+    requireAuth,
+    requireModule(settings, 'contacts'),
+    contactsRoutes(new ContactsService(pool, settings)),
+  );
+  const emergency = new EmergencyService(pool, settings, { children, insurance });
+  app.use(
+    '/api/emergency',
+    requireAuth,
+    requireModule(settings, 'emergency'),
+    emergencyRoutes(emergency),
+  );
+  app.use(
     '/api/children',
     requireAuth,
     requireModule(settings, 'children'),
@@ -164,6 +181,7 @@ export function createApp({
       vehicles,
       property,
       finances,
+      emergency,
       settings,
     ),
   );

@@ -85,6 +85,7 @@ In `apps/frontend/src/js/components/`, one folder each. Check here before buildi
 | Property          | `propertyCard()`, `cover()`            | `cover()` is a photo, or a symbol without one                       |
 | Balance sheet     | `balanceSheet()`                       | Groups of amounts with their share; `wide` for two columns          |
 | Pages of things   | `itemParts()`, `editPage()`            | Records, documents and forms of property and finances               |
+| People to call    | `contactList()`                        | Name, number, and buttons to call, chat and email                   |
 | Loan and facts    | `loanCard()`, `factList()`             | Names with values; empty ones are left out                          |
 | Linked photos     | `photoLinks()`                         | Photos of the gallery that show something                           |
 | Panel at a button | `popover()`                            | What `dropdown()` and `themePicker()` are built on                  |
