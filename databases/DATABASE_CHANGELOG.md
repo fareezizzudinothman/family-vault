@@ -2,6 +2,15 @@
 
 Newest first. Production is patched separately and by hand.
 
+## 0012_finances (Phase 12)
+
+- Status: applied to the local database on 2026-12-29. **Pending** for production.
+- Creates `savings`, `saving_documents`, `saving_balances`, `loans`, `loan_documents`, `loan_payments`, `commitments`, `commitment_documents` and `commitment_payments`.
+- Adds the empty column `vehicles.current_value`. Existing vehicles keep all their data.
+- Depends on: `0004_family_members`, `0005_documents`, `0010_vehicles`.
+- Rollback: **deletes all savings, loans and commitments with their balances and payments, and the current value of every vehicle**. Documents, properties and vehicles stay.
+- Tested: applied, used and rolled back in temporary databases.
+
 ## 0011_property (Phase 11)
 
 - Status: applied to the local database on 2026-12-28. **Pending** for production.

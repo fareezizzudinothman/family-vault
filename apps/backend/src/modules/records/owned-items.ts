@@ -11,14 +11,19 @@ import {
 } from '../../utils/rows.js';
 import { recordAudit } from '../audit/audit.repository.js';
 import type { AuthContext } from '../auth/auth.types.js';
-import { OwnedRecords } from '../records/owned-records.js';
-import { DocumentLinks, PhotoLinks } from '../records/private-links.js';
 import type { SettingsService } from '../settings/settings.service.js';
+import { OwnedRecords } from './owned-records.js';
+import { DocumentLinks, PhotoLinks } from './private-links.js';
+
+const notFound = () => new AppError(404, 'NOT_FOUND', 'This was not found.');
 
 interface Description<RecordName extends string> {
-  table: 'properties' | 'assets';
+  /** Names come only from the code. The log uses them too: `<table>.created`. */
+  table: string;
   /** Of the tables with links: `<singular>_documents` with `<singular>_id`. */
-  singular: 'property' | 'asset';
+  singular: string;
+  /** Whether there is a table `<singular>_photos`. */
+  hasPhotos?: boolean;
   columns: Columns;
   conflicts: Parameters<typeof explainConflicts>[0];
   records: Record<RecordName, RecordType>;
@@ -28,7 +33,10 @@ interface Input {
   [field: string]: unknown;
 }
 
-/** What properties and assets have in common: records, documents, photos and archiving. */
+/**
+ * What properties, assets, savings, loans and commitments have in common: records,
+ * documents, photos and archiving.
+ */
 export abstract class OwnedItems<
   Row extends { id: string; archived: boolean },
   In extends Input,
@@ -36,17 +44,17 @@ export abstract class OwnedItems<
 > {
   readonly records: OwnedRecords<RecordName>;
   private readonly documents: DocumentLinks;
-  private readonly photos: PhotoLinks;
+  private readonly photos: PhotoLinks | null;
 
   constructor(
     protected readonly pool: pg.Pool,
     protected readonly settings: Pick<SettingsService, 'current'>,
     private readonly about: Description<RecordName>,
   ) {
-    const { singular, table, records } = about;
+    const { singular, table, records, hasPhotos } = about;
     const links = (what: string) => ({ table: `${singular}_${what}`, owner: `${singular}_id` });
     this.documents = new DocumentLinks(pool, settings, links('documents'));
-    this.photos = new PhotoLinks(pool, settings, links('photos'));
+    this.photos = hasPhotos ? new PhotoLinks(pool, settings, links('photos')) : null;
     this.records = new OwnedRecords(pool, records, {
       assertExists: (auth, id) => this.find(auth, id),
       audit: (db, auth, event, id, ip) => this.audit(db, auth, `${table}.${event}`, id, ip),
@@ -65,11 +73,11 @@ export abstract class OwnedItems<
   async list(auth: AuthContext) {
     const [rows, covers] = await Promise.all([
       this.load(auth.user.familyId),
-      this.photos.covers(auth),
+      this.photos?.covers(auth),
     ]);
     return rows.map((row) => ({
       ...(this.present?.(row, auth) ?? row),
-      coverId: covers.get(row.id) ?? null,
+      ...(covers && { coverId: covers.get(row.id) ?? null }),
     }));
   }
 
@@ -77,13 +85,13 @@ export abstract class OwnedItems<
     const row = await this.find(auth, id);
     const [documents, photos, records] = await Promise.all([
       this.documents.list(auth, id),
-      this.photos.list(auth, id),
+      this.photos?.list(auth, id),
       this.records.all(auth, id),
     ]);
     return {
       ...(this.present?.(row, auth) ?? row),
       documents,
-      photos: photos.map((p) => p.id),
+      ...(photos && { photos: photos.map((p) => p.id) }),
       records,
     };
   }
@@ -139,11 +147,13 @@ export abstract class OwnedItems<
   }
 
   async setPhotos(auth: AuthContext, id: string, mediaIds: string[], ip: string): Promise<void> {
+    const { photos } = this;
+    if (!photos) throw notFound();
     await this.find(auth, id);
-    await this.photos.assertUsable(auth, mediaIds);
-    const known = await this.photos.list(auth, id);
+    await photos.assertUsable(auth, mediaIds);
+    const known = await photos.list(auth, id);
     await withTransaction(this.pool, async (db) => {
-      await this.photos.replace(db, auth.user.familyId, id, known, mediaIds);
+      await photos.replace(db, auth.user.familyId, id, known, mediaIds);
       await this.audit(db, auth, `${this.about.table}.photos_changed`, id, ip);
     });
   }
@@ -160,7 +170,7 @@ export abstract class OwnedItems<
 
   private async find(auth: AuthContext, id: string): Promise<Row> {
     const [row] = await this.load(auth.user.familyId, id);
-    if (!row) throw new AppError(404, 'NOT_FOUND', 'This was not found.');
+    if (!row) throw notFound();
     return row;
   }
 

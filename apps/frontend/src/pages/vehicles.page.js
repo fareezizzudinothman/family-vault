@@ -306,6 +306,7 @@ export async function renderVehiclePage(container, { user, id }) {
             ['Engine number', vehicle.engineNumber],
             ['Bought', vehicle.purchasedOn && formatDate(vehicle.purchasedOn)],
             ['Price', vehicle.purchasePrice !== null && formatMoney(vehicle.purchasePrice)],
+            ['Value now', vehicle.currentValue !== null && formatMoney(vehicle.currentValue)],
             [
               'Insurance',
               vehicle.policy && link(`#/insurance/${vehicle.policy.id}`, vehicle.policy.title),
@@ -390,6 +391,9 @@ export async function renderVehicleEditPage(container, { user, id }) {
           : []),
         optionalField('purchasedOn', 'Bought on', { type: 'date' }),
         amount('purchasePrice', 'Price'),
+        amount('currentValue', 'Value now', {
+          hint: 'What it would sell for. Used under Finances.',
+        }),
       ],
     },
     {

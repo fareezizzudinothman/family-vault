@@ -15,6 +15,7 @@ CREATE TABLE vehicles (
   owner_id             uuid,
   purchased_on         date,
   purchase_price       numeric(12,2) CHECK (purchase_price >= 0),
+  current_value        numeric(12,2) CHECK (current_value >= 0),  -- added by 0012_finances
   mileage              integer     CHECK (mileage >= 0),
   next_service_on      date,
   next_service_mileage integer     CHECK (next_service_mileage >= 0),

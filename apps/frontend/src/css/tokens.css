@@ -107,6 +107,10 @@
   --tone: light-dark(#4f5f3c, #b5c79c);
 }
 
+.tone-finances {
+  --tone: light-dark(#2f5d50, #9fd0be);
+}
+
 /* Behind initials. */
 .tint-0 {
   --tint: light-dark(#dfe5ec, #2e3a47);

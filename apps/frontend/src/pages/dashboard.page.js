@@ -35,7 +35,15 @@ const muted = (text) => el('p', { class: 'muted' }, text);
 const shortName = ({ nickname, fullName }) => nickname ?? fullName;
 
 /** Everything with a date to act on, from all sections, soonest first. */
-function collectDue({ documents, identifications, children, insurance, vehicles, property }) {
+function collectDue({
+  documents,
+  identifications,
+  children,
+  insurance,
+  vehicles,
+  property,
+  finances,
+}) {
   const idName = (type) => ID_TYPES.find(([key]) => key === type)?.[1] ?? type;
   return [
     ...(documents?.expiring ?? []).map(({ id, title, expiresOn }) => ({
@@ -94,15 +102,23 @@ function collectDue({ documents, identifications, children, insurance, vehicles,
       what: PROPERTY_DATES[kind],
       date: dueOn,
     })),
+    ...(finances?.due ?? []).map(({ kind, id, title, dueOn }) => ({
+      tone: 'finances',
+      icon: kind === 'maturity' ? 'wallet' : 'money',
+      href: `#/finances/${kind === 'maturity' ? 'savings' : 'commitments'}/${id}`,
+      title,
+      what: kind === 'maturity' ? ['Matures', 'Matured'] : ['Payment due', 'Payment overdue'],
+      date: dueOn,
+    })),
   ].sort((a, b) => a.date.localeCompare(b.date));
 }
 
 /** The figures at the top. Each one leads to its section. */
-function keyFigures({ members, documents, gallery, insurance, vehicles, property }, due) {
+function keyFigures({ members, documents, gallery, insurance, vehicles, property, finances }, due) {
   const late = due.filter(({ date }) => date < today()).length;
   const videos = gallery?.videos;
   return [
-    (documents || insurance || vehicles || property) && {
+    (documents || insurance || vehicles || property || finances) && {
       label: 'Needs attention',
       value: due.length,
       detail: late ? `${late} overdue` : 'Nothing overdue',
@@ -298,6 +314,7 @@ export async function renderDashboardPage(container, { user }) {
     insurance,
     vehicles,
     property,
+    finances,
     activity,
   } = data;
   const actions = [
@@ -307,7 +324,8 @@ export async function renderDashboardPage(container, { user }) {
   ]
     .filter(([allowed]) => allowed)
     .map(([, href, label]) => el('a', { class: 'button-link', href }, label));
-  const seesDates = documents || identifications || children || insurance || vehicles || property;
+  const seesDates =
+    documents || identifications || children || insurance || vehicles || property || finances;
   const due = seesDates ? collectDue(data) : [];
   const figures = keyFigures(data, due);
 

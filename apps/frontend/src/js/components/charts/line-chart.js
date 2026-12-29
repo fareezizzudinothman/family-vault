@@ -25,15 +25,17 @@ export function monthTicks(max) {
 
 /**
  * One line over time. `points`: [{ x, y, label }] ordered by x; `label` describes the point
- * in full. The values must also be listed on the page, for people who cannot see the chart.
+ * in full. `formatY` writes the values beside the lines. The values must also be listed on the page, for people who cannot see the chart.
  */
-export function lineChart({ title, points, xTitle, inMonths = false }) {
+export function lineChart({ title, points, xTitle, inMonths = false, formatY = String }) {
   const longest = Math.max(...points.map(({ x }) => x));
   const xTicks = inMonths ? monthTicks(longest) : niceTicks(0, longest, 5);
   const values = points.map(({ y }) => y);
   const yTicks = niceTicks(Math.min(...values), Math.max(...values));
   const [xMax, yMin, yMax] = [xTicks.at(-1), yTicks[0], yTicks.at(-1)];
-  const toX = (x) => EDGE.left + (x / xMax) * (WIDTH - EDGE.left - EDGE.right);
+  // On phones the text is larger compared to the chart, about 14 units for a character.
+  const left = Math.max(EDGE.left, 14 * Math.max(...yTicks.map((y) => formatY(y).length)) + 12);
+  const toX = (x) => left + (x / xMax) * (WIDTH - left - EDGE.right);
   const toY = (y) =>
     HEIGHT - EDGE.bottom - ((y - yMin) / (yMax - yMin)) * (HEIGHT - EDGE.top - EDGE.bottom);
 
@@ -73,7 +75,7 @@ export function lineChart({ title, points, xTitle, inMonths = false }) {
       viewBox: `0 0 ${WIDTH} ${HEIGHT}`,
       role: 'img',
       tabindex: '0',
-      'aria-label': `${title}. ${points.length} measurements. Use the arrow keys to read them.`,
+      'aria-label': `${title}. ${points.length} values. Use the arrow keys to read them.`,
       onpointermove: follow,
       onpointerdown: follow,
       onkeydown: step,
@@ -81,12 +83,12 @@ export function lineChart({ title, points, xTitle, inMonths = false }) {
     ...yTicks.flatMap((tick) => [
       svg('line', {
         class: 'chart-grid',
-        x1: EDGE.left,
+        x1: left,
         x2: WIDTH - EDGE.right,
         y1: toY(tick),
         y2: toY(tick),
       }),
-      svg('text', { x: EDGE.left - 8, y: toY(tick) + 4, 'text-anchor': 'end' }, String(tick)),
+      svg('text', { x: left - 8, y: toY(tick) + 4, 'text-anchor': 'end' }, formatY(tick)),
     ]),
     ...xTicks.map((tick) =>
       svg('text', { x: toX(tick), y: HEIGHT - 10, 'text-anchor': 'middle' }, String(tick)),

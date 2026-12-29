@@ -12,6 +12,9 @@ it('explains every page', async () => {
   expect(patterns.length).toBeGreaterThan(40);
   const pages = patterns.flatMap((pattern) => {
     const path = pattern.replaceAll('\\/', '/').replaceAll('([\\da-f-]{36})', ':id');
+    // One address for several kinds, such as `/finances/(savings|loans)/new`.
+    const kinds = /(?<!\(\?:\/)\((\w+(?:\|\w+)+)\)/.exec(path);
+    if (kinds) return kinds[1]!.split('|').map((kind) => path.replace(kinds[0], kind));
     const [base, tabs] = path.split('(?:/(');
     return tabs
       ? [

@@ -11,7 +11,7 @@ Paths start with `/api/vehicles`. All need vehicles.view; changes also need vehi
 - `PUT /:id/<kind>/:recordId`: all fields plus `version`. `204`
 - `DELETE /:id/<kind>/:recordId`: `204`
 
-Vehicle fields; required ones are marked `*`: `registrationNumber*`, `type*` (car, motorcycle, van, truck, bicycle, other), `brand*`, `model`, `year`, `colour`, `chassisNumber`, `engineNumber`, `ownerId`, `policyId`, `documentIds`, `purchasedOn`, `purchasePrice`, `mileage`, `nextServiceOn`, `nextServiceMileage`, `loanLender`, `loanReference`, `loanAmount`, `loanMonthly`, `loanStartsOn`, `loanEndsOn`, `notes`.
+Vehicle fields; required ones are marked `*`: `registrationNumber*`, `type*` (car, motorcycle, van, truck, bicycle, other), `brand*`, `model`, `year`, `colour`, `chassisNumber`, `engineNumber`, `ownerId`, `policyId`, `documentIds`, `purchasedOn`, `purchasePrice`, `currentValue`, `mileage`, `nextServiceOn`, `nextServiceMileage`, `loanLender`, `loanReference`, `loanAmount`, `loanMonthly`, `loanStartsOn`, `loanEndsOn`, `notes`.
 
 Calculated: `currentMileage`, `roadTaxExpiresOn`, `serviceDueOn`, `serviceDueMileage`, `mileageReached`, `yearCost`.
 

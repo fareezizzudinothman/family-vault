@@ -1,20 +1,32 @@
 import { Router } from 'express';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { clientOf, getAuth, requirePermission } from '../../middleware/authentication.js';
 import { idParam, validate } from '../../utils/validate.js';
-import { versionSchema } from '../records/owned-records.js';
+import type { Permission } from '../users/permissions.js';
 import type { OwnedItems } from './owned-items.js';
-import { photosSchema } from './property.schemas.js';
+import { versionSchema } from './owned-records.js';
 
-/** The same routes for properties and for assets. */
+/** Ids of linked documents or photos, each once. */
+export const linkedIds = z
+  .array(z.uuid())
+  .max(50)
+  .default([])
+  .transform((list) => [...new Set(list)]);
+const photosSchema = z.object({ mediaIds: linkedIds });
+
+/** The same routes for everything that is based on `OwnedItems`. */
 export function ownedItemRoutes<
   Row extends { id: string; archived: boolean },
   In extends { documentIds: string[]; [field: string]: unknown },
   RecordName extends string,
->(items: OwnedItems<Row, In, RecordName>, schema: z.ZodType<In>): Router {
+>(
+  items: OwnedItems<Row, In, RecordName>,
+  schema: z.ZodType<In>,
+  permissions: { view: Permission; manage: Permission },
+): Router {
   const router = Router();
-  const view = requirePermission('property.view');
-  const manage = requirePermission('property.manage');
+  const view = requirePermission(permissions.view);
+  const manage = requirePermission(permissions.manage);
 
   router.get('/', view, async (req, res) => {
     res.json({ data: { items: await items.list(getAuth(req)) } });

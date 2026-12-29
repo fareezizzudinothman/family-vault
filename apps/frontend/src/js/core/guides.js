@@ -626,6 +626,125 @@ export const GUIDES = [
     ],
   },
   {
+    paths: ['/finances', '/finances/former'],
+    title: 'Finances',
+    intro: 'What the family owns, owes and pays every month, on one page.',
+    topics: [
+      text(
+        'How it is counted',
+        'Net worth is everything the family owns less everything it owes. Property, valuables, vehicles, their loans, bills and insurance are taken from their own pages, so do not enter them here again.',
+      ),
+      steps(
+        'Add savings or an investment',
+        'finances.manage',
+        'Press "Add savings". It is also for gold, cash and retirement funds.',
+        'Enter what was paid in.',
+        'Add a balance now and then. The newest one counts.',
+      ),
+      text(
+        'Add a loan',
+        'Press "Add loan" for personal and education loans. Enter a housing or vehicle loan with the property or vehicle.',
+        'finances.manage',
+      ),
+      steps(
+        'Add something you pay regularly',
+        'finances.manage',
+        'Press "Add commitment", for example for lessons or support for parents.',
+        'Enter the amount and how often it is paid.',
+        'Enter the next payment date to be reminded.',
+      ),
+      text(
+        'Words beside an amount',
+        '"price paid" means that no newer value is known. "estimate" is worked out from the payments left, so the bank may say something else.',
+      ),
+      text(
+        'Who sees this page',
+        'Only administrators, unless one of them allows it for someone under "Accounts".',
+      ),
+    ],
+  },
+  {
+    paths: ['/finances/savings/:id'],
+    title: 'Savings or an investment',
+    topics: [
+      text(
+        'Balance',
+        'Press "Add balance" when you get a new statement or value. A chart appears after two different days.',
+        'finances.manage',
+      ),
+      text('Gain', 'The newest balance less what was paid in. Change "Paid in" under "Edit".'),
+      text('Matures', 'A date for a fixed deposit appears on the start page.'),
+      text(
+        'Closed it?',
+        '"Closed or sold" moves it to the former ones. Nothing is deleted.',
+        'finances.manage',
+      ),
+      records('finances.manage'),
+    ],
+  },
+  {
+    paths: ['/finances/loans/:id'],
+    title: 'A loan',
+    topics: [
+      steps(
+        'Record a payment',
+        'finances.manage',
+        'Press "Add payment".',
+        'If you have a statement, enter "Still to pay after this". Then the total is exact and not an estimate.',
+      ),
+      text(
+        'Still to pay',
+        'The newest balance from a payment counts. Without one it is estimated from the payments left.',
+      ),
+      text(
+        'Finished?',
+        '"Paid off" moves it to the former ones. Nothing is deleted.',
+        'finances.manage',
+      ),
+      records('finances.manage'),
+    ],
+  },
+  {
+    paths: ['/finances/commitments/:id'],
+    title: 'A commitment',
+    topics: [
+      steps(
+        'Record a payment',
+        'finances.manage',
+        'Press "Add payment".',
+        'The following date is filled in under "Next payment on". Empty it if you want no reminder.',
+      ),
+      text(
+        'Stopped paying?',
+        '"No longer paid" moves it to the former ones. Nothing is deleted.',
+        'finances.manage',
+      ),
+      records('finances.manage'),
+    ],
+  },
+  {
+    paths: [
+      '/finances/savings/new',
+      '/finances/savings/:id/edit',
+      '/finances/loans/new',
+      '/finances/loans/:id/edit',
+      '/finances/commitments/new',
+      '/finances/commitments/:id/edit',
+    ],
+    title: 'Add or change finances',
+    topics: [
+      text('Name', 'Choose one the family recognises, such as "Emergency savings".'),
+      text(
+        'Documents',
+        'Statements and contracts must be under Documents first, in the category Financial.',
+      ),
+      text(
+        'Keep it safe',
+        'The app does not connect to a bank and needs no login for one. Never enter a PIN, a password, a card number or the 3 digits on the back of a card.',
+      ),
+    ],
+  },
+  {
     paths: ['/property', '/property/former'],
     title: 'Property and assets',
     intro: 'Homes, land and valuable things.',

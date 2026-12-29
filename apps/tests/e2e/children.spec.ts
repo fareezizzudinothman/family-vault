@@ -77,7 +77,7 @@ test("record a child's birth, growth, health, school and milestones", async ({ p
     await page.getByRole('button', { name: 'Save measurement' }).click();
     await expect(page.getByText(`${height} cm · ${weight} kg`)).toBeVisible();
   }
-  const chart = page.getByRole('img', { name: /Height, in cm\. 4 measurements/ });
+  const chart = page.getByRole('img', { name: /Height, in cm\. 4 values/ });
   await chart.focus();
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('.chart-readout').first()).toHaveText(/^67\.5 cm · .*\(6 months\)$/);

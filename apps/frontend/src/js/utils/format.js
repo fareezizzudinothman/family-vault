@@ -102,6 +102,14 @@ export const formatMoney = (amount, digits) =>
     ...(digits !== undefined && { maximumFractionDigits: digits, minimumFractionDigits: digits }),
   }).format(amount);
 
+/** The same day some months later, or the last day of a shorter month: `YYYY-MM-DD`. */
+export function addMonths(date, months) {
+  const [year, month, day] = date.split('-').map(Number);
+  const lastDay = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
+  const moved = new Date(Date.UTC(year, month - 1 + months, Math.min(day, lastDay)));
+  return moved.toISOString().slice(0, 10);
+}
+
 /** "Wednesday, 23 December", for `YYYY-MM-DD`. */
 export const formatLongDate = (value) =>
   new Intl.DateTimeFormat(LOCALES[settings.dateFormat === 'ymd' ? 'auto' : settings.dateFormat], {

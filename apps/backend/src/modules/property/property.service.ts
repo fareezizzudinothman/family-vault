@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { conflict, type Columns } from '../../utils/rows.js';
 import type { AuthContext } from '../auth/auth.types.js';
 import { todayIn, type SettingsService } from '../settings/settings.service.js';
-import { OwnedItems } from './owned-items.js';
+import { OwnedItems } from '../records/owned-items.js';
 import * as repository from './property.repository.js';
 import type { Asset, Property } from './property.repository.js';
 import {
@@ -25,6 +25,7 @@ export class PropertyService extends OwnedItems<
     super(pool, settings, {
       table: 'properties',
       singular: 'property',
+      hasPhotos: true,
       columns: repository.PROPERTY_COLUMNS,
       records: PROPERTY_RECORDS,
       conflicts: {
@@ -48,6 +49,11 @@ export class PropertyService extends OwnedItems<
       repository.listDue(this.pool, familyId, today, until, limit),
     ]);
     return { count: properties.filter(({ archived }) => !archived).length, due };
+  }
+
+  /** What the bills of each property come to in a month. */
+  monthlyBills(auth: AuthContext) {
+    return repository.monthlyBills(this.pool, auth.user.familyId);
   }
 
   protected load(familyId: string, id?: string) {
@@ -85,6 +91,7 @@ export class AssetService extends OwnedItems<Asset, AssetInput, keyof typeof ASS
     super(pool, settings, {
       table: 'assets',
       singular: 'asset',
+      hasPhotos: true,
       columns: repository.ASSET_COLUMNS,
       records: ASSET_RECORDS,
       conflicts: {

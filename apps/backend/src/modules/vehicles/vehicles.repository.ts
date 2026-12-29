@@ -31,6 +31,7 @@ export const COLUMNS = {
   ownerId: 'owner_id',
   purchasedOn: 'purchased_on',
   purchasePrice: 'purchase_price',
+  currentValue: 'current_value',
   mileage: 'mileage',
   nextServiceOn: 'next_service_on',
   nextServiceMileage: 'next_service_mileage',
@@ -48,7 +49,8 @@ export const COLUMNS = {
 const SELECT = `
   SELECT v.id, v.registration_number AS "registrationNumber", v.type, v.brand, v.model, v.year,
          v.colour, v.chassis_number AS "chassisNumber", v.engine_number AS "engineNumber",
-         v.purchased_on AS "purchasedOn", v.purchase_price::float8 AS "purchasePrice", v.mileage,
+         v.purchased_on AS "purchasedOn", v.purchase_price::float8 AS "purchasePrice",
+         v.current_value::float8 AS "currentValue", v.mileage,
          v.next_service_on AS "nextServiceOn", v.next_service_mileage AS "nextServiceMileage",
          v.loan_lender AS "loanLender", v.loan_reference AS "loanReference",
          v.loan_amount::float8 AS "loanAmount", v.loan_monthly::float8 AS "loanMonthly",

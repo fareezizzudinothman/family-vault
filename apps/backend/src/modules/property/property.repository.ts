@@ -137,6 +137,23 @@ export async function setOwners(
   );
 }
 
+/** Bills of current properties, spread over their months. */
+export async function monthlyBills(
+  db: Db,
+  familyId: string,
+): Promise<(Named & { monthly: number })[]> {
+  const { rows } = await db.query<Named & { monthly: number }>(
+    `SELECT p.id, p.name,
+            sum(u.amount / CASE u.frequency WHEN 'monthly' THEN 1 WHEN 'quarterly' THEN 3
+                                            WHEN 'half_yearly' THEN 6 ELSE 12 END)::float8 AS monthly
+       FROM property_utilities u JOIN properties p ON p.id = u.property_id
+      WHERE p.family_id = $1 AND p.archived_at IS NULL AND u.amount > 0
+      GROUP BY p.id ORDER BY lower(p.name), p.id`,
+    [familyId],
+  );
+  return rows;
+}
+
 export interface DueItem {
   kind: 'bill' | 'rent' | 'lease' | 'warranty';
   /** Of the property, or of the asset for a warranty. */

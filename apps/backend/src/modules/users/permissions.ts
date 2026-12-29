@@ -25,6 +25,8 @@ export const PERMISSIONS = {
   'vehicles.manage': 'Add and change vehicles',
   'property.view': 'See properties, their loans and bills, and the asset register',
   'property.manage': 'Add and change properties and assets',
+  'finances.view': 'See savings, loans, commitments and what the family owns and owes',
+  'finances.manage': 'Add and change savings, loans and commitments',
   'children.view': "See children's growth, schools and milestones",
   'children.medical': "See children's health records",
   'children.manage': "Add and change children's records, and see school fees",
@@ -36,6 +38,7 @@ const ROLE_DEFAULTS: Record<Role, readonly Permission[]> = {
   super_admin: ALL_PERMISSIONS,
   // System settings affect the server itself, so only a Super Admin has them by default.
   family_admin: ALL_PERMISSIONS.filter((permission) => permission !== 'settings.manage'),
+  // Without the finances: an administrator decides who may see them.
   adult: [
     'users.view',
     'members.view',

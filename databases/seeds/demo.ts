@@ -594,6 +594,7 @@ async function add(pool: pg.Pool): Promise<void> {
       year: 2018,
       colour: 'White',
       ownerId: mother,
+      currentValue: 48_000,
       mileage: 86_400,
       nextServiceMileage: 86_000,
     },
@@ -613,7 +614,7 @@ async function add(pool: pg.Pool): Promise<void> {
   );
   // Property and assets
   const owned = async (
-    base: 'properties' | 'assets',
+    base: 'properties' | 'assets' | 'finances/savings' | 'finances/loans' | 'finances/commitments',
     input: Record<string, unknown>,
     records: Record<string, Record<string, unknown>[]> = {},
     mediaIds: string[] = [],
@@ -763,6 +764,120 @@ async function add(pool: pg.Pool): Promise<void> {
     purchasedOn: yearsAgo(1, 200),
     purchasePrice: 4_999,
     warrantyUntil: day(200),
+  });
+
+  // Finances
+  await owned(
+    'finances/savings',
+    {
+      name: 'Emergency savings',
+      kind: 'savings',
+      institution: 'Bank Contoh',
+      lastDigits: '0000',
+      ownerId: father,
+      paidIn: 24_000,
+    },
+    {
+      balances: [
+        [-390, 24_300],
+        [-300, 26_150],
+        [-210, 25_400],
+        [-120, 29_800],
+        [-60, 31_250],
+        [-9, 33_900],
+      ].map(([offset, amount]) => ({ notedOn: day(offset!), amount })),
+    },
+  );
+  await owned('finances/savings', {
+    name: 'Fixed deposit',
+    kind: 'fixed_deposit',
+    institution: 'Bank Contoh',
+    ownerId: mother,
+    paidIn: 20_000,
+    maturesOn: day(41),
+  });
+  await owned(
+    'finances/savings',
+    {
+      name: 'Unit trust',
+      kind: 'investment',
+      institution: 'Amanah Contoh',
+      ownerId: mother,
+      paidIn: 30_000,
+    },
+    {
+      balances: [
+        { notedOn: day(-380), amount: 31_200 },
+        { notedOn: day(-15), amount: 34_650 },
+      ],
+    },
+  );
+  await owned(
+    'finances/savings',
+    { name: 'Retirement fund', kind: 'retirement', ownerId: father },
+    {
+      balances: [
+        { notedOn: day(-45), amount: 148_000, note: 'From the yearly statement' },
+        { notedOn: day(-225), amount: 139_500 },
+        { notedOn: day(-410), amount: 131_200 },
+        { notedOn: day(-590), amount: 118_900 },
+      ],
+    },
+  );
+  await owned(
+    'finances/savings',
+    { name: 'Gold coins', kind: 'gold', ownerId: mother, grams: 25, paidIn: 7_500 },
+    { balances: [{ notedOn: day(-20), amount: 11_800 }] },
+  );
+  await owned(
+    'finances/loans',
+    {
+      name: 'Study loan',
+      kind: 'education',
+      lender: 'Tabung Contoh',
+      reference: 'DEMO-SL-1',
+      borrowerId: mother,
+      amount: 32_000,
+      monthly: 280,
+      interestRate: 1,
+      startsOn: yearsAgo(6, 0),
+    },
+    {
+      payments: [
+        { paidOn: day(-5), amount: 280, balanceAfter: 12_460 },
+        { paidOn: day(-35), amount: 280, balanceAfter: 12_730 },
+        { paidOn: day(-66), amount: 280, balanceAfter: 13_000 },
+      ],
+    },
+  );
+  await owned(
+    'finances/commitments',
+    {
+      name: 'Support for grandparents',
+      kind: 'support',
+      payerId: father,
+      amount: 500,
+      frequency: 'monthly',
+      nextOn: day(12),
+    },
+    { payments: [{ paidOn: day(-18), amount: 500, nextOn: day(12) }] },
+  );
+  await owned('finances/commitments', {
+    name: 'Piano lessons',
+    kind: 'school',
+    payee: 'Muzik Contoh',
+    payerId: mother,
+    amount: 180,
+    frequency: 'monthly',
+  });
+  await owned('finances/commitments', {
+    name: 'Phone plan',
+    kind: 'phone',
+    payee: 'Telefon Contoh',
+    payerId: father,
+    amount: 148,
+    frequency: 'monthly',
+    nextOn: day(6),
   });
 
   process.stdout.write('Demo family added.\n');

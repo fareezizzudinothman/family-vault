@@ -36,6 +36,12 @@ import {
   renderPropertyEditPage,
   renderPropertyPage,
 } from '../pages/property.page.js';
+import {
+  renderFinanceEditPage,
+  renderFinanceItemPage,
+  renderFinancesPage,
+  renderFormerFinancesPage,
+} from '../pages/finances.page.js';
 import { renderInvitePage } from '../pages/invite.page.js';
 import { renderLoginPage } from '../pages/login.page.js';
 import { renderForgotPage, renderResetPage } from '../pages/password.page.js';
@@ -146,6 +152,15 @@ const NAV = [
     tone: 'property',
   },
   {
+    path: '/finances',
+    label: 'Finances',
+    group: 'Library',
+    permission: 'finances.view',
+    module: 'finances',
+    icon: 'wallet',
+    tone: 'finances',
+  },
+  {
     path: '/people',
     label: 'Accounts',
     group: 'Manage',
@@ -228,6 +243,20 @@ const PAGES = [
   [/^\/vehicles\/new$/, (view) => renderVehicleEditPage(view, { user })],
   [/^\/vehicles\/([\da-f-]{36})$/, (view, id) => renderVehiclePage(view, { user, id })],
   [/^\/vehicles\/([\da-f-]{36})\/edit$/, (view, id) => renderVehicleEditPage(view, { user, id })],
+  [/^\/finances$/, (view) => renderFinancesPage(view, { user })],
+  [/^\/finances\/former$/, (view) => renderFormerFinancesPage(view)],
+  [
+    /^\/finances\/(savings|loans|commitments)\/new$/,
+    (view, kind) => renderFinanceEditPage(view, { user, kind }),
+  ],
+  [
+    /^\/finances\/(savings|loans|commitments)\/([\da-f-]{36})$/,
+    (view, kind, id) => renderFinanceItemPage(view, { user, kind, id }),
+  ],
+  [
+    /^\/finances\/(savings|loans|commitments)\/([\da-f-]{36})\/edit$/,
+    (view, kind, id) => renderFinanceEditPage(view, { user, kind, id }),
+  ],
   [/^\/property$/, (view) => renderPropertyPage(view, { user })],
   [/^\/property\/former$/, (view) => renderPropertyPage(view, { user, former: true })],
   [/^\/property\/new$/, (view) => renderPropertyEditPage(view, { user })],

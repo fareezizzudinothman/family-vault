@@ -16,6 +16,7 @@ const MODULE_NAMES = {
   insurance: 'Insurance',
   vehicles: 'Vehicles',
   property: 'Property and assets',
+  finances: 'Finances',
 };
 const CURRENCIES = ['MYR', 'SGD', 'IDR', 'BND', 'THB', 'USD', 'EUR', 'GBP', 'AUD', 'SAR'];
 

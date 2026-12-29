@@ -22,9 +22,11 @@ import { documentsRoutes } from './modules/documents/documents.routes.js';
 import { MembersService } from './modules/members/members.service.js';
 import { membersRoutes } from './modules/members/members.routes.js';
 import { insuranceRoutes } from './modules/insurance/insurance.routes.js';
-import { ownedItemRoutes } from './modules/property/property.routes.js';
 import { assetSchema, propertySchema } from './modules/property/property.schemas.js';
+import { financesRoutes } from './modules/finances/finances.routes.js';
+import { FinancesService } from './modules/finances/finances.service.js';
 import { AssetService, PropertyService } from './modules/property/property.service.js';
+import { ownedItemRoutes } from './modules/records/owned-items.routes.js';
 import { vehiclesRoutes } from './modules/vehicles/vehicles.routes.js';
 import { VehiclesService } from './modules/vehicles/vehicles.service.js';
 import { InsuranceService } from './modules/insurance/insurance.service.js';
@@ -134,9 +136,17 @@ export function createApp({
   );
   const property = new PropertyService(pool, settings);
   const propertyOn = [requireAuth, requireModule(settings, 'property')];
-  app.use('/api/properties', propertyOn, ownedItemRoutes(property, propertySchema));
+  const propertyMay = { view: 'property.view', manage: 'property.manage' } as const;
+  app.use('/api/properties', propertyOn, ownedItemRoutes(property, propertySchema, propertyMay));
   const assets = new AssetService(pool, settings);
-  app.use('/api/assets', propertyOn, ownedItemRoutes(assets, assetSchema));
+  app.use('/api/assets', propertyOn, ownedItemRoutes(assets, assetSchema, propertyMay));
+  const finances = new FinancesService(pool, settings, { property, assets, vehicles, insurance });
+  app.use(
+    '/api/finances',
+    requireAuth,
+    requireModule(settings, 'finances'),
+    financesRoutes(finances),
+  );
   app.use(
     '/api/children',
     requireAuth,
@@ -145,7 +155,17 @@ export function createApp({
   );
   app.use(
     '/api/dashboard',
-    dashboardRoutes(pool, documents, gallery, children, insurance, vehicles, property, settings),
+    dashboardRoutes(
+      pool,
+      documents,
+      gallery,
+      children,
+      insurance,
+      vehicles,
+      property,
+      finances,
+      settings,
+    ),
   );
   app.use('/api/settings', settingsRoutes(settings, pool, storage));
   app.use('/api', notFound);

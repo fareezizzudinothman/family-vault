@@ -49,6 +49,7 @@ const SCENES: Scene[] = [
   { name: 'insurance', color: '#e5e7f0', height: 770, shots: pair('insurance', 'policy') },
   { name: 'vehicles', color: '#ebe6de', height: 770, shots: pair('vehicle', 'vehicles') },
   { name: 'property', color: '#e4e8dd', height: 770, shots: pair('property-one', 'property') },
+  { name: 'finances', color: '#dde8e3', height: 770, shots: pair('finances', 'saving') },
   {
     name: 'themes',
     color: '#e6e4e8',

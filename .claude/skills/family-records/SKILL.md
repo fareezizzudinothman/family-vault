@@ -5,7 +5,7 @@ description: Add or change simple dated records that belong to something else in
 
 # Records that belong to something
 
-Shared by children, insurance, vehicles and property.
+Shared by children, insurance, vehicles, property and finances. If the thing itself is also new, start with skill `owned-item`.
 
 - `apps/backend/src/utils/records.ts`: list, insert, update and delete for any `RecordType`. Table and column names come only from code, never from a request. The family is part of every query.
 - `apps/backend/src/modules/records/owned-records.ts`: `OwnedRecords` adds the routes, owner check and activity log. Children have their own, because of permissions per kind.

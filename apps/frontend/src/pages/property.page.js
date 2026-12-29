@@ -1,16 +1,21 @@
 import { card, stats } from '../js/components/cards/cards.js';
 import { dateChip } from '../js/components/due-list/due-list.js';
 import { emptyState } from '../js/components/empty-state/empty-state.js';
-import { form } from '../js/components/form.js';
 import { factList, loanCard, loanPerMonth } from '../js/components/loan-card/loan-card.js';
-import { confirmAction } from '../js/components/modal/modal.js';
+import {
+  addDocumentChoice,
+  amount,
+  buttonLink,
+  day,
+  editPage,
+  itemParts,
+  link,
+  note,
+  optionalField,
+  seesDocuments,
+} from '../js/components/owned-item/owned-item.js';
 import { pageHeader } from '../js/components/page-header/page-header.js';
-import { addPeopleChoice } from '../js/components/people-choice.js';
-import { photoLinks } from '../js/components/photo-links/photo-links.js';
 import { cover, propertyCard } from '../js/components/property-card/property-card.js';
-import { recordSection } from '../js/components/record-list.js';
-import { toastProblem } from '../js/components/toast/toast.js';
-import { wizard } from '../js/components/wizard/wizard.js';
 import { settings } from '../js/core/settings.js';
 import { listDocuments } from '../js/services/documents.service.js';
 import { getOverview } from '../js/services/insurance.service.js';
@@ -69,32 +74,12 @@ const find = (options, value) => options.find(([key]) => key === value);
 const nameOf = (options, value) => find(options, value)?.[1];
 const can = (user, permission) => user.permissions.includes(permission);
 const seesInsurance = (user) => can(user, 'insurance.view') && settings.modules.insurance;
-const seesDocuments = (user) => can(user, 'documents.view') && settings.modules.documents;
 const join = (...parts) => parts.filter(Boolean).join(' · ');
 const wholeMoney = (value) => formatMoney(value, 0);
 const sum = (list, value) => list.reduce((total, item) => total + Number(value(item) ?? 0), 0);
-const link = (href, text) => el('a', { href }, text);
-const buttonLink = (href, text) => el('a', { class: 'button-link', href }, text);
 const phoneLink = (number) => link(`tel:${number.replace(/[^\d+]/g, '')}`, number);
 const isRent = ({ usage }) => ['rented_out', 'rented'].includes(usage);
 
-const optionalField = (name, label, more = {}) => ({
-  name,
-  label,
-  required: null,
-  autocomplete: 'off',
-  ...more,
-});
-const amount = (name, label, more = {}) =>
-  optionalField(name, label, {
-    type: 'number',
-    step: '0.01',
-    min: '0',
-    inputmode: 'decimal',
-    ...more,
-  });
-const day = (name, label, more = {}) => optionalField(name, label, { type: 'date', ...more });
-const note = optionalField('note', 'Notes', { rows: '2', maxlength: '2000' });
 const VALUATIONS = {
   title: 'Valuations',
   item: 'valuation',
@@ -157,68 +142,6 @@ const PROPERTY_RECORDS = {
 
 const usageChip = ({ usage, archived }) =>
   el('span', { class: 'chip' }, archived ? 'Former' : nameOf(USAGES, usage));
-
-/** Both kinds of things use the same buttons, records and photos. */
-function parts(service, item, { user, address, reload }) {
-  const manage = can(user, 'property.manage');
-  const archive = async () => {
-    const question = `Move "${item.name}" to the former ones? Nothing is deleted.`;
-    if (!item.archived && !(await confirmAction(question, 'Move'))) return;
-    try {
-      await service.setArchived(item.id, !item.archived);
-      await reload();
-    } catch (error) {
-      toastProblem(error);
-    }
-  };
-  return {
-    actions: manage
-      ? [
-          buttonLink(`${address}/${item.id}/edit`, 'Edit'),
-          el(
-            'button',
-            { type: 'button', class: 'secondary', onclick: archive },
-            item.archived ? 'We have it again' : 'No longer ours',
-          ),
-        ]
-      : [],
-    records: (name, kind) =>
-      recordSection({
-        kind,
-        records: item.records[name],
-        manage,
-        reload,
-        onAdd: (values) => service.addRecord(item.id, name, values),
-        onSave: (record, values) => service.updateRecord(item.id, name, record.id, values),
-        onDelete: (record) => service.deleteRecord(item.id, name, record.id),
-      }),
-    photos: photoLinks({
-      user,
-      photos: item.photos,
-      manage,
-      onSave: async (ids) => {
-        await service.setPhotos(item.id, ids);
-        await reload();
-      },
-    }),
-    documents: seesDocuments(user)
-      ? [
-          card(
-            'Documents',
-            item.documents.length
-              ? el(
-                  'ul',
-                  { class: 'list' },
-                  ...item.documents.map(({ id, title }) =>
-                    el('li', {}, link(`#/documents/${id}`, title)),
-                  ),
-                )
-              : el('p', { class: 'muted' }, 'None linked yet. Choose them under Edit.'),
-          ),
-        ]
-      : [],
-  };
-}
 
 function assetTable(items) {
   const cell = (label, content, className) =>
@@ -417,7 +340,12 @@ function rentCard(property) {
 export async function renderPropertyDetailPage(container, { user, id }) {
   const [property, allAssets] = await Promise.all([properties.get(id), assets.list()]);
   const reload = () => renderPropertyDetailPage(container, { user, id });
-  const part = parts(properties, property, { user, address: '#/property', reload });
+  const part = itemParts(properties, property, {
+    user,
+    permission: 'property.manage',
+    address: '#/property',
+    reload,
+  });
   const inside = allAssets.filter((asset) => !asset.archived && asset.property?.id === id);
 
   container.replaceChildren(
@@ -498,7 +426,12 @@ export async function renderPropertyDetailPage(container, { user, id }) {
 export async function renderAssetPage(container, { user, id }) {
   const asset = await assets.get(id);
   const reload = () => renderAssetPage(container, { user, id });
-  const part = parts(assets, asset, { user, address: '#/property/assets', reload });
+  const part = itemParts(assets, asset, {
+    user,
+    permission: 'property.manage',
+    address: '#/property/assets',
+    reload,
+  });
   const { warrantyUntil } = asset;
   const ended = warrantyUntil && warrantyUntil < today();
 
@@ -603,27 +536,6 @@ function addOwnerChoice(editor, members, chosen) {
       .map(({ id, share }) => ({ memberId: id, share: share.value }));
 }
 
-const named = ({ id, title }) => ({ id, fullName: title, name: title });
-
-/** Draws the form, in steps when something new is added. */
-function editPage(container, { item, steps, title, back, addTo, onSubmit }) {
-  const editor = form({
-    submitLabel: item.id ? 'Save' : title,
-    fields: steps
-      .flatMap(({ fields }) => fields)
-      .map((field) => ({ value: item[field.name], ...field })),
-    onSubmit: (values) => onSubmit({ ...values, ...read() }),
-  });
-  const read = addTo(editor);
-  if (!item.id) {
-    wizard(
-      editor,
-      steps.map((step) => ({ ...step, fields: step.fields.map(({ name }) => name) })),
-    );
-  }
-  container.replaceChildren(pageHeader({ back: [back, 'Cancel'], title }), card(null, editor));
-}
-
 export async function renderPropertyEditPage(container, { user, id }) {
   const [property, members, policies, documents] = await Promise.all([
     id ? properties.get(id) : { owners: [], documents: [] },
@@ -702,12 +614,7 @@ export async function renderPropertyEditPage(container, { user, id }) {
     back: `#/property${id ? `/${id}` : ''}`,
     addTo: (editor) => {
       const owners = addOwnerChoice(editor, members, property.owners);
-      const papers = addPeopleChoice(
-        editor,
-        documents.map(named),
-        property.documents.map(named),
-        'Documents',
-      );
+      const papers = addDocumentChoice(editor, documents, property.documents);
       return () => ({ owners: owners(), documentIds: papers() });
     },
     onSubmit: async (input) => {
@@ -777,12 +684,7 @@ export async function renderAssetEditPage(container, { user, id }) {
     title: id ? 'Edit asset' : 'Add asset',
     back: id ? `#/property/assets/${id}` : '#/property',
     addTo: (editor) => {
-      const papers = addPeopleChoice(
-        editor,
-        documents.map(named),
-        asset.documents.map(named),
-        'Documents',
-      );
+      const papers = addDocumentChoice(editor, documents, asset.documents);
       return () => ({ documentIds: papers() });
     },
     onSubmit: async (input) => {

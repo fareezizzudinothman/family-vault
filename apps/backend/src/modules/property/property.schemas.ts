@@ -11,12 +11,8 @@ import {
   text,
 } from '../../utils/fields.js';
 import type { RecordType } from '../../utils/records.js';
+import { linkedIds } from '../records/owned-items.routes.js';
 
-const ids = z
-  .array(z.uuid())
-  .max(50)
-  .default([])
-  .transform((list) => [...new Set(list)]);
 const owners = z
   .array(z.object({ memberId: z.uuid(), share: optional(number(0.01, 100)) }))
   .max(20)
@@ -56,7 +52,7 @@ export const propertySchema = z
     loanEndsOn: optional(date),
     notes: text(2000),
     owners,
-    documentIds: ids,
+    documentIds: linkedIds,
   })
   .refine((v) => !v.rentStartsOn || !v.rentEndsOn || v.rentEndsOn >= v.rentStartsOn, {
     path: ['rentEndsOn'],
@@ -91,11 +87,9 @@ export const assetSchema = z.object({
   warrantyUntil: optional(date),
   warrantyContact: text(200),
   notes: text(2000),
-  documentIds: ids,
+  documentIds: linkedIds,
 });
 export type AssetInput = z.infer<typeof assetSchema>;
-
-export const photosSchema = z.object({ mediaIds: ids });
 
 const permission = 'property.view';
 const valuations = {

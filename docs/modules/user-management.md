@@ -10,7 +10,7 @@ Every account belongs to one family. All queries are limited to the family of th
 
 - Super Admin: everything. Can manage everyone, including other Super Admins.
 - Family Admin: everything, but manages only Adult Members, Viewers and Children.
-- Adult Member: sees who has an account, and adds and changes family members, but not ID numbers.
+- Adult Member: sees who has an account, and adds and changes family members, but not ID numbers. Does not see the finances unless allowed.
 - Viewer and Child: can read family member profiles, without ID numbers.
 
 Individual exceptions can allow or deny a single permission. Nobody can give a permission they do not have, change their own account, or remove the last active Super Admin.

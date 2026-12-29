@@ -29,6 +29,7 @@ export const vehicleSchema = z
     ownerId: optional(z.uuid()),
     purchasedOn: optional(pastDate),
     purchasePrice: amount,
+    currentValue: amount,
     mileage: kilometres,
     nextServiceOn: optional(date),
     nextServiceMileage: kilometres,

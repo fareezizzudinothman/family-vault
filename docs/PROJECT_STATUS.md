@@ -1,12 +1,12 @@
 # Project Status
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 
 - User verified phases: 01, 02, 03, 04, 05.
-- Built and tested, awaiting verification: **06, Document Vault**, **System Settings and Dashboard**, **07, Photo and Video Gallery**, **08, Children Management**, **09, Insurance Management**, **10, Vehicle Management** and **11, Property and Assets**, with demo data. The owner approved the premium interface on 2026-12-28 and asked for more themes, which are built.
+- Built and tested, awaiting verification: **06, Document Vault**, **System Settings and Dashboard**, **07, Photo and Video Gallery**, **08, Children Management**, **09, Insurance Management**, **10, Vehicle Management**, **11, Property and Assets** and **12, Financial Management**, with demo data. The owner approved the premium interface on 2026-12-28 and asked for more themes, which are built.
 - Phases advance automatically while all tests pass (owner decision, 2026-12-23).
-- Test results: 505 unit, integration and security tests and 40 browser tests pass.
-- Everything up to `feature/apps-folder` is on GitHub.
+- Test results: 571 unit, integration and security tests and 42 browser tests pass.
+- Everything up to `feature/apps-folder` is on GitHub. `feature/phase-12-finances` is only local.
 
 ## Waiting on the owner
 
@@ -30,6 +30,8 @@ Last updated: 2026-12-28
 - Vehicle records are deleted at once, without a trash. A vehicle has one loan and one policy, and no photos. What is left of a loan is an estimate: payments left times the monthly amount, without interest rules of the bank.
 - Property records are deleted at once, without a trash. A property has one loan, one policy and one rental contract at a time. Bills do not move to their next date by themselves: change it after paying.
 - A property's documents are chosen from the category Property. Assets offer only the newest documents.
+- Finance records are deleted at once, without a trash. Totals are for today only: net worth over time is not kept. All amounts are in one currency. A loan without a balance from the bank is an estimate without interest.
+- Payments of commitments are recorded by hand. A reminder continues only if the next date is filled in.
 - Guides are in English only, like the rest of the app.
 - The chosen theme is kept in each browser, not in the account.
 - Premium payments are recorded by hand; the app does not remind about each one.

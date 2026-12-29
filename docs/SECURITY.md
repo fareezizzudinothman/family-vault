@@ -7,6 +7,13 @@
 - The Settings page shows the database address, but never the password. The activity log does not contain folders.
 - Passwords can never be shorter than 12 characters, and activity logging cannot be turned off.
 
+## Finances (Phase 12)
+
+- Finances need `finances.view`, which only administrators have by default, not even adults. An administrator can allow it per person.
+- The overview includes property, vehicles and insurance only for people who may see those, and names what it left out.
+- No connection to a bank, and no field for a PIN, password, card number or CVV. The API and the database accept only the last 4 digits of an account number.
+- The start page shows payments that are due, but no totals. The activity log has no names or amounts.
+
 ## Property and assets (Phase 11)
 
 - Properties and assets need `property.view`, which viewers and children do not have. This includes loans, title numbers and where valuables are kept.
