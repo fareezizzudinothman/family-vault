@@ -10,12 +10,15 @@ export const MODULES = {
   children: 'Children',
   insurance: 'Insurance',
   vehicles: 'Vehicles',
-  property: 'Property and assets',
+  property: 'Property',
+  inventory: 'Inventory and warranties',
   finances: 'Finances',
   contacts: 'Contacts',
   emergency: 'Emergency information',
   calendar: 'Calendar',
   reminders: 'Reminders',
+  notes: 'Notes',
+  subscriptions: 'Subscriptions',
 } as const;
 export type ModuleName = keyof typeof MODULES;
 
@@ -48,11 +51,14 @@ export const settingsSchema = z.strictObject({
     insurance: z.boolean(),
     vehicles: z.boolean(),
     property: z.boolean(),
+    inventory: z.boolean(),
     finances: z.boolean(),
     contacts: z.boolean(),
     emergency: z.boolean(),
     calendar: z.boolean(),
     reminders: z.boolean(),
+    notes: z.boolean(),
+    subscriptions: z.boolean(),
   }),
   uploads: z.strictObject({
     maxFileSizeMb: whole(1, 2048),

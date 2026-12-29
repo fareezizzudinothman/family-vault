@@ -122,7 +122,7 @@ test('add, preview, find, change and delete documents', async ({ page }, info) =
   await page.keyboard.press('Escape');
   await expect(preview).toHaveCount(0);
 
-  await page.getByRole('link', { name: 'notes' }).click();
+  await page.locator('#main').getByRole('link', { name: 'notes' }).click();
   await expect(page.locator('.preview pre')).toHaveText('Hello family');
 
   await page.getByRole('link', { name: 'Edit' }).click();

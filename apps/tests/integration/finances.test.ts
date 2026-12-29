@@ -235,7 +235,13 @@ it('adds up what the family owns, owes and pays, from all modules', async () => 
   // Someone who may not see the other modules learns nothing from them.
   const limited = await f.person('viewer', { allow: ['finances.view'] });
   const theirs = await overview(limited);
-  expect(theirs.missing).toEqual(['property', 'vehicles', 'insurance']);
+  expect(theirs.missing).toEqual([
+    'property',
+    'inventory',
+    'vehicles',
+    'insurance',
+    'subscriptions',
+  ]);
   expect(theirs.totals).toEqual({ assets: 1000, liabilities: 500, netWorth: 500, monthly: 125 });
   expect(JSON.stringify(theirs)).not.toMatch(/Home|Contoh|Ring/);
 });

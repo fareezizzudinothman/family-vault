@@ -9,9 +9,11 @@ import { EmergencyService } from './modules/emergency/emergency.service.js';
 import { FinancesService } from './modules/finances/finances.service.js';
 import { GalleryService } from './modules/gallery/gallery.service.js';
 import { InsuranceService } from './modules/insurance/insurance.service.js';
+import { NotesService } from './modules/notes/notes.service.js';
 import { AssetService, PropertyService } from './modules/property/property.service.js';
 import { RemindersService } from './modules/reminders/reminders.service.js';
 import type { SettingsService } from './modules/settings/settings.service.js';
+import { SubscriptionsService } from './modules/subscriptions/subscriptions.service.js';
 import { VehiclesService } from './modules/vehicles/vehicles.service.js';
 import type { Mailer } from './services/mail/mailer.js';
 import type { LocalStorageService } from './services/storage/local-storage.service.js';
@@ -35,7 +37,15 @@ export function createServices(dependencies: ServiceDependencies) {
   const vehicles = new VehiclesService(pool, settings);
   const property = new PropertyService(pool, settings);
   const assets = new AssetService(pool, settings);
-  const finances = new FinancesService(pool, settings, { property, assets, vehicles, insurance });
+  const subscriptions = new SubscriptionsService(pool, settings);
+  const notes = new NotesService(pool, settings);
+  const finances = new FinancesService(pool, settings, {
+    property,
+    assets,
+    vehicles,
+    insurance,
+    subscriptions,
+  });
   const contacts = new ContactsService(pool, settings);
   const emergency = new EmergencyService(pool, settings, { children, insurance });
   const dates = new DatesService(pool, settings, {
@@ -44,6 +54,8 @@ export function createServices(dependencies: ServiceDependencies) {
     insurance,
     vehicles,
     property,
+    assets,
+    subscriptions,
     finances,
     emergency,
   });
@@ -63,6 +75,8 @@ export function createServices(dependencies: ServiceDependencies) {
     dates,
     calendar,
     reminders,
+    notes,
+    subscriptions,
   };
 }
 export type Services = ReturnType<typeof createServices>;

@@ -7,6 +7,14 @@
 - The Settings page shows the database address, but never the password. The activity log does not contain folders.
 - Passwords can never be shorter than 12 characters, and activity logging cannot be turned off.
 
+## Notes, inventory and subscriptions (Phase 15)
+
+- A private note is only for whoever wrote it, not even for administrators. This is checked in one place, `maySee()`, which lists, single notes and every change go through. Calendar events use the same check.
+- Notes are stored as plain text and drawn element by element, never as HTML. Links are only made from `http` and `https` addresses.
+- Notes are not encrypted in the database. The form and the guide say not to write passwords, PINs or card numbers.
+- Subscriptions need `subscriptions.view`, which viewers and children do not have. The inventory needs `property.view`.
+- The app's database user may delete notes, because the trash can be emptied. Subscriptions and things can only be archived.
+
 ## Calendar and reminders (Phase 14)
 
 - A private event is only for whoever added it, not even for administrators. Medical appointments need `calendar.medical`, which viewers and children do not have by default.

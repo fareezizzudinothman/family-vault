@@ -14,7 +14,7 @@ it('shows each person only what they may see', async () => {
   const admin = await f.person('super_admin');
   const viewer = await f.person('viewer');
   const nobody = await f.person('child', {
-    deny: ['members.view', 'gallery.view', 'calendar.view'],
+    deny: ['members.view', 'gallery.view', 'calendar.view', 'notes.view'],
   });
   const stranger = await f.person('super_admin', { familyId: await f.createFamily() });
   const id = await add(admin, 'Aminah');
@@ -57,6 +57,7 @@ it('shows each person only what they may see', async () => {
   const limited = await viewer.as.get('/api/dashboard');
   expect((limited.body as { data: object }).data).toEqual({
     members: { count: 1, birthdays: [] },
+    notes: [],
     documents: { count: 0, recent: [], expiring: [] },
     gallery: { photos: 0, videos: 0, newest: [] },
     children: {},

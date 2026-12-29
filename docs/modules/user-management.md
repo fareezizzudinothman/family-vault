@@ -10,8 +10,8 @@ Every account belongs to one family. All queries are limited to the family of th
 
 - Super Admin: everything. Can manage everyone, including other Super Admins.
 - Family Admin: everything, but manages only Adult Members, Viewers and Children.
-- Adult Member: sees who has an account, and adds and changes family members, but not ID numbers. Sees contacts, emergency information and medical appointments in the calendar, but not the finances unless allowed.
-- Viewer and Child: can read family member profiles, without ID numbers. A Viewer also sees contacts. Both see the calendar, without medical appointments. Neither sees emergency information.
+- Adult Member: sees who has an account, and adds and changes family members, but not ID numbers. Sees contacts, emergency information and medical appointments in the calendar, but not the finances unless allowed. Writes notes and manages subscriptions.
+- Viewer and Child: can read family member profiles, without ID numbers. A Viewer also sees contacts. Both see the calendar, without medical appointments, and shared notes. Neither sees emergency information.
 
 Individual exceptions can allow or deny a single permission. Nobody can give a permission they do not have, change their own account, or remove the last active Super Admin.
 

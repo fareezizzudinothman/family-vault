@@ -968,8 +968,8 @@ export const GUIDES = [
   },
   {
     paths: ['/property', '/property/former'],
-    title: 'Property and assets',
-    intro: 'Homes, land and valuable things.',
+    title: 'Property',
+    intro: 'Homes and land. Things in the home are under Inventory.',
     topics: [
       steps(
         'Add a property',
@@ -978,21 +978,11 @@ export const GUIDES = [
         'Enter a name, the type and what it is used for.',
         'Go through owners, rent and loan. Leave empty what does not apply.',
       ),
-      steps(
-        'Add an asset',
-        'property.manage',
-        'Press "Add asset" for jewellery, electronics, furniture and so on.',
-        'Choose the owner and the property it is in.',
-        'Enter when the warranty ends to be reminded.',
-      ),
       text(
         'How values are counted',
         'The newest valuation counts, or else the price paid. A home you rent from someone else is left out.',
       ),
-      text(
-        'Former property and assets',
-        'What you sold or gave away is kept in its own list. The link is at the bottom.',
-      ),
+      text('Former property', 'What you sold is kept in its own list. The link is at the bottom.'),
     ],
   },
   {
@@ -1051,8 +1041,43 @@ export const GUIDES = [
     ],
   },
   {
-    paths: ['/property/assets/:id'],
-    title: 'An asset',
+    paths: ['/inventory', '/inventory/former'],
+    title: 'Inventory',
+    intro: 'What is in the home, from the washing machine to the wedding ring.',
+    topics: [
+      steps(
+        'Add something',
+        'property.manage',
+        'Press "Add thing" and enter a name and the kind.',
+        'Choose the owner, the home it is in and the place.',
+        'Enter the price, and when the warranty ends to be reminded.',
+      ),
+      text(
+        'Find something',
+        'Search by name, brand, serial number, owner or place, or choose a kind or a place.',
+      ),
+      text('Value', 'The newest valuation counts, or else the price paid.'),
+      text(
+        'Why keep a list?',
+        'After a fire or theft the insurance asks what you had. Photos, receipts and serial numbers help.',
+      ),
+    ],
+  },
+  {
+    paths: ['/inventory/warranties'],
+    title: 'Warranties',
+    intro: 'What can still be repaired or replaced for free. The next one to end is at the top.',
+    topics: [
+      text('Add a warranty', 'Open the thing, press "Edit" and enter "Warranty until".'),
+      text(
+        'Reminders',
+        'A warranty appears in the reminders and on the start page before it ends. That is a good time to check whether everything still works.',
+      ),
+    ],
+  },
+  {
+    paths: ['/inventory/:id'],
+    title: 'A thing in the inventory',
     topics: [
       text(
         'Photos',
@@ -1060,11 +1085,16 @@ export const GUIDES = [
         'property.manage',
       ),
       text(
+        'Maintenance',
+        'Press "Add work" to record repairs and services, their cost and who did them.',
+        'property.manage',
+      ),
+      text(
         'Value',
         'Press "Add valuation" when the value changes, for example for gold.',
         'property.manage',
       ),
-      text('Warranty', 'It appears on the start page before it ends. Change it under "Edit".'),
+      text('Condition and warranty', 'Change them under "Edit".', 'property.manage'),
       text(
         'Gave it away?',
         '"No longer ours" moves it to the former ones. Nothing is deleted.',
@@ -1074,14 +1104,137 @@ export const GUIDES = [
     ],
   },
   {
-    paths: ['/property/assets/new', '/property/assets/:id/edit'],
-    title: 'Add or change an asset',
+    paths: ['/inventory/new', '/inventory/:id/edit'],
+    title: 'Add or change a thing',
     topics: [
       text(
         'What to enter',
         'Only a name and the kind are needed. The serial number and seller help with a warranty claim.',
       ),
       text('Receipts', 'Add them under Documents first. Then link them here.'),
+    ],
+  },
+  {
+    paths: ['/subscriptions', '/subscriptions/former'],
+    title: 'Subscriptions',
+    intro: 'Streaming, software, memberships and what they cost together.',
+    topics: [
+      steps(
+        'Add a subscription',
+        'subscriptions.manage',
+        'Press "Add subscription" and enter the service, the price and how often it is paid.',
+        'Enter the next date under "Renews on". Later dates are worked out from it.',
+      ),
+      text(
+        'Reminders',
+        'Subscriptions that do not renew every month appear in the reminders and on the start page before they renew, so you can cancel in time.',
+      ),
+      text(
+        'In the finances',
+        'They count there every month. Do not enter the same one as a commitment, or it counts twice.',
+      ),
+    ],
+  },
+  {
+    paths: ['/subscriptions/:id'],
+    title: 'A subscription',
+    topics: [
+      text(
+        'Cancelled it?',
+        'Press "Edit" and enter the last day under "Cancelled, ends on". After that day it costs nothing here any more.',
+        'subscriptions.manage',
+      ),
+      text(
+        'Remove it from the list',
+        '"No longer used" moves it to the former ones. Nothing is deleted.',
+        'subscriptions.manage',
+      ),
+    ],
+  },
+  {
+    paths: ['/subscriptions/new', '/subscriptions/:id/edit'],
+    title: 'Add or change a subscription',
+    topics: [
+      text('Price', 'Enter what is paid each time. A yearly price is divided by 12 for you.'),
+      text('Keep it safe', 'Never enter the password of the service or the number of a card.'),
+    ],
+  },
+  {
+    paths: ['/notes'],
+    title: 'Notes',
+    intro: 'Lists, plans, recipes and things to remember.',
+    topics: [
+      steps(
+        'Write a note',
+        'notes.manage',
+        'Press "Add note" and enter a title and the text.',
+        'Press "Next" and choose who sees it: the family or only you.',
+      ),
+      text(
+        'Pinned notes',
+        'They stay at the top for everyone who sees them, also on the start page.',
+      ),
+      text(
+        'Find a note',
+        'Search in the text, or choose a kind or tag. "My favourites" shows only those you marked.',
+      ),
+      text(
+        'Private notes',
+        'Nobody else can open them in the app, not even an administrator. They are not encrypted, so passwords do not belong here.',
+      ),
+    ],
+  },
+  {
+    paths: ['/notes/trash'],
+    title: 'Notes in the trash',
+    topics: [
+      text('Restore a note', 'Open it and press "Restore".', 'notes.manage'),
+      text(
+        'Delete a note',
+        'Open it and press "Delete for good". This cannot be undone. Documents and photos linked to it stay.',
+        'notes.manage',
+      ),
+    ],
+  },
+  {
+    paths: ['/notes/:id'],
+    title: 'A note',
+    topics: [
+      text(
+        'Checklists',
+        'Press a box to mark it as done. It is saved at once for everyone.',
+        'notes.manage',
+      ),
+      text('Pin', '"Pin" keeps the note at the top for everyone who sees it.', 'notes.manage'),
+      text('Favourites', '"Add to favourites" is only for you.'),
+      text(
+        'Photos and documents',
+        'Press "Add photos" for photos. Documents are chosen under "Edit".',
+        'notes.manage',
+      ),
+      text('Finished with it?', '"Move to trash" keeps it until it is deleted.', 'notes.manage'),
+    ],
+  },
+  {
+    paths: ['/notes/new', '/notes/:id/edit'],
+    title: 'The form for a note',
+    topics: [
+      steps(
+        'Format the text',
+        null,
+        'Mark some words and press "Bold" or "Italic". Press it again to take it away.',
+        '"Heading", "List", "Numbers" and "Checklist" change the whole line.',
+        'In a list, Enter begins the next item. Press Enter twice to end the list.',
+      ),
+      text(
+        'Signs in the text',
+        'Stars, dashes and brackets are the marks for this. "How it will look" shows the finished note.',
+      ),
+      text(
+        'Who sees it',
+        '"The family" includes viewers and children with an account. "Only me" can only be chosen by whoever wrote the note.',
+      ),
+      text('Keep it safe', 'Never write passwords, PINs or card numbers here.'),
     ],
   },
   {

@@ -34,7 +34,9 @@ const LABELS: Record<Section | 'events', string> = {
   children: 'Children',
   insurance: 'Insurance',
   vehicles: 'Vehicles',
-  property: 'Property and assets',
+  property: 'Property',
+  inventory: 'Warranties',
+  subscriptions: 'Subscriptions',
   finances: 'Finances',
   emergency: 'Emergency information',
 };

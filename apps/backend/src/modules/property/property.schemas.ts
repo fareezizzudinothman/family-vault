@@ -78,6 +78,7 @@ export const assetSchema = z.object({
   brand: text(60),
   model: text(80),
   serialNumber: text(80),
+  condition: optional(z.enum(['new', 'good', 'worn', 'broken'])),
   ownerId: optional(z.uuid()),
   propertyId: optional(z.uuid()),
   place: text(150),
@@ -105,31 +106,31 @@ const valuations = {
   }),
 } as const;
 
+const maintenance = {
+  permission,
+  columns: {
+    title: 'title',
+    doneOn: 'done_on',
+    cost: 'cost',
+    contractor: 'contractor',
+    phone: 'phone',
+    note: 'note',
+  },
+  numeric: ['cost'],
+  order: 'done_on DESC',
+  item: z.object({
+    title: requiredText(150, 'Enter what was done.'),
+    doneOn: pastDate,
+    cost: amount,
+    contractor: text(150),
+    phone: optional(phone),
+    note: text(2000),
+  }),
+} as const;
+
 export const PROPERTY_RECORDS = {
   valuations: { ...valuations, table: 'property_valuations', owner: 'property_id' },
-  maintenance: {
-    table: 'property_maintenance',
-    owner: 'property_id',
-    permission,
-    columns: {
-      title: 'title',
-      doneOn: 'done_on',
-      cost: 'cost',
-      contractor: 'contractor',
-      phone: 'phone',
-      note: 'note',
-    },
-    numeric: ['cost'],
-    order: 'done_on DESC',
-    item: z.object({
-      title: requiredText(150, 'Enter what was done.'),
-      doneOn: pastDate,
-      cost: amount,
-      contractor: text(150),
-      phone: optional(phone),
-      note: text(2000),
-    }),
-  },
+  maintenance: { ...maintenance, table: 'property_maintenance', owner: 'property_id' },
   utilities: {
     table: 'property_utilities',
     owner: 'property_id',
@@ -169,4 +170,5 @@ export const PROPERTY_RECORDS = {
 
 export const ASSET_RECORDS = {
   valuations: { ...valuations, table: 'asset_valuations', owner: 'asset_id' },
+  maintenance: { ...maintenance, table: 'asset_maintenance', owner: 'asset_id' },
 } as const satisfies Record<string, RecordType>;

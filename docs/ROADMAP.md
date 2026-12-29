@@ -17,7 +17,7 @@ Scope of each phase is taken from section 15 of [CLAUDE.md](../CLAUDE.md).
 - Phase 12, Financial Management: built and tested, **awaiting owner verification**
 - Phase 13, Contacts and Emergency: built and tested, **awaiting owner verification**
 - Phase 14, Calendar and Reminders: built and tested, **awaiting owner verification**
-- Phase 15, Notes and Household Information: not started
+- Phase 15, Notes and Household Information: built and tested, **awaiting owner verification**
 - Phase 16, Global Search and AI: not started
 - Phase 17, PWA and Mobile Optimization: not started
 - Phase 18, Final Security and Production Readiness: not started

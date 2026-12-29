@@ -145,11 +145,14 @@ describe('effects', () => {
         insurance: false,
         vehicles: false,
         property: false,
+        inventory: false,
         finances: false,
         contacts: false,
         emergency: false,
         calendar: false,
         reminders: false,
+        notes: false,
+        subscriptions: false,
       },
     }));
     for (const url of [
@@ -162,6 +165,8 @@ describe('effects', () => {
       '/api/vehicles',
       '/api/properties',
       '/api/assets',
+      '/api/notes',
+      '/api/subscriptions',
       '/api/finances',
       '/api/contacts',
       '/api/emergency',

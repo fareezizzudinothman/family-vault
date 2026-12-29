@@ -70,7 +70,8 @@ const ADDRESSES = {
   loan: '#/finances/loans/',
   commitment: '#/finances/commitments/',
   property: '#/property/',
-  asset: '#/property/assets/',
+  asset: '#/inventory/',
+  subscription: '#/subscriptions/',
   vehicle: '#/vehicles/',
   policy: '#/insurance/',
 };
@@ -109,6 +110,7 @@ const MONTHLY_GROUPS = [
   ['Loans', 'loan'],
   ['Rent and bills of the home', 'rent', 'bills'],
   ['Insurance', 'insurance'],
+  ['Subscriptions', 'subscription'],
 ];
 const assetRemark = ({ source, estimated, amount: value }) =>
   estimated && value !== null ? (source === 'saving' ? 'paid in' : 'price paid') : null;

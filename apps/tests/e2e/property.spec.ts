@@ -3,7 +3,9 @@ import sharp from 'sharp';
 import { accountFor, E2E_PASSWORD } from './accounts.js';
 import { answer, openPage } from './navigation.js';
 
-test('add a property with a photo and a bill, and an asset in it', async ({ page }, info) => {
+test('add a property with a photo and a bill, and a thing in the inventory', async ({
+  page,
+}, info) => {
   const problems: string[] = [];
   page.on('console', (message) => {
     if (message.type() === 'error') problems.push(message.text());
@@ -79,14 +81,28 @@ test('add a property with a photo and a bill, and an asset in it', async ({ page
   await page.getByRole('button', { name: 'Save valuation' }).click();
   await expect(page.getByText('50,000 more than paid')).toBeVisible();
 
-  await openPage(page, 'Property');
-  await page.getByRole('link', { name: 'Add asset' }).click();
+  await openPage(page, 'Inventory');
+  await page.getByRole('link', { name: 'Add thing' }).click();
   await page.getByLabel('Name', { exact: true }).fill(ring);
+  await page.getByLabel('Condition').selectOption('Broken');
   await page.getByLabel('Property', { exact: true }).selectOption({ label: home });
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByLabel('Warranty until').fill(day(25));
-  await page.getByRole('button', { name: 'Add asset' }).click();
+  await page.getByRole('button', { name: 'Add thing' }).click();
   await expect(page.getByRole('heading', { name: ring })).toBeVisible();
+  await page.getByRole('button', { name: 'Add work' }).click();
+  await page.getByLabel('What was done').fill('Polished');
+  await page.getByLabel('Done on').fill(day(-2));
+  await page.getByRole('button', { name: 'Save work' }).click();
+  await expect(page.getByText('Polished')).toBeVisible();
+
+  await openPage(page, 'Inventory');
+  await page.getByLabel('Search the inventory').fill('nothing like this');
+  await expect(page.getByText('Nothing matches.')).toBeVisible();
+  await page.getByLabel('Search the inventory').fill(ring);
+  await expect(page.getByRole('row', { name: ring })).toContainText('Broken');
+  await page.getByRole('link', { name: 'Warranties' }).click();
+  await expect(page.getByRole('link', { name: ring })).toBeVisible();
 
   await openPage(page, 'Home');
   await expect(page.getByRole('link', { name: `${home}: assessment tax` })).toBeVisible();
@@ -96,8 +112,9 @@ test('add a property with a photo and a bill, and an asset in it', async ({ page
   await expect(page.getByRole('button', { name: 'We have it again' })).toBeVisible();
   await openPage(page, 'Property');
   await expect(page.getByRole('link', { name: home })).toBeVisible();
-  await expect(page.getByRole('link', { name: ring })).toHaveCount(0);
-  await page.getByRole('link', { name: 'Former property and assets' }).click();
+  await openPage(page, 'Inventory');
+  await expect(page.getByText('Nothing here yet')).toBeVisible();
+  await page.getByRole('link', { name: 'Former things' }).click();
   await expect(page.getByRole('link', { name: ring })).toBeVisible();
   expect(problems).toEqual([]);
 });

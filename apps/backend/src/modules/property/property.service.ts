@@ -40,13 +40,12 @@ export class PropertyService extends OwnedItems<
     return super.create(auth, input, ip);
   }
 
-  /** For the start page: what has a date soon, of properties and assets. */
+  /** For the start page: what has a date soon. */
   async summary(auth: AuthContext, until: string, limit: number) {
     const { familyId } = auth.user;
-    const today = todayIn(this.settings.current.general.timezone);
     const [properties, due] = await Promise.all([
       this.load(familyId),
-      repository.listDue(this.pool, familyId, today, until, limit),
+      repository.listDue(this.pool, familyId, until, limit),
     ]);
     return { count: properties.filter(({ archived }) => !archived).length, due };
   }
@@ -99,6 +98,21 @@ export class AssetService extends OwnedItems<Asset, AssetInput, keyof typeof ASS
         assets_property_fkey: ['propertyId', 'The chosen property was not found.'],
       },
     });
+  }
+
+  /** For the start page: warranties that end. One that has ended needs nothing any more. */
+  async summary(auth: AuthContext, until: string, limit: number) {
+    const today = todayIn(this.settings.current.general.timezone);
+    const things = (await this.load(auth.user.familyId)).filter(({ archived }) => !archived);
+    return {
+      count: things.length,
+      due: things
+        .flatMap(({ id, name: title, warrantyUntil: dueOn }) =>
+          dueOn && dueOn >= today && dueOn <= until ? [{ id, title, dueOn }] : [],
+        )
+        .sort((a, b) => a.dueOn.localeCompare(b.dueOn))
+        .slice(0, limit),
+    };
   }
 
   protected load(familyId: string, id?: string) {

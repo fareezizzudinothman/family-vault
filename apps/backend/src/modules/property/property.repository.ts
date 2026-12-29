@@ -59,6 +59,7 @@ export const ASSET_COLUMNS = {
   brand: 'brand',
   model: 'model',
   serialNumber: 'serial_number',
+  condition: 'condition',
   ownerId: 'owner_id',
   propertyId: 'property_id',
   place: 'place',
@@ -155,8 +156,8 @@ export async function monthlyBills(
 }
 
 export interface DueItem {
-  kind: 'bill' | 'rent' | 'lease' | 'warranty';
-  /** Of the property, or of the asset for a warranty. */
+  kind: 'bill' | 'rent' | 'lease';
+  /** Of the property. */
   id: string;
   title: string;
   /** The kind of bill. */
@@ -164,11 +165,10 @@ export interface DueItem {
   dueOn: string;
 }
 
-/** Dates until `until`. A warranty that has ended needs nothing any more, so it is left out. */
+/** Bills and ends of contracts until `until`, also late ones. */
 export async function listDue(
   db: Db,
   familyId: string,
-  today: string,
   until: string,
   limit: number,
 ): Promise<DueItem[]> {
@@ -179,11 +179,9 @@ export async function listDue(
          FROM property_utilities u JOIN current p ON p.id = u.property_id
        UNION ALL SELECT 'rent', id, name, NULL, rent_ends_on FROM current
         WHERE usage IN ('rented_out', 'rented')
-       UNION ALL SELECT 'lease', id, name, NULL, lease_ends_on FROM current
-       UNION ALL SELECT 'warranty', id, name, NULL, warranty_until FROM assets
-        WHERE family_id = $1 AND archived_at IS NULL AND warranty_until >= $2::date) due
-      WHERE due_on <= $3::date ORDER BY due_on, title LIMIT $4`,
-    [familyId, today, until, limit],
+       UNION ALL SELECT 'lease', id, name, NULL, lease_ends_on FROM current) due
+      WHERE due_on <= $2::date ORDER BY due_on, title LIMIT $3`,
+    [familyId, until, limit],
   );
   return rows;
 }

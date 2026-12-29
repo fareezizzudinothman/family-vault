@@ -15,12 +15,15 @@ const MODULE_NAMES = {
   children: 'Children',
   insurance: 'Insurance',
   vehicles: 'Vehicles',
-  property: 'Property and assets',
+  property: 'Property',
+  inventory: 'Inventory and warranties',
   finances: 'Finances',
   contacts: 'Contacts',
   emergency: 'Emergency information',
   calendar: 'Calendar',
   reminders: 'Reminders',
+  notes: 'Notes',
+  subscriptions: 'Subscriptions',
 };
 const CURRENCIES = ['MYR', 'SGD', 'IDR', 'BND', 'THB', 'USD', 'EUR', 'GBP', 'AUD', 'SAR'];
 

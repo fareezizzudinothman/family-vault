@@ -78,10 +78,16 @@ const SOURCES = {
     what: ['Lease ends', 'Lease ended'],
   },
   warranty: {
-    tone: 'property',
-    icon: 'asset',
-    href: (id) => `#/property/assets/${id}`,
+    tone: 'inventory',
+    icon: 'inventory',
+    href: (id) => `#/inventory/${id}`,
     what: ['Warranty ends', 'Warranty ended'],
+  },
+  subscription: {
+    tone: 'subscriptions',
+    icon: 'renew',
+    href: (id) => `#/subscriptions/${id}`,
+    what: ['Renews', 'Renewed'],
   },
   commitment: {
     tone: 'finances',

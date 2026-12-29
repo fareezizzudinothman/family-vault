@@ -2,6 +2,14 @@
 
 Newest first. Production is patched separately and by hand.
 
+## 0015_notes_household (Phase 15)
+
+- Status: applied to the local database on 2026-12-29. **Pending** for production.
+- Creates `notes`, `note_members`, `note_documents`, `note_photos`, `note_favourites`, `subscriptions`, `subscription_documents` and `asset_maintenance`. Adds the empty column `assets.condition`; nothing stored is changed.
+- Depends on: `0003_user_management`, `0004_family_members`, `0005_documents`, `0007_gallery`, `0011_property`.
+- Rollback: **deletes all notes and subscriptions, and the condition and maintenance of things**. The things themselves, documents, photos and people stay.
+- Tested: applied, used and rolled back in temporary databases.
+
 ## 0014_calendar_reminders (Phase 14)
 
 - Status: applied to the local database on 2026-12-29. **Pending** for production.

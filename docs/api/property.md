@@ -15,14 +15,14 @@
 Required fields are marked `*`.
 
 - Property: `name*`, `type*` (house, apartment, land, commercial, other), `usage*` (home, rented_out, rented, empty, other), `address`, `size`, `titleNumber`, `tenure` (freehold, leasehold), `leaseEndsOn`, `purchasedOn`, `purchasePrice`, `policyId`, `rentMonthly`, `rentContact`, `rentPhone`, `rentStartsOn`, `rentEndsOn`, `loanLender`, `loanReference`, `loanAmount`, `loanMonthly`, `loanStartsOn`, `loanEndsOn`, `notes`, `owners` (`[{ memberId, share }]`, share in percent or empty, at most 100 together), `documentIds`
-- Asset: `name*`, `category*` (jewellery, electronics, appliance, furniture, collectible, equipment, other), `brand`, `model`, `serialNumber`, `ownerId`, `propertyId`, `place`, `purchasedOn`, `purchasePrice`, `seller`, `warrantyUntil`, `warrantyContact`, `notes`, `documentIds`
+- Asset, shown as a thing in the inventory: `name*`, `category*` (jewellery, electronics, appliance, furniture, collectible, equipment, other), `brand`, `model`, `serialNumber`, `condition` (new, good, worn, broken), `ownerId`, `propertyId`, `place`, `purchasedOn`, `purchasePrice`, `seller`, `warrantyUntil`, `warrantyContact`, `notes`, `documentIds`
 
 Calculated: `value`, and `valuedOn`, which is empty when the value is the price paid.
 
 Kinds:
 
 - `valuations` (both): `valuedOn*`, `amount*`, `source`, `note`
-- `maintenance` (properties): `title*`, `doneOn*`, `cost`, `contractor`, `phone`, `note`
+- `maintenance` (both): `title*`, `doneOn*`, `cost`, `contractor`, `phone`, `note`
 - `utilities` (properties): `kind*` (electricity, water, gas, internet, sewerage, management, assessment, quit_rent, other), `frequency*` (monthly, quarterly, half_yearly, yearly), `provider`, `accountNumber`, `amount`, `dueOn`, `note`
 
 Error codes: `VALIDATION_FAILED` (400), `CHANGED_MEANWHILE` (409). A person, policy, property, document or photo that cannot be used answers 409 with the field name.

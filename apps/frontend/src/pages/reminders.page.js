@@ -22,7 +22,9 @@ const SECTIONS = [
   ['children', 'Children', 'children.view', 'children'],
   ['insurance', 'Insurance', 'insurance.view', 'insurance'],
   ['vehicles', 'Vehicles', 'vehicles.view', 'vehicles'],
-  ['property', 'Property and assets', 'property.view', 'property'],
+  ['property', 'Property', 'property.view', 'property'],
+  ['inventory', 'Warranties', 'property.view', 'inventory'],
+  ['subscriptions', 'Subscriptions', 'subscriptions.view', 'subscriptions'],
   ['finances', 'Finances', 'finances.view', 'finances'],
   ['emergency', 'Emergency information', 'emergency.view', 'emergency'],
 ];

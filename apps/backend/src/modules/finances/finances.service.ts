@@ -4,7 +4,9 @@ import { PAYMENTS_PER_YEAR } from '../insurance/insurance.schemas.js';
 import type { InsuranceService } from '../insurance/insurance.service.js';
 import type { AssetService, PropertyService } from '../property/property.service.js';
 import { OwnedItems } from '../records/owned-items.js';
+import type { ModuleName } from '../settings/settings.schemas.js';
 import { todayIn, type SettingsService } from '../settings/settings.service.js';
+import type { SubscriptionsService } from '../subscriptions/subscriptions.service.js';
 import type { Permission } from '../users/permissions.js';
 import type { VehiclesService } from '../vehicles/vehicles.service.js';
 import * as repository from './finances.repository.js';
@@ -96,7 +98,8 @@ export class CommitmentsService extends OwnedItems<
 
 /** One line of the overview, from whichever module it comes. */
 interface Line {
-  source: 'saving' | 'loan' | 'commitment' | 'property' | 'asset' | 'vehicle' | 'policy';
+  source:
+    'saving' | 'loan' | 'commitment' | 'property' | 'asset' | 'vehicle' | 'policy' | 'subscription';
   id: string;
   name: string;
   /** What it is: a kind of saving, loan or commitment, or `property`, `rent`, `bills`, ... */
@@ -118,7 +121,17 @@ interface Modules {
   assets: AssetService;
   vehicles: VehiclesService;
   insurance: InsuranceService;
+  subscriptions: SubscriptionsService;
 }
+
+/** The permission for each part that comes from another page. */
+const PARTS = {
+  property: 'property.view',
+  inventory: 'property.view',
+  vehicles: 'vehicles.view',
+  insurance: 'insurance.view',
+  subscriptions: 'subscriptions.view',
+} as const satisfies Partial<Record<ModuleName, Permission>>;
 
 const current = <T extends { archived: boolean }>(items: T[]) =>
   items.filter(({ archived }) => !archived);
@@ -143,20 +156,22 @@ export class FinancesService {
   }
 
   /**
-   * What the family owns, owes and pays every month. Property, vehicles and insurance are
+   * What the family owns, owes and pays every month. What comes from other pages is
    * added only for people who may see those, and `missing` says what was left out.
    */
   async overview(auth: AuthContext) {
     const { modules } = this.settings.current;
-    const sees = (module: 'property' | 'vehicles' | 'insurance') =>
-      modules[module] && auth.user.permissions.includes(`${module}.view` satisfies Permission);
+    const sees = (module: keyof typeof PARTS) =>
+      modules[module] && auth.user.permissions.includes(PARTS[module]);
     const [savings, loans, commitments, ...others] = await Promise.all([
       this.savings.list(auth),
       this.loans.list(auth),
       this.commitments.list(auth),
       sees('property') ? this.propertyLines(auth) : undefined,
+      sees('inventory') ? this.assetLines(auth) : undefined,
       sees('vehicles') ? this.vehicleLines(auth) : undefined,
       sees('insurance') ? this.insuranceLines(auth) : undefined,
+      sees('subscriptions') ? this.subscriptionLines(auth) : undefined,
     ]);
     const added = others.filter((part) => part !== undefined);
 
@@ -213,7 +228,7 @@ export class FinancesService {
         netWorth: Math.round((owned - owed) * 100) / 100,
         monthly: total(monthly),
       },
-      missing: (['property', 'vehicles', 'insurance'] as const).filter(
+      missing: (Object.keys(PARTS) as (keyof typeof PARTS)[]).filter(
         (module) => modules[module] && !sees(module),
       ),
       former: [...savings, ...loans, ...commitments].filter(({ archived }) => archived).length,
@@ -257,9 +272,8 @@ export class FinancesService {
 
   /** A home the family rents is neither owned nor owed: only its rent counts. */
   private async propertyLines(auth: AuthContext): Promise<Part> {
-    const [allProperties, allAssets, bills] = await Promise.all([
+    const [allProperties, bills] = await Promise.all([
       this.modules.property.list(auth),
-      this.modules.assets.list(auth),
       this.modules.property.monthlyBills(auth),
     ]);
     const properties = current(allProperties);
@@ -267,24 +281,14 @@ export class FinancesService {
     const about = { source: 'property' as const };
     const loans = own.map((home) => this.loanLines(about.source, home.name, home));
     return {
-      assets: [
-        ...own.map(({ id, name, value, valuedOn }) => ({
-          ...about,
-          id,
-          name,
-          kind: 'property',
-          amount: value,
-          estimated: valuedOn === null,
-        })),
-        ...current(allAssets).map(({ id, name, value, valuedOn }) => ({
-          source: 'asset' as const,
-          id,
-          name,
-          kind: 'asset',
-          amount: value,
-          estimated: valuedOn === null,
-        })),
-      ],
+      assets: own.map(({ id, name, value, valuedOn }) => ({
+        ...about,
+        id,
+        name,
+        kind: 'property',
+        amount: value,
+        estimated: valuedOn === null,
+      })),
       liabilities: loans.flatMap(({ liabilities }) => liabilities),
       monthly: [
         ...loans.flatMap(({ monthly }) => monthly),
@@ -307,6 +311,41 @@ export class FinancesService {
           estimated: false,
         })),
       ],
+    };
+  }
+
+  /** Only things with a value: most of a household has none. */
+  private async assetLines(auth: AuthContext): Promise<Part> {
+    return {
+      assets: current(await this.modules.assets.list(auth))
+        .filter(({ value }) => value !== null)
+        .map(({ id, name, value, valuedOn }) => ({
+          source: 'asset' as const,
+          id,
+          name,
+          kind: 'asset',
+          amount: value,
+          estimated: valuedOn === null,
+        })),
+      liabilities: [],
+      monthly: [],
+    };
+  }
+
+  private async subscriptionLines(auth: AuthContext): Promise<Part> {
+    return {
+      assets: [],
+      liabilities: [],
+      monthly: current(await this.modules.subscriptions.list(auth)).map(
+        ({ id, name, monthlyNow }) => ({
+          source: 'subscription' as const,
+          id,
+          name,
+          kind: 'subscription',
+          amount: monthlyNow,
+          estimated: false,
+        }),
+      ),
     };
   }
 

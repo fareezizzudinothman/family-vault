@@ -1,5 +1,4 @@
 import { card, stats } from '../js/components/cards/cards.js';
-import { dateChip } from '../js/components/due-list/due-list.js';
 import { emptyState } from '../js/components/empty-state/empty-state.js';
 import { factList, loanCard, loanPerMonth } from '../js/components/loan-card/loan-card.js';
 import {
@@ -14,8 +13,9 @@ import {
   optionalField,
   seesDocuments,
 } from '../js/components/owned-item/owned-item.js';
+import { MAINTENANCE, phoneLink, VALUATIONS } from '../js/components/owned-item/value-records.js';
 import { pageHeader } from '../js/components/page-header/page-header.js';
-import { cover, propertyCard } from '../js/components/property-card/property-card.js';
+import { propertyCard } from '../js/components/property-card/property-card.js';
 import { settings } from '../js/core/settings.js';
 import { listDocuments } from '../js/services/documents.service.js';
 import { getOverview } from '../js/services/insurance.service.js';
@@ -49,16 +49,6 @@ const FREQUENCIES = [
   ['half_yearly', 'Every 6 months', 6],
   ['yearly', 'Every year', 12],
 ];
-const CATEGORIES = [
-  ['jewellery', 'Jewellery'],
-  ['electronics', 'Electronics'],
-  ['appliance', 'Appliance'],
-  ['furniture', 'Furniture'],
-  ['collectible', 'Art or collectible'],
-  ['equipment', 'Tools and equipment'],
-  ['other', 'Other'],
-];
-
 const find = (options, value) => options.find(([key]) => key === value);
 const nameOf = (options, value) => find(options, value)?.[1];
 const can = (user, permission) => user.permissions.includes(permission);
@@ -66,41 +56,10 @@ const seesInsurance = (user) => can(user, 'insurance.view') && settings.modules.
 const join = (...parts) => parts.filter(Boolean).join(' · ');
 const wholeMoney = (value) => formatMoney(value, 0);
 const sum = (list, value) => list.reduce((total, item) => total + Number(value(item) ?? 0), 0);
-const phoneLink = (number) => link(`tel:${number.replace(/[^\d+]/g, '')}`, number);
 const isRent = ({ usage }) => ['rented_out', 'rented'].includes(usage);
 
-const VALUATIONS = {
-  title: 'Valuations',
-  item: 'valuation',
-  fields: [
-    { name: 'valuedOn', label: 'Date', type: 'date' },
-    amount('amount', 'Value', { required: '' }),
-    optionalField('source', 'By whom, or how', { maxlength: '150' }),
-    note,
-  ],
-  lines: ({ valuedOn, amount: value, source }) => [
-    formatMoney(value),
-    join(formatDate(valuedOn), source),
-  ],
-};
 const PROPERTY_RECORDS = {
-  maintenance: {
-    title: 'Maintenance',
-    item: 'work',
-    fields: [
-      { name: 'title', label: 'What was done', maxlength: '150' },
-      { name: 'doneOn', label: 'Done on', type: 'date' },
-      amount('cost', 'Cost'),
-      optionalField('contractor', 'By whom', { maxlength: '150' }),
-      optionalField('phone', 'Their phone', { type: 'tel' }),
-      note,
-    ],
-    lines: ({ title, doneOn, cost, contractor, phone }) => [
-      title,
-      join(formatDate(doneOn), cost !== null && formatMoney(cost), contractor),
-      phone && phoneLink(phone),
-    ],
-  },
+  maintenance: MAINTENANCE,
   utilities: {
     title: 'Bills and utilities',
     item: 'bill',
@@ -132,62 +91,8 @@ const PROPERTY_RECORDS = {
 const usageChip = ({ usage, archived }) =>
   el('span', { class: 'chip' }, archived ? 'Former' : nameOf(USAGES, usage));
 
-function assetTable(items) {
-  const cell = (label, content, className) =>
-    el('td', { 'data-label': label, class: className }, ...(content ? [content] : []));
-  const heads = ['Name', 'Kind', 'Owner', 'Where', 'Value', 'Warranty'];
-  return el(
-    'table',
-    { class: 'table assets' },
-    el(
-      'thead',
-      {},
-      el(
-        'tr',
-        {},
-        ...heads.map((name) =>
-          el('th', { scope: 'col', class: name === 'Value' ? 'number' : null }, name),
-        ),
-      ),
-    ),
-    el(
-      'tbody',
-      {},
-      ...items.map((asset) =>
-        el(
-          'tr',
-          {},
-          el(
-            'td',
-            {},
-            el(
-              'div',
-              { class: 'asset-name' },
-              cover(asset.coverId, 'asset'),
-              link(`#/property/assets/${asset.id}`, asset.name),
-            ),
-          ),
-          cell('Kind', nameOf(CATEGORIES, asset.category)),
-          cell('Owner', asset.owner?.name),
-          cell('Where', join(asset.property?.name, asset.place)),
-          cell('Value', asset.value === null ? null : wholeMoney(asset.value), 'number'),
-          cell('Warranty', warrantyChip(asset)),
-        ),
-      ),
-    ),
-  );
-}
-
-/** An ended warranty needs no action, so it is grey and not red. */
-function warrantyChip({ warrantyUntil }) {
-  if (!warrantyUntil) return null;
-  return warrantyUntil < today() ? el('span', { class: 'chip' }, 'Ended') : dateChip(warrantyUntil);
-}
-
 export async function renderPropertyPage(container, { user, former = false }) {
-  const [allProperties, allAssets] = await Promise.all([properties.list(), assets.list()]);
-  const shown = allProperties.filter(({ archived }) => archived === former);
-  const things = allAssets.filter(({ archived }) => archived === former);
+  const shown = (await properties.list()).filter(({ archived }) => archived === former);
   const own = shown.filter(({ usage }) => usage !== 'rented');
   const rent = (usage) =>
     sum(
@@ -195,26 +100,23 @@ export async function renderPropertyPage(container, { user, former = false }) {
       ({ rentMonthly }) => rentMonthly,
     );
   const mayAdd = can(user, 'property.manage') && !former;
-  const nothing = !shown.length && !things.length;
+  const nothing = !shown.length;
 
   container.replaceChildren(
     pageHeader({
-      back: former ? ['#/property', 'Property and assets'] : null,
-      title: former ? 'Former property and assets' : 'Property and assets',
-      lead: former ? null : 'Homes, land and valuable things of the family.',
-      actions: mayAdd
-        ? [
-            buttonLink('#/property/new', 'Add property'),
-            buttonLink('#/property/assets/new', 'Add asset'),
-          ]
-        : [],
+      back: former ? ['#/property', 'Property'] : null,
+      title: former ? 'Former property' : 'Property',
+      lead: former ? null : 'Homes and land of the family.',
+      actions: mayAdd ? [buttonLink('#/property/new', 'Add property')] : [],
     }),
     ...(nothing
       ? [
           emptyState({
             icon: 'property',
-            title: former ? 'Nothing here' : 'No property or assets yet',
-            text: former ? null : 'Add a home or something valuable to keep its papers and value.',
+            title: former ? 'Nothing here' : 'No property yet',
+            text: former
+              ? null
+              : 'Add a home or land to keep its papers, bills and value together.',
           }),
         ]
       : []),
@@ -223,7 +125,6 @@ export async function renderPropertyPage(container, { user, former = false }) {
       : [
           stats([
             { label: 'Property value', value: sum(own, ({ value }) => value), show: wholeMoney },
-            { label: 'Asset value', value: sum(things, ({ value }) => value), show: wholeMoney },
             { label: 'Loans per month', value: sum(own, loanPerMonth), show: wholeMoney },
             { label: 'Rent received', value: rent('rented_out'), show: wholeMoney },
             ...(rent('rented')
@@ -255,10 +156,7 @@ export async function renderPropertyPage(container, { user, former = false }) {
           ),
         ]
       : []),
-    ...(things.length ? [card('Assets', assetTable(things))] : []),
-    ...(former
-      ? []
-      : [el('p', { class: 'links' }, link('#/property/former', 'Former property and assets'))]),
+    ...(former ? [] : [el('p', { class: 'links' }, link('#/property/former', 'Former property'))]),
   );
 }
 
@@ -327,7 +225,10 @@ function rentCard(property) {
 }
 
 export async function renderPropertyDetailPage(container, { user, id }) {
-  const [property, allAssets] = await Promise.all([properties.get(id), assets.list()]);
+  const [property, allAssets] = await Promise.all([
+    properties.get(id),
+    settings.modules.inventory ? assets.list() : [],
+  ]);
   const reload = () => renderPropertyDetailPage(container, { user, id });
   const part = itemParts(properties, property, {
     user,
@@ -339,7 +240,7 @@ export async function renderPropertyDetailPage(container, { user, id }) {
 
   container.replaceChildren(
     pageHeader({
-      back: ['#/property', 'Property and assets'],
+      back: ['#/property', 'Property'],
       title: property.name,
       lead: property.address,
       chips: el(
@@ -390,7 +291,7 @@ export async function renderPropertyDetailPage(container, { user, id }) {
         ...(inside.length
           ? [
               card(
-                'Assets here',
+                'Things here',
                 el(
                   'ul',
                   { class: 'list' },
@@ -398,7 +299,7 @@ export async function renderPropertyDetailPage(container, { user, id }) {
                     el(
                       'li',
                       { class: 'row' },
-                      link(`#/property/assets/${asset.id}`, asset.name),
+                      link(`#/inventory/${asset.id}`, asset.name),
                       el('span', { class: 'muted' }, asset.place ?? ''),
                     ),
                   ),
@@ -406,73 +307,6 @@ export async function renderPropertyDetailPage(container, { user, id }) {
               ),
             ]
           : []),
-        ...part.documents,
-      ),
-    ),
-  );
-}
-
-export async function renderAssetPage(container, { user, id }) {
-  const asset = await assets.get(id);
-  const reload = () => renderAssetPage(container, { user, id });
-  const part = itemParts(assets, asset, {
-    user,
-    permission: 'property.manage',
-    address: '#/property/assets',
-    reload,
-  });
-  const { warrantyUntil } = asset;
-  const ended = warrantyUntil && warrantyUntil < today();
-
-  container.replaceChildren(
-    pageHeader({
-      back: ['#/property', 'Property and assets'],
-      title: asset.name,
-      lead: join(asset.brand, asset.model),
-      chips: el(
-        'p',
-        { class: 'chips' },
-        el('span', { class: 'chip' }, nameOf(CATEGORIES, asset.category)),
-        ...(asset.archived ? [el('span', { class: 'chip' }, 'Former')] : []),
-      ),
-      actions: part.actions,
-    }),
-    stats([
-      {
-        label: 'Value',
-        value: asset.value === null ? '–' : wholeMoney(asset.value),
-        detail: asset.valuedOn ? formatDate(asset.valuedOn) : asset.value !== null && 'price paid',
-      },
-      {
-        label: 'Warranty until',
-        value: warrantyUntil ? formatDate(warrantyUntil) : '–',
-        detail: warrantyUntil ? (ended ? 'Ended' : inDays(warrantyUntil)) : 'Not recorded',
-      },
-      { label: 'Owner', value: asset.owner?.name ?? '–' },
-      { label: 'Where', value: join(asset.property?.name, asset.place) || '–' },
-    ]),
-    el(
-      'div',
-      { class: 'split' },
-      el('div', {}, ...part.photos, part.records('valuations', VALUATIONS)),
-      el(
-        'div',
-        {},
-        card(
-          'Details',
-          factList([
-            ['Serial number', asset.serialNumber],
-            ['Bought', asset.purchasedOn && formatDate(asset.purchasedOn)],
-            ['Price', asset.purchasePrice !== null && formatMoney(asset.purchasePrice)],
-            ['Seller', asset.seller],
-            ['Warranty contact', asset.warrantyContact],
-            [
-              'Property',
-              asset.property && link(`#/property/${asset.property.id}`, asset.property.name),
-            ],
-            ['Notes', asset.notes],
-          ]),
-        ),
         ...part.documents,
       ),
     ),
@@ -612,73 +446,6 @@ export async function renderPropertyEditPage(container, { user, id }) {
       }
       if (id) await properties.update(id, { ...input, version: property.version });
       location.hash = `#/property/${id ?? (await properties.create(input))}`;
-    },
-  });
-}
-
-export async function renderAssetEditPage(container, { user, id }) {
-  const [asset, members, homes, documents] = await Promise.all([
-    id ? assets.get(id) : { documents: [] },
-    can(user, 'members.view') ? listMembers() : [],
-    properties.list(),
-    seesDocuments(user) ? listDocuments({}).then((page) => page.documents) : [],
-  ]);
-  // What is chosen now stays selectable, even if the lists no longer offer it.
-  const choice = (current, others) => [
-    ['', 'Not given'],
-    ...new Map([...(current ? [[current.id, current.name]] : []), ...others]),
-  ];
-  const steps = [
-    {
-      title: 'Asset',
-      fields: [
-        { name: 'name', label: 'Name', maxlength: '100', hint: 'For example "Wedding ring".' },
-        { name: 'category', label: 'Kind', options: CATEGORIES },
-        optionalField('brand', 'Brand', { maxlength: '60' }),
-        optionalField('model', 'Model', { maxlength: '80' }),
-        optionalField('serialNumber', 'Serial number', { maxlength: '80' }),
-        optionalField('ownerId', 'Owner', {
-          value: asset.owner?.id,
-          options: choice(
-            asset.owner,
-            members.map((member) => [member.id, member.fullName]),
-          ),
-        }),
-        optionalField('propertyId', 'Property', {
-          value: asset.property?.id,
-          options: choice(
-            asset.property,
-            homes.filter(({ archived }) => !archived).map((home) => [home.id, home.name]),
-          ),
-        }),
-        optionalField('place', 'Place', { maxlength: '150', hint: 'For example "Living room".' }),
-      ],
-    },
-    {
-      title: 'Purchase and warranty',
-      fields: [
-        day('purchasedOn', 'Bought on'),
-        amount('purchasePrice', 'Price'),
-        optionalField('seller', 'Seller', { maxlength: '150' }),
-        day('warrantyUntil', 'Warranty until'),
-        optionalField('warrantyContact', 'Warranty contact', { maxlength: '200' }),
-        optionalField('notes', 'Notes', { rows: '3', maxlength: '2000' }),
-      ],
-      choices: ['Documents'],
-    },
-  ];
-  editPage(container, {
-    item: asset,
-    steps,
-    title: id ? 'Edit asset' : 'Add asset',
-    back: id ? `#/property/assets/${id}` : '#/property',
-    addTo: (editor) => {
-      const papers = addDocumentChoice(editor, documents, asset.documents);
-      return () => ({ documentIds: papers() });
-    },
-    onSubmit: async (input) => {
-      if (id) await assets.update(id, { ...input, version: asset.version });
-      location.hash = `#/property/assets/${id ?? (await assets.create(input))}`;
     },
   });
 }

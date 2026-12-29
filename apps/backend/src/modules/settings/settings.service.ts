@@ -170,11 +170,14 @@ export function defaultSettings(config: Pick<AppConfig, 'auth' | 'storage'>): Se
       insurance: true,
       vehicles: true,
       property: true,
+      inventory: true,
       finances: true,
       contacts: true,
       emergency: true,
       calendar: true,
       reminders: true,
+      notes: true,
+      subscriptions: true,
     },
     uploads: {
       maxFileSizeMb: Math.min(

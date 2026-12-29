@@ -4,7 +4,7 @@ All need calendar.view; changes also need calendar.manage. Events of other famil
 
 - `GET /api/calendar?from=&to=`: at most 400 days. `{ events, dates }`
   - `events`: every time an event takes place: `{ id, name, kind, private, startsOn, endsOn, startTime, endTime, place, remindDays, repeats, years }`. `years` counts anniversaries.
-  - `dates`: `{ source, id, title, detail, date }` from pages this person may see. `source` is birthday, identity, document, vaccination, fee, insurance, road_tax, service, bill, rent, lease, warranty, commitment, maturity or emergency, and `id` what to open. `detail` is the new age, or the kind of ID or bill.
+  - `dates`: `{ source, id, title, detail, date }` from pages this person may see. `source` is birthday, identity, document, vaccination, fee, insurance, road_tax, service, bill, rent, lease, warranty, subscription, commitment, maturity or emergency, and `id` what to open. `detail` is the new age, or the kind of ID or bill.
 
 `/api/calendar/events` has the same routes as [properties](property.md), without photos and records. "Archive" cancels.
 

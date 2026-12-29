@@ -22,6 +22,7 @@ import {
 import { describeAction } from './activity.page.js';
 import { thumbnail } from './gallery.page.js';
 import { avatar } from './members.page.js';
+import { noteKind } from './notes.page.js';
 
 const FACES = 12;
 const muted = (text) => el('p', { class: 'muted' }, text);
@@ -188,6 +189,24 @@ const eventsCard = (events) =>
       : muted('No events in the next 30 days.'),
   );
 
+const notesCard = (notes) =>
+  linkedCard(
+    'Pinned notes',
+    ['#/notes', 'All notes'],
+    el(
+      'ul',
+      { class: 'list recent' },
+      ...notes.map(({ id, name, category }) =>
+        el(
+          'li',
+          { class: 'row' },
+          el('a', { href: `#/notes/${id}` }, name),
+          el('span', { class: 'muted' }, noteKind(category)),
+        ),
+      ),
+    ),
+  );
+
 const birthdaysCard = (birthdays) =>
   linkedCard(
     'Upcoming birthdays',
@@ -253,7 +272,7 @@ export async function renderDashboardPage(container, { user }) {
     getDashboard(),
     can('members.view') ? listMembers() : [],
   ]);
-  const { members, documents, gallery, insurance, events, activity } = data;
+  const { members, documents, gallery, insurance, events, notes, activity } = data;
   const actions = [
     [can('documents.manage') && documents, '#/documents/new', 'Add documents'],
     [can('gallery.manage') && gallery, '#/gallery/new', 'Add photos'],
@@ -301,6 +320,7 @@ export async function renderDashboardPage(container, { user }) {
         'div',
         {},
         ...(events ? [eventsCard(events)] : []),
+        ...(notes?.length ? [notesCard(notes)] : []),
         ...(people.length ? [familyCard(people)] : []),
         ...(members ? [birthdaysCard(members.birthdays)] : []),
         ...(insurance?.active ? [coverCard(insurance.categories)] : []),

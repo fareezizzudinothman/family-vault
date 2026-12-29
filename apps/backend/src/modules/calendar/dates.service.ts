@@ -6,10 +6,11 @@ import type { DocumentsService } from '../documents/documents.service.js';
 import type { EmergencyService } from '../emergency/emergency.service.js';
 import type { FinancesService } from '../finances/finances.service.js';
 import type { InsuranceService } from '../insurance/insurance.service.js';
-import type { PropertyService } from '../property/property.service.js';
+import type { AssetService, PropertyService } from '../property/property.service.js';
 import type { SettingsService } from '../settings/settings.service.js';
 import type { ModuleName } from '../settings/settings.schemas.js';
 import type { Permission } from '../users/permissions.js';
+import type { SubscriptionsService } from '../subscriptions/subscriptions.service.js';
 import type { VehiclesService } from '../vehicles/vehicles.service.js';
 import { findBirthdays } from './calendar.repository.js';
 import { occurrences } from './recurrence.js';
@@ -20,6 +21,8 @@ export interface DatedModules {
   insurance: InsuranceService;
   vehicles: VehiclesService;
   property: PropertyService;
+  assets: AssetService;
+  subscriptions: SubscriptionsService;
   finances: FinancesService;
   emergency: EmergencyService;
 }
@@ -37,7 +40,8 @@ export const SECTION_OF = {
   bill: 'property',
   rent: 'property',
   lease: 'property',
-  warranty: 'property',
+  warranty: 'inventory',
+  subscription: 'subscriptions',
   commitment: 'finances',
   maturity: 'finances',
   emergency: 'emergency',
@@ -83,6 +87,8 @@ export class DatesService {
       insurance,
       vehicles,
       property,
+      inventory,
+      subscriptions,
       finances,
       emergency,
     ] = await Promise.all([
@@ -94,6 +100,10 @@ export class DatesService {
       ask('insurance', 'insurance.view', () => from.insurance.summary(auth, until, limit)),
       ask('vehicles', 'vehicles.view', () => from.vehicles.summary(auth, until, limit)),
       ask('property', 'property.view', () => from.property.summary(auth, until, limit)),
+      ask('inventory', 'property.view', () => from.assets.summary(auth, until, limit)),
+      ask('subscriptions', 'subscriptions.view', () =>
+        from.subscriptions.summary(auth, until, limit),
+      ),
       ask('finances', 'finances.view', () => from.finances.summary(auth, until, limit)),
       ask('emergency', 'emergency.view', () => from.emergency.summary(auth, until, limit)),
     ]);
@@ -104,6 +114,8 @@ export class DatesService {
       insurance,
       vehicles,
       property,
+      inventory,
+      subscriptions,
       finances,
       emergency,
     };
@@ -144,7 +156,7 @@ export const byDate = (a: { date: string }, b: { date: string }) => a.date.local
 /** The dates of all parts in one list. */
 export function flatten(parts: Partial<Parts>): DatedItem[] {
   const { identifications, documents, children, insurance, vehicles } = parts;
-  const { property, finances, emergency } = parts;
+  const { property, inventory, subscriptions, finances, emergency } = parts;
   const of = <T>(
     source: DateSource,
     list: T[] | undefined,
@@ -190,6 +202,8 @@ export function flatten(parts: Partial<Parts>): DatedItem[] {
       ...dated(item),
       detail: item.detail,
     })),
+    ...of('warranty', inventory?.due, dated),
+    ...of('subscription', subscriptions?.due, dated),
     ...(finances?.due ?? []).map((item) => ({ source: item.kind, ...dated(item), detail: null })),
     ...of('emergency', emergency?.due, dated),
   ].sort(byDate);

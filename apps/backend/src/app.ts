@@ -26,6 +26,8 @@ import { financesRoutes } from './modules/finances/finances.routes.js';
 import { contactsRoutes } from './modules/contacts/contacts.routes.js';
 import { emergencyRoutes } from './modules/emergency/emergency.routes.js';
 import { ownedItemRoutes } from './modules/records/owned-items.routes.js';
+import { subscriptionSchema } from './modules/subscriptions/subscriptions.schemas.js';
+import { notesRoutes } from './modules/notes/notes.routes.js';
 import { vehiclesRoutes } from './modules/vehicles/vehicles.routes.js';
 import { calendarRoutes } from './modules/calendar/calendar.routes.js';
 import { remindersRoutes } from './modules/reminders/reminders.routes.js';
@@ -137,14 +139,29 @@ export function createApp({
     requireModule(settings, 'vehicles'),
     vehiclesRoutes(services.vehicles),
   );
-  const propertyOn = [requireAuth, requireModule(settings, 'property')];
   const propertyMay = { view: 'property.view', manage: 'property.manage' } as const;
   app.use(
     '/api/properties',
-    propertyOn,
+    requireAuth,
+    requireModule(settings, 'property'),
     ownedItemRoutes(services.property, propertySchema, propertyMay),
   );
-  app.use('/api/assets', propertyOn, ownedItemRoutes(services.assets, assetSchema, propertyMay));
+  app.use(
+    '/api/assets',
+    requireAuth,
+    requireModule(settings, 'inventory'),
+    ownedItemRoutes(services.assets, assetSchema, propertyMay),
+  );
+  app.use(
+    '/api/subscriptions',
+    requireAuth,
+    requireModule(settings, 'subscriptions'),
+    ownedItemRoutes(services.subscriptions, subscriptionSchema, {
+      view: 'subscriptions.view',
+      manage: 'subscriptions.manage',
+    }),
+  );
+  app.use('/api/notes', requireAuth, requireModule(settings, 'notes'), notesRoutes(services.notes));
   app.use(
     '/api/finances',
     requireAuth,

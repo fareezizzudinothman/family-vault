@@ -65,6 +65,11 @@ export abstract class OwnedItems<
   protected abstract load(familyId: string, id?: string): Promise<Row[]>;
   /** Saves what is not in a column. */
   protected afterSave?(db: pg.PoolClient, familyId: string, id: string, input: In): Promise<void>;
+  /**
+   * For things with private ones. Whatever is refused here is not listed, and nobody can open
+   * or change it: every way to a thing goes through `find` or `list`.
+   */
+  protected maySee?(row: Row, auth: AuthContext): boolean;
   /** Hides what this person may not see. */
   protected present?(row: Row, auth: AuthContext): Row;
   /** The columns this person may change, if not all. */
@@ -75,7 +80,8 @@ export abstract class OwnedItems<
       this.load(auth.user.familyId),
       this.photos?.covers(auth),
     ]);
-    return rows.map((row) => ({
+    const visible = rows.filter((row) => this.maySee?.(row, auth) ?? true);
+    return visible.map((row) => ({
       ...(this.present?.(row, auth) ?? row),
       ...(covers && { coverId: covers.get(row.id) ?? null }),
     }));
@@ -170,7 +176,7 @@ export abstract class OwnedItems<
 
   protected async find(auth: AuthContext, id: string): Promise<Row> {
     const [row] = await this.load(auth.user.familyId, id);
-    if (!row) throw notFound();
+    if (!row || !(this.maySee?.(row, auth) ?? true)) throw notFound();
     return row;
   }
 

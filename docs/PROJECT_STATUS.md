@@ -3,10 +3,10 @@
 Last updated: 2026-12-29
 
 - User verified phases: 01, 02, 03, 04, 05.
-- Built and tested, awaiting verification: **06, Document Vault**, **System Settings and Dashboard**, **07, Photo and Video Gallery**, **08, Children Management**, **09, Insurance Management**, **10, Vehicle Management**, **11, Property and Assets**, **12, Financial Management**, **13, Contacts and Emergency** and **14, Calendar and Reminders**, with demo data. The owner approved the premium interface on 2026-12-28 and asked for more themes, which are built.
+- Built and tested, awaiting verification: **06, Document Vault**, **System Settings and Dashboard**, **07, Photo and Video Gallery**, **08, Children Management**, **09, Insurance Management**, **10, Vehicle Management**, **11, Property and Assets**, **12, Financial Management**, **13, Contacts and Emergency**, **14, Calendar and Reminders** and **15, Notes and Household Information**, with demo data. The owner approved the premium interface on 2026-12-28 and asked for more themes, which are built.
 - Phases advance automatically while all tests pass (owner decision, 2026-12-23).
-- Test results: 659 unit, integration and security tests and 48 browser tests pass.
-- Everything up to `feature/phase-14-calendar` is on GitHub.
+- Test results: 707 unit, integration and security tests and 52 browser tests pass.
+- Everything up to `feature/phase-14-calendar` is on GitHub. `feature/phase-15-notes-household` is only local.
 
 ## Waiting on the owner
 
@@ -34,6 +34,9 @@ Last updated: 2026-12-29
 - Finance records are deleted at once, without a trash. Totals are for today only: net worth over time is not kept. All amounts are in one currency. A loan without a balance from the bank is an estimate without interest.
 - Emergency information needs the internet and a login; keep a printed copy. Its records are deleted at once, without a trash. Allergies and medicines of children are changed under Children.
 - Favourite contacts are the same for the whole family. Contacts taken from other pages cannot be favourites. A contact offers only the newest documents to link.
+- Notes use small marks for bold words and lists, with buttons and a preview, instead of formatting inside the field. Two people cannot write in one note at the same time: the second one is asked to reload. Notes are not encrypted in the database.
+- Subscriptions have no list of past payments, and monthly ones are not in the calendar. A subscription that was also entered as a commitment counts twice.
+- Warranties are part of the inventory, and both are turned on and off together.
 - Payments of commitments are recorded by hand. A reminder continues only if the next date is filled in.
 - Guides are in English only, like the rest of the app.
 - The chosen theme is kept in each browser, not in the account.

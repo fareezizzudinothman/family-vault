@@ -112,6 +112,7 @@ it('saves, changes and archives an asset', async () => {
     ownerId: ali,
     propertyId: home,
     place: 'Safe',
+    condition: 'good',
     purchasePrice: 900,
     warrantyUntil: day(10),
   };
@@ -121,6 +122,7 @@ it('saves, changes and archives an asset', async () => {
     owner: { id: ali, name: 'Ali' },
     property: { id: home, name: 'Home' },
     value: 900,
+    condition: 'good',
   });
   const change = { ...input, propertyId: '', version: 1 };
   expect((await adult.as.put(url).send(change)).status).toBe(204);
@@ -144,6 +146,13 @@ it.each([
     { kind: 'water', frequency: 'monthly', amount: 30 },
     { kind: 'water', frequency: 'daily' },
     'frequency',
+  ],
+  [
+    'assets',
+    'maintenance',
+    { title: 'New battery', doneOn: '2024-01-01', cost: '35' },
+    { title: 'New battery', doneOn: '' },
+    'doneOn',
   ],
   [
     'assets',
@@ -198,9 +207,9 @@ it('lists what has a date soon on the start page', async () => {
         due: [
           { kind: 'bill', id: home, title: 'Home', detail: 'assessment', dueOn: day(-2) },
           { kind: 'rent', id: flat, title: 'Flat', detail: null, dueOn: day(20) },
-          { kind: 'warranty', id: watch, title: 'Watch', detail: null, dueOn: day(30) },
         ],
       },
+      inventory: { count: 2, due: [{ id: watch, title: 'Watch', dueOn: day(30) }] },
     },
   });
 });
@@ -225,6 +234,7 @@ describe('refuses', () => {
       'owners',
     ],
     [ASSETS, { category: 'pet' }, 'category'],
+    [ASSETS, { condition: 'lost' }, 'condition'],
     [ASSETS, { purchasePrice: -1 }, 'purchasePrice'],
   ])('%s %j', async (url, wrong, field) => {
     const adult = await f.person('adult');

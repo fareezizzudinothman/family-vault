@@ -1,12 +1,12 @@
-# Property and assets
+# Property
 
-Homes, land and valuable things, with their papers, value, loan, rent, bills and maintenance.
+Homes and land, with their papers, value, loan, rent, bills and maintenance.
 
-- **Overview:** total value of property and assets, loan payments and rent per month, a card with a photo for each property, and a table of assets.
+- **Overview:** total value, loan payments and rent per month, and a card with a photo for each property.
 - **Property:** address, size, owners with their share, freehold or leasehold, purchase, rental contract, one loan, the home insurance policy, photos and documents.
 - **Bills and utilities:** company, account number, usual amount and how often. "Next payment on" puts a bill on the start page; change it after paying.
 - **Maintenance:** what was done, when, by whom and for how much.
-- **Assets:** kind, brand, serial number, owner, where it is, purchase, seller, warranty, photos and documents. Household inventory follows in Phase 15 and can use the same register.
+- **Things in the home** are under [Inventory](inventory.md). The page of a property lists what is kept there.
 - **No longer ours** moves something to its own list. Its history stays and reminders stop.
 
 How things are worked out:
@@ -17,6 +17,6 @@ How things are worked out:
 - **Maintenance** in the figures is what was spent in the past 12 months.
 - **Still to pay** on a loan is an estimate: payments left times the monthly payment.
 
-The start page shows bills, ends of rental contracts, ends of leases and ends of warranties within 90 days. A warranty that has ended is not shown, because nothing can be done any more. Insurance appears there through its policy.
+The start page shows bills, ends of rental contracts, and ends of leases within 90 days. Insurance appears there through its policy.
 
 **Who sees it:** adults and administrators. An administrator can change this per person. Linked policies, documents and photos are only shown to people who may see them.

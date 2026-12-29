@@ -1,5 +1,6 @@
 -- Reference copy of the current structure. Do not run: use databases/patches.
--- Schema: family_vault. Introduced by 0011_property.
+-- Schema: family_vault. Introduced by 0011_property; assets.condition and
+-- asset_maintenance by 0015_notes_household.
 
 CREATE TABLE properties (
   id             uuid          PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -73,6 +74,7 @@ CREATE TABLE assets (
   seller            text          CHECK (length(seller) <= 150),
   warranty_until    date,
   warranty_contact  text          CHECK (length(warranty_contact) <= 200),
+  condition         text          CHECK (condition IN ('new', 'good', 'worn', 'broken')),
   notes             text          CHECK (length(notes) <= 2000),
   version           integer       NOT NULL DEFAULT 1,
   archived_at       timestamptz,
@@ -205,8 +207,27 @@ CREATE INDEX property_utilities_owner_idx ON property_utilities (property_id, ki
 CREATE TRIGGER property_utilities_set_updated_at BEFORE UPDATE ON property_utilities
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
+CREATE TABLE asset_maintenance (
+  id         uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+  family_id  uuid        NOT NULL,
+  asset_id   uuid        NOT NULL,
+  title      text        NOT NULL CHECK (length(title) BETWEEN 1 AND 150),
+  done_on    date        NOT NULL,
+  cost       numeric(12,2) CHECK (cost >= 0),
+  contractor text        CHECK (length(contractor) <= 150),
+  phone      text        CHECK (length(phone) <= 30),
+  note       text        CHECK (length(note) <= 2000),
+  version    integer     NOT NULL DEFAULT 1,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  FOREIGN KEY (asset_id, family_id) REFERENCES assets (id, family_id)
+);
+CREATE INDEX asset_maintenance_owner_idx ON asset_maintenance (asset_id, done_on);
+CREATE TRIGGER asset_maintenance_set_updated_at BEFORE UPDATE ON asset_maintenance
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
 GRANT SELECT, INSERT, UPDATE ON properties, assets TO iprfamily_vault;
 GRANT SELECT, INSERT, DELETE ON property_owners, property_documents, property_photos,
   asset_documents, asset_photos TO iprfamily_vault;
 GRANT SELECT, INSERT, UPDATE, DELETE ON property_valuations, asset_valuations,
-  property_maintenance, property_utilities TO iprfamily_vault;
+  property_maintenance, property_utilities, asset_maintenance TO iprfamily_vault;

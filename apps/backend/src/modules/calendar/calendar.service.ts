@@ -1,5 +1,4 @@
 import type pg from 'pg';
-import { AppError } from '../../utils/app-error.js';
 import { conflict } from '../../utils/rows.js';
 import type { AuthContext } from '../auth/auth.types.js';
 import { OwnedItems } from '../records/owned-items.js';
@@ -45,15 +44,8 @@ export class CalendarService extends OwnedItems<CalendarEvent, EventInput, never
     return repository.findEvents(this.pool, familyId, id);
   }
 
-  /** Also used before every change, so nobody can change what they do not see. */
-  protected override async find(auth: AuthContext, id: string): Promise<CalendarEvent> {
-    const event = await super.find(auth, id);
-    if (!maySee(auth, event)) throw new AppError(404, 'NOT_FOUND', 'This was not found.');
-    return event;
-  }
-
-  override async list(auth: AuthContext) {
-    return (await super.list(auth)).filter((event) => maySee(auth, event));
+  protected override maySee(event: CalendarEvent, auth: AuthContext): boolean {
+    return maySee(auth, event);
   }
 
   protected override present(event: CalendarEvent, auth: AuthContext): CalendarEvent {

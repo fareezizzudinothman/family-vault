@@ -29,6 +29,13 @@ export function addMonths(date: string, months: number): string {
   return fromDay(Date.UTC(year, month - 1 + months, Math.min(day, lastDay)) / DAY_MS);
 }
 
+/** Something every few months: the first time on or after `today`, counted from `date`. */
+export function nextTime(date: string, months: number, today: string): string {
+  let next = date;
+  for (let step = 1; next < today; step++) next = addMonths(date, step * months);
+  return next;
+}
+
 /** The shortest time from one start to the next. */
 export const shortestStep = (repeat: Repeat): number =>
   ({ none: Infinity, ...STEP_DAYS, monthly: 28, yearly: 365 })[repeat];

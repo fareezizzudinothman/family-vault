@@ -119,6 +119,18 @@
   --tone: light-dark(#4b4f78, #b3b8e2);
 }
 
+.tone-notes {
+  --tone: light-dark(#6a5a2f, #d3c18e);
+}
+
+.tone-inventory {
+  --tone: light-dark(#5b5347, #c9beac);
+}
+
+.tone-subscriptions {
+  --tone: light-dark(#5c4a70, #c5b4dc);
+}
+
 .tone-finances {
   --tone: light-dark(#2f5d50, #9fd0be);
 }

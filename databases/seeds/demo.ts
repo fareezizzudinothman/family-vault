@@ -612,7 +612,7 @@ async function add(pool: pg.Pool): Promise<void> {
     },
     { tax: [{ expiresOn: day(-6), paidOn: day(-371), amount: 2 }] },
   );
-  // Property and assets
+  // Property and inventory
   const owned = async (
     base:
       | 'properties'
@@ -622,7 +622,9 @@ async function add(pool: pg.Pool): Promise<void> {
       | 'finances/commitments'
       | 'contacts'
       | 'emergency'
-      | 'calendar/events',
+      | 'calendar/events'
+      | 'notes'
+      | 'subscriptions',
     input: Record<string, unknown>,
     records: Record<string, Record<string, unknown>[]> = {},
     mediaIds: string[] = [],
@@ -735,25 +737,35 @@ async function add(pool: pg.Pool): Promise<void> {
     },
     [cityPhoto],
   );
-  await owned('assets', {
-    name: 'Washing machine',
-    category: 'appliance',
-    brand: 'Contoh',
-    model: 'WM-9',
-    serialNumber: 'DEMO-WM-9',
-    propertyId: house,
-    place: 'Kitchen',
-    purchasedOn: yearsAgo(2, 33),
-    purchasePrice: 1_899,
-    seller: 'Kedai Contoh',
-    warrantyUntil: day(33),
-    warrantyContact: 'Contoh service, +60 3-0000 0014',
-  });
+  await owned(
+    'assets',
+    {
+      name: 'Washing machine',
+      category: 'appliance',
+      brand: 'Contoh',
+      model: 'WM-9',
+      serialNumber: 'DEMO-WM-9',
+      propertyId: house,
+      place: 'Kitchen',
+      purchasedOn: yearsAgo(2, 33),
+      purchasePrice: 1_899,
+      seller: 'Kedai Contoh',
+      warrantyUntil: day(33),
+      warrantyContact: 'Contoh service, +60 3-0000 0014',
+      condition: 'good',
+    },
+    {
+      maintenance: [
+        { title: 'New door seal', doneOn: day(-140), cost: 85, contractor: 'Contoh service' },
+      ],
+    },
+  );
   await owned(
     'assets',
     {
       name: 'Gold bracelet',
       category: 'jewellery',
+      condition: 'good',
       ownerId: mother,
       propertyId: house,
       place: 'Safe',
@@ -765,6 +777,7 @@ async function add(pool: pg.Pool): Promise<void> {
   await owned('assets', {
     name: 'Laptop',
     category: 'electronics',
+    condition: 'new',
     brand: 'Contoh',
     ownerId: father,
     propertyId: house,
@@ -772,6 +785,48 @@ async function add(pool: pg.Pool): Promise<void> {
     purchasedOn: yearsAgo(1, 200),
     purchasePrice: 4_999,
     warrantyUntil: day(200),
+  });
+
+  for (const [name, category, place, purchasePrice, condition, months] of [
+    ['Fridge', 'appliance', 'Kitchen', 2_799, 'good', 500],
+    ['Sofa', 'furniture', 'Living room', 3_200, 'worn', null],
+    ['Water heater', 'appliance', 'Bathroom', 480, 'broken', -210],
+    ['Drill', 'equipment', 'Store room', 259, 'good', 120],
+    ['Bicycle', 'other', 'Garage', 699, 'good', null],
+  ] as const) {
+    await owned('assets', {
+      name,
+      category,
+      condition,
+      propertyId: house,
+      place,
+      purchasePrice,
+      purchasedOn: yearsAgo(2, 10),
+      warrantyUntil: months === null ? null : day(months),
+      seller: 'Kedai Contoh',
+    });
+  }
+
+  // Subscriptions
+  const subscribe = (
+    name: string,
+    kind: string,
+    amount: number,
+    frequency: string,
+    renewsOn: string,
+    payerId: string,
+    more: Record<string, unknown> = {},
+  ) => owned('subscriptions', { name, kind, amount, frequency, renewsOn, payerId, ...more });
+  await subscribe('Films Contoh', 'streaming', 54.9, 'monthly', day(-11), father, {
+    startedOn: yearsAgo(3, 11),
+  });
+  await subscribe('Family music', 'music', 22.9, 'monthly', day(-4), mother);
+  await subscribe('Photo storage', 'storage', 119, 'yearly', day(24), father, {
+    notes: 'Cancel on their website, at least a week before.',
+  });
+  await subscribe('Gym', 'membership', 129, 'monthly', day(-19), mother);
+  await subscribe('Newspaper', 'news', 180, 'yearly', day(150), grandfather, {
+    endsOn: day(150),
   });
 
   // Finances
@@ -1033,6 +1088,77 @@ async function add(pool: pg.Pool): Promise<void> {
     remindDays: 14,
   });
   await event('family', 'Buy a present', day(4), [], { visibility: 'private', remindDays: 2 });
+
+  // Notes
+  const write = async (
+    category: string,
+    name: string,
+    lines: string[],
+    { pinned = false, ...more }: Record<string, unknown> = {},
+  ) => {
+    const id = await owned('notes', {
+      category,
+      name,
+      body: lines.join('\n'),
+      visibility: 'family',
+      ...more,
+    });
+    if (pinned) await call('PUT', `/notes/${id}/pinned`, { pinned });
+    return id;
+  };
+  await write(
+    'recipe',
+    "Tok Mak's kaya",
+    [
+      '# You need',
+      '- 5 eggs',
+      '- 200 g sugar',
+      '- 200 ml coconut milk',
+      '- 3 pandan leaves',
+      '',
+      '# How',
+      '1. Mix the eggs and sugar.',
+      '2. Add the coconut milk and pandan.',
+      '3. Stir over **low** heat for 40 minutes.',
+      '',
+      '> Never stop stirring. _Tok Mak_',
+    ],
+    { tags: ['breakfast'], memberIds: [grandmother] },
+  );
+  await write(
+    'travel',
+    'Packing for Langkawi',
+    [
+      '- [x] Book the ferry',
+      '- [ ] Swimming things',
+      '- [ ] Sun cream',
+      '- [ ] Chargers',
+      '- [ ] Medicines of Tok Wan',
+    ],
+    { tags: ['langkawi'], memberIds: [father, mother, son, daughter] },
+  );
+  await write(
+    'household',
+    'Before we leave the house',
+    ['Turn off the **water heater** and the gas.', 'Close the windows upstairs.'],
+    { tags: ['home'] },
+  );
+  await write('idea', 'Ideas for presents', ['- A watch for Abah', '- A scarf for Tok Mak'], {
+    visibility: 'private',
+  });
+  await write(
+    'school',
+    'School days',
+    ['- Monday: uniform and tie', '- Wednesday: sports clothes', '- Friday: library books back'],
+    { memberIds: [son] },
+  );
+  const shopping = await write(
+    'shopping',
+    'Shopping this week',
+    ['- [x] Rice', '- [x] Eggs', '- [ ] Milk', '- [ ] Onions', '- [ ] Washing powder'],
+    { tags: ['weekly'], pinned: true },
+  );
+  await call('PUT', `/notes/${shopping}/favourite`, { favourite: true });
 
   process.stdout.write('Demo family added.\n');
 }

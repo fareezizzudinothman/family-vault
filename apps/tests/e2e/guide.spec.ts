@@ -17,7 +17,7 @@ test('every page explains itself', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Log in' }).click();
   await openPage(page, 'Property');
   await button.click();
-  await expect(panel.getByRole('heading', { name: 'Guide: Property and assets' })).toBeVisible();
+  await expect(panel.getByRole('heading', { name: 'Guide: Property' })).toBeVisible();
   await expect(panel.locator('li').first()).toHaveText('Press Add property.');
   // The panel is not wider than the screen.
   const wide = await panel.evaluate((node) => node.scrollWidth - node.clientWidth);
@@ -25,10 +25,11 @@ test('every page explains itself', async ({ page }, info) => {
   await panel.getByRole('button', { name: 'Close' }).click();
 
   // The guide follows the page, also behind a form.
-  await page.getByRole('link', { name: 'Add asset' }).click();
+  await openPage(page, 'Inventory');
+  await page.getByRole('link', { name: 'Add thing' }).click();
   await page.getByLabel('Name', { exact: true }).fill('Kept');
   await button.click();
-  await expect(panel.getByRole('heading', { name: 'Guide: Add or change an asset' })).toBeVisible();
+  await expect(panel.getByRole('heading', { name: 'Guide: Add or change a thing' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Kept');
 });
