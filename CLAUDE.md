@@ -1674,7 +1674,7 @@ Last updated: 2026-12-29
 
 ## Current State
 
-- Current phase: PHASE 15 (built and tested). Next: PHASE 16.
+- Current phase: PHASE 15 (built and tested). PHASE 16 is postponed by the owner. Next: PHASE 17, when the owner asks for it.
 - User verified phases: 01, 02, 03, 04, 05.
 - Built and tested, awaiting verification: 06, System Settings and Dashboard, 07, 08, 09, 10, 11, 12, 13, 14, 15.
 - Owner to do: try the app at http://localhost:3100. The demo login comes from `npm run demo:add`.
@@ -1684,7 +1684,7 @@ Last updated: 2026-12-29
 
 The owner is moving to another laptop. On a new computer, before other work:
 
-1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-15-notes-household` (local until the owner asks to push; GitHub has everything up to `feature/phase-14-calendar`), and each phase branches from the one before.
+1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-15-notes-household`, and each phase branches from the one before.
 2. `.env`, the database and `storage/` are not in Git. If `.env` is missing, run `npm run setup:env`. Never ask for or write down the old passwords.
 3. On a new, empty database, apply all patches in `databases/patches/pending/` in order. "Applied to the local database" in the changelog means the old laptop.
 4. Run `npm test` and `npm run test:e2e`. Expected: 707 server tests and 52 browser tests pass.
@@ -1707,6 +1707,7 @@ These came after the master information and take priority over it where they dif
 - 2026-12-28: The owner approved the premium interface and asked for more themes at the top right. Never write fixed colours in components, so every theme works.
 - 2026-12-28: The owner asked for an information button with a guideline for every function. Every page has a guide behind the Guide button; add or update it with every new or changed page (skill `guide`).
 - 2026-12-29: Backend, frontend, tests and scripts are in `apps/`; `databases/` and the Docker files stay in the main folder. This replaces the structure in section 5. `docs/` and `storage/` also stay. Details: `docs/ARCHITECTURE.md`. Keep unused files out of the project.
+- 2026-12-29: Phase 16, Global Search and AI, is not needed for now. Skip it until the owner asks for it.
 - Unchanged: no deploying.
 
 ## Phase Status
@@ -1729,7 +1730,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 - [x] PHASE 13 - Contacts and Emergency
 - [x] PHASE 14 - Calendar and Reminders
 - [x] PHASE 15 - Notes and Household Information
-- [ ] PHASE 16 - Global Search and AI
+- [ ] PHASE 16 - Global Search and AI (postponed by the owner)
 - [ ] PHASE 17 - PWA and Mobile Optimization
 - [ ] PHASE 18 - Final Security and Production Readiness
 
@@ -1737,6 +1738,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-29: `feature/phase-15-notes-household` pushed to GitHub, asked for by the owner. Phase 16 postponed.
 - 2026-12-29: Phase 15 built and tested on branch `feature/phase-15-notes-household` (from `feature/phase-14-calendar`). New patch: `0015_notes_household`, applied to the local database. The assets of the Property page moved to their own Inventory page with warranties; same data and API. The check for private things is now shared: `maySee()` in `OwnedItems`.
 - 2026-12-29: `feature/phase-14-calendar` pushed to GitHub, asked for by the owner. Phase 15 started.
 - 2026-12-29: Phase 14 built and tested on branch `feature/phase-14-calendar` (from `feature/phase-13-contacts-emergency`). New patch: `0014_calendar_reminders`, applied to the local database. Dates of all modules now come from one place, `DatesService`: skill `calendar`.

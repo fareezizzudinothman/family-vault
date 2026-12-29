@@ -6,7 +6,8 @@ Last updated: 2026-12-29
 - Built and tested, awaiting verification: **06, Document Vault**, **System Settings and Dashboard**, **07, Photo and Video Gallery**, **08, Children Management**, **09, Insurance Management**, **10, Vehicle Management**, **11, Property and Assets**, **12, Financial Management**, **13, Contacts and Emergency**, **14, Calendar and Reminders** and **15, Notes and Household Information**, with demo data. The owner approved the premium interface on 2026-12-28 and asked for more themes, which are built.
 - Phases advance automatically while all tests pass (owner decision, 2026-12-23).
 - Test results: 707 unit, integration and security tests and 52 browser tests pass.
-- Everything up to `feature/phase-14-calendar` is on GitHub. `feature/phase-15-notes-household` is only local.
+- Everything up to `feature/phase-15-notes-household` is on GitHub.
+- Phase 16, Global Search and AI, is postponed by the owner.
 
 ## Waiting on the owner
 
