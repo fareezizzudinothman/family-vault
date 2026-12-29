@@ -25,6 +25,17 @@ databases/backups/*
 # Other files that could hold secrets or family data
 *.dump
 *.bundle
+*.sqlite
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+# Database exports in the main folder. Patches in databases/ are not affected.
+/*.sql
+/apps/storage/
+secrets*.json
+.npmrc
 *.p12
 *.pfx
 id_rsa*

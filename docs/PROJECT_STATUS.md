@@ -6,7 +6,7 @@ Last updated: 2026-12-28
 - Built and tested, awaiting verification: **06, Document Vault**, **System Settings and Dashboard**, **07, Photo and Video Gallery**, **08, Children Management**, **09, Insurance Management**, **10, Vehicle Management** and **11, Property and Assets**, with demo data. The owner approved the premium interface on 2026-12-28 and asked for more themes, which are built.
 - Phases advance automatically while all tests pass (owner decision, 2026-12-23).
 - Test results: 505 unit, integration and security tests and 40 browser tests pass.
-- `feature/phase-11-property`, `feature/guides` and `feature/apps-folder` are only local. Earlier work is on GitHub.
+- Everything up to `feature/apps-folder` is on GitHub.
 
 ## Waiting on the owner
 
