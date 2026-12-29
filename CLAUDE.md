@@ -1684,7 +1684,7 @@ Last updated: 2026-12-29
 
 The owner is moving to another laptop. On a new computer, before other work:
 
-1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-17-pwa-mobile` (local until the owner asks to push; GitHub has everything up to `feature/phase-15-notes-household`), and each phase branches from the one before.
+1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-17-pwa-mobile`, and each phase branches from the one before.
 2. `.env`, the database and `storage/` are not in Git. If `.env` is missing, run `npm run setup:env`. Never ask for or write down the old passwords.
 3. On a new, empty database, apply all patches in `databases/patches/pending/` in order. "Applied to the local database" in the changelog means the old laptop.
 4. Run `npm test` and `npm run test:e2e`. Expected: 711 server tests and 60 browser tests pass.
@@ -1738,6 +1738,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-29: `feature/phase-17-pwa-mobile` pushed to GitHub, asked for by the owner.
 - 2026-12-29: Phase 17 built and tested on branch `feature/phase-17-pwa-mobile` (from `feature/phase-15-notes-household`). No database patch. The app keeps its public files in the browser: after a change load the page twice (skill `app-shell`).
 - 2026-12-29: `feature/phase-15-notes-household` pushed to GitHub, asked for by the owner. Phase 16 postponed.
 - 2026-12-29: Phase 15 built and tested on branch `feature/phase-15-notes-household` (from `feature/phase-14-calendar`). New patch: `0015_notes_household`, applied to the local database. The assets of the Property page moved to their own Inventory page with warranties; same data and API. The check for private things is now shared: `maySee()` in `OwnedItems`.
