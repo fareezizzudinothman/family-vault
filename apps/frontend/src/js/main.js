@@ -53,6 +53,14 @@ import {
   renderEmergencyPage,
   renderEmergencyProfilePage,
 } from '../pages/emergency.page.js';
+import {
+  renderCalendarPage,
+  renderCancelledPage,
+  renderEventEditPage,
+  renderEventPage,
+  renderYearPage,
+} from '../pages/calendar.page.js';
+import { renderRemindersPage } from '../pages/reminders.page.js';
 import { renderInvitePage } from '../pages/invite.page.js';
 import { renderLoginPage } from '../pages/login.page.js';
 import { renderForgotPage, renderResetPage } from '../pages/password.page.js';
@@ -67,6 +75,7 @@ import { renderStatusPage } from '../pages/status.page.js';
 import { renderTreePage } from '../pages/tree.page.js';
 import { renderDashboardPage } from '../pages/dashboard.page.js';
 import { renderSettingsPage } from '../pages/settings.page.js';
+import { reminderBell } from './components/reminder-bell/reminder-bell.js';
 import { themePicker } from './components/theme-picker/theme-picker.js';
 import { drawNavigation } from './components/navigation/navigation.js';
 import { guideButton } from './components/guide/guide.js';
@@ -81,6 +90,7 @@ const main = document.getElementById('main');
 const nav = document.getElementById('nav');
 const userBox = document.getElementById('user');
 const logoutButton = document.getElementById('logout');
+const bell = reminderBell();
 let user = null;
 /** At least as long as the slowest entrance in animations.css. */
 const ENTER_MS = 900;
@@ -88,6 +98,14 @@ const ENTER_MS = 900;
 /** Hiding links is only convenience. The server checks every request itself. */
 const NAV = [
   { path: '/', label: 'Home', icon: 'home', tone: 'home', bar: true },
+  {
+    path: '/calendar',
+    label: 'Calendar',
+    permission: 'calendar.view',
+    module: 'calendar',
+    icon: 'calendar',
+    tone: 'calendar',
+  },
   {
     path: '/members',
     label: 'Family',
@@ -291,6 +309,21 @@ const PAGES = [
   [/^\/contacts\/new$/, (view) => renderContactEditPage(view, { user })],
   [/^\/contacts\/([\da-f-]{36})$/, (view, id) => renderContactPage(view, { user, id })],
   [/^\/contacts\/([\da-f-]{36})\/edit$/, (view, id) => renderContactEditPage(view, { user, id })],
+  [/^\/calendar$/, (view) => renderCalendarPage(view, { user })],
+  [/^\/calendar\/(\d{4}-\d{2})$/, (view, month) => renderCalendarPage(view, { user, month })],
+  [/^\/calendar\/year\/(\d{4})$/, (view, year) => renderYearPage(view, { user, year })],
+  [/^\/calendar\/cancelled$/, (view) => renderCancelledPage(view)],
+  [/^\/calendar\/events\/new$/, (view) => renderEventEditPage(view, { user })],
+  [
+    /^\/calendar\/events\/new\/(\d{4}-\d{2}-\d{2})$/,
+    (view, date) => renderEventEditPage(view, { user, date }),
+  ],
+  [/^\/calendar\/events\/([\da-f-]{36})$/, (view, id) => renderEventPage(view, { user, id })],
+  [
+    /^\/calendar\/events\/([\da-f-]{36})\/edit$/,
+    (view, id) => renderEventEditPage(view, { user, id }),
+  ],
+  [/^\/reminders$/, (view) => renderRemindersPage(view, { user })],
   [/^\/emergency$/, (view) => renderEmergencyPage(view, { user })],
   [
     /^\/emergency\/new\/([\da-f-]{36})$/,
@@ -335,6 +368,7 @@ function settle() {
 
 function setUser(next) {
   user = next;
+  if (!user) bell.update(null);
   nav.hidden = !user;
   userBox.hidden = !user;
   document.body.classList.toggle('signed-in', Boolean(user));
@@ -413,6 +447,7 @@ async function route() {
   const [address, query] = location.hash.slice(1).split('?');
   const path = address || '/';
   showNav(path);
+  bell.update(user);
   const view = newView();
 
   if (path === '/status') return renderStatusPage(view);
@@ -460,7 +495,7 @@ window.addEventListener('session-ended', () => {
 });
 window.addEventListener('hashchange', navigate);
 
-document.getElementById('tools').append(guideButton(whereAmI), themePicker());
+document.getElementById('tools').append(bell.element, guideButton(whereAmI), themePicker());
 const [, session] = await Promise.allSettled([loadSettings(), getSessionUser()]);
 // After a server or database problem the login form will show the message.
 if (session.status === 'fulfilled') setUser(session.value);

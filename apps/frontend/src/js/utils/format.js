@@ -18,6 +18,12 @@ export const formatTime = (value) =>
     new Date(value),
   );
 
+/** A time on the clock, `HH:MM`, without a time zone. */
+export const formatHour = (value) =>
+  new Intl.DateTimeFormat(undefined, { timeStyle: 'short', timeZone: 'UTC' }).format(
+    new Date(`2000-01-01T${value}:00Z`),
+  );
+
 /** For dates without a time, such as birthdays: `YYYY-MM-DD`. */
 export const formatDate = (value) => format(new Date(`${value}T00:00:00Z`), { timeZone: 'UTC' });
 
@@ -39,6 +45,10 @@ export const today = (plusDays = 0) =>
     timeZone: settings.timezone,
   });
 
+/** Some days before or after a date: `YYYY-MM-DD`. */
+export const addDays = (date, days) =>
+  new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
+
 /** Full years from a birth date until `until`, both `YYYY-MM-DD`. */
 export function ageAt(birth, until = today()) {
   const years = Number(until.slice(0, 4)) - Number(birth.slice(0, 4));
@@ -50,6 +60,19 @@ export const ID_TYPES = [
   ['passport', 'Passport'],
   ['birth_certificate', 'Birth certificate'],
   ['driving_licence', 'Driving licence'],
+  ['other', 'Other'],
+];
+
+/** The bills of a property. */
+export const BILLS = [
+  ['electricity', 'Electricity'],
+  ['water', 'Water'],
+  ['gas', 'Gas'],
+  ['internet', 'Internet and phone'],
+  ['sewerage', 'Sewerage'],
+  ['management', 'Management fee'],
+  ['assessment', 'Assessment tax'],
+  ['quit_rent', 'Quit rent'],
   ['other', 'Other'],
 ];
 

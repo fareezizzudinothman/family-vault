@@ -19,6 +19,8 @@ export const settings = {
     finances: true,
     contacts: true,
     emergency: true,
+    calendar: true,
+    reminders: true,
   },
   passwordMin: 12,
   logo: null,

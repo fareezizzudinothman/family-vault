@@ -14,6 +14,8 @@ export const MODULES = {
   finances: 'Finances',
   contacts: 'Contacts',
   emergency: 'Emergency information',
+  calendar: 'Calendar',
+  reminders: 'Reminders',
 } as const;
 export type ModuleName = keyof typeof MODULES;
 
@@ -49,6 +51,8 @@ export const settingsSchema = z.strictObject({
     finances: z.boolean(),
     contacts: z.boolean(),
     emergency: z.boolean(),
+    calendar: z.boolean(),
+    reminders: z.boolean(),
   }),
   uploads: z.strictObject({
     maxFileSizeMb: whole(1, 2048),

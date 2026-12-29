@@ -13,9 +13,10 @@ export function dateChip(date) {
 
 /**
  * Something with a date. `what` says what happens then and, once the date has passed, what
- * was missed: ['Expires', 'Expired']. `tone` is the section it belongs to, and `happy` is for birthdays.
+ * was missed: ['Expires', 'Expired']. `tone` is the section it belongs to, `happy` is for
+ * birthdays and events, which are never late, and `action` is a button at the end.
  */
-export function dueRow({ tone, icon: iconName, href, title, what, date, happy }) {
+export function dueRow({ tone, icon: iconName, href, title, what, date, happy, action }) {
   const late = date < today();
   const state = happy ? 'ok' : late ? 'urgent' : date <= today(SOON_DAYS) ? 'soon' : '';
   return el(
@@ -29,6 +30,7 @@ export function dueRow({ tone, icon: iconName, href, title, what, date, happy })
       el('div', { class: 'muted' }, `${what[late ? 1 : 0]} · ${formatDate(date)}`),
     ),
     el('span', { class: `chip ${state}` }, inDays(date)),
+    ...(action ? [action] : []),
   );
 }
 
@@ -37,7 +39,8 @@ export const dueList = (items) => el('ul', { class: 'due-list' }, ...items.map(d
 /** The same, divided into what is late, what is soon and the rest. */
 export const dueGroups = (items) =>
   [
-    ['Overdue', items.filter(({ date }) => date < today())],
+    ['Overdue', items.filter(({ date, happy }) => date < today() && !happy)],
+    ['Now', items.filter(({ date, happy }) => date < today() && happy)],
     ['Next 30 days', items.filter(({ date }) => date >= today() && date <= today(SOON_DAYS))],
     ['Later', items.filter(({ date }) => date > today(SOON_DAYS))],
   ]

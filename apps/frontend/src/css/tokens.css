@@ -115,6 +115,10 @@
   --tone: light-dark(#8a4038, #e3aaa2);
 }
 
+.tone-calendar {
+  --tone: light-dark(#4b4f78, #b3b8e2);
+}
+
 .tone-finances {
   --tone: light-dark(#2f5d50, #9fd0be);
 }

@@ -10,6 +10,7 @@ Browser -> Express -> /api/*   -> modules -> services -> PostgreSQL / storage fo
 - `apps/backend/src/server.ts` starts the process: validates settings, opens the pool, checks storage, handles shutdown.
 - `apps/backend/src/app.ts` builds the Express app without opening a port, so tests use the same app.
 - `apps/backend/src/modules/<name>/` holds one feature each.
+- `apps/backend/src/services.ts` makes the modules that use each other, once, for the web server and the background jobs in `apps/backend/src/jobs/`.
 - `databases/connection/` is the only place that creates database connections.
 - `apps/frontend/src/js/core/api.js` is the only place that calls the backend.
 

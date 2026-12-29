@@ -14,3 +14,5 @@ Code: `apps/scripts/ui-screenshots.ts`. Run `npm run test:db`, then `npm run scr
 - Look at the pictures. The script cannot judge a design.
 
 The pictures in `README.md` are made from the same folder: `node --import tsx apps/scripts/readme-images.ts <folder>`. A new module needs an entry in `SCENES` and a section in the README.
+
+Only some pages: `npm run screenshots -- <folder> calendar,reminders`.

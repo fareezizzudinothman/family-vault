@@ -22,7 +22,7 @@ import { getOverview } from '../js/services/insurance.service.js';
 import { listMembers } from '../js/services/members.service.js';
 import { assets, properties } from '../js/services/property.service.js';
 import { el } from '../js/utils/dom.js';
-import { formatDate, formatMoney, inDays, today } from '../js/utils/format.js';
+import { BILLS, formatDate, formatMoney, inDays, today } from '../js/utils/format.js';
 
 const TYPES = [
   ['house', 'House'],
@@ -42,17 +42,6 @@ const TENURES = [
   ['', 'Not given'],
   ['freehold', 'Freehold'],
   ['leasehold', 'Leasehold'],
-];
-export const BILLS = [
-  ['electricity', 'Electricity'],
-  ['water', 'Water'],
-  ['gas', 'Gas'],
-  ['internet', 'Internet and phone'],
-  ['sewerage', 'Sewerage'],
-  ['management', 'Management fee'],
-  ['assessment', 'Assessment tax'],
-  ['quit_rent', 'Quit rent'],
-  ['other', 'Other'],
 ];
 const FREQUENCIES = [
   ['monthly', 'Every month', 1],

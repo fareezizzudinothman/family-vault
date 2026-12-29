@@ -621,7 +621,8 @@ async function add(pool: pg.Pool): Promise<void> {
       | 'finances/loans'
       | 'finances/commitments'
       | 'contacts'
-      | 'emergency',
+      | 'emergency'
+      | 'calendar/events',
     input: Record<string, unknown>,
     records: Record<string, Record<string, unknown>[]> = {},
     mediaIds: string[] = [],
@@ -981,6 +982,57 @@ async function add(pool: pg.Pool): Promise<void> {
     instructions: 'The allergy pen is in the red pouch in his school bag.',
     checkedOn: day(-5),
   });
+
+  // Calendar
+  const event = (
+    kind: string,
+    name: string,
+    startsOn: string,
+    memberIds: string[],
+    more: Record<string, unknown> = {},
+  ) =>
+    owned('calendar/events', {
+      kind,
+      name,
+      startsOn,
+      memberIds,
+      visibility: 'family',
+      repeat: 'none',
+      remindDays: 3,
+      ...more,
+    });
+  await event('school', 'School sports day', day(2), [son], {
+    startTime: '08:00',
+    endTime: '12:30',
+    place: 'SK Contoh',
+    notes: 'Bring a hat and enough water.',
+  });
+  await event('medical', 'Heart check-up', day(5), [grandfather], {
+    startTime: '10:15',
+    place: 'Hospital Contoh, floor 2',
+    remindDays: 7,
+  });
+  await event('vacation', 'Family trip to Langkawi', day(17), [father, mother, son, daughter], {
+    endsOn: day(20),
+    remindDays: 14,
+  });
+  await event('school', 'Swimming class', day(-13), [son], {
+    startTime: '17:00',
+    endTime: '18:00',
+    repeat: 'weekly',
+    repeatUntil: day(120),
+    remindDays: null,
+  });
+  await event('family', 'Dinner at Tok Wan and Tok Mak', day(-25), [], {
+    startTime: '19:30',
+    repeat: 'monthly',
+    remindDays: 1,
+  });
+  await event('anniversary', 'Wedding anniversary', yearsAgo(10, -11), [father, mother], {
+    repeat: 'yearly',
+    remindDays: 14,
+  });
+  await event('family', 'Buy a present', day(4), [], { visibility: 'private', remindDays: 2 });
 
   process.stdout.write('Demo family added.\n');
 }

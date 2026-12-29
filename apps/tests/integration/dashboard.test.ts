@@ -13,7 +13,9 @@ async function add(person: Person, fullName: string, more: object = {}): Promise
 it('shows each person only what they may see', async () => {
   const admin = await f.person('super_admin');
   const viewer = await f.person('viewer');
-  const nobody = await f.person('child', { deny: ['members.view', 'gallery.view'] });
+  const nobody = await f.person('child', {
+    deny: ['members.view', 'gallery.view', 'calendar.view'],
+  });
   const stranger = await f.person('super_admin', { familyId: await f.createFamily() });
   const id = await add(admin, 'Aminah');
   const items = [{ type: 'passport', number: 'A12345678', expiresOn: '2020-01-01' }];
@@ -43,6 +45,10 @@ it('shows each person only what they may see', async () => {
         recent: [{ title: 'Blood test' }],
         expiring: [{ title: 'Blood test' }],
       },
+      due: [
+        { source: 'identity', id, title: 'Aminah', detail: 'passport', date: '2020-01-01' },
+        { source: 'document', title: 'Blood test', date: '2020-01-01' },
+      ],
       activity: [{ action: 'documents.created' }, {}, {}],
     },
   });
@@ -54,6 +60,8 @@ it('shows each person only what they may see', async () => {
     documents: { count: 0, recent: [], expiring: [] },
     gallery: { photos: 0, videos: 0, newest: [] },
     children: {},
+    events: [],
+    due: [],
   });
   expect((await nobody.as.get('/api/dashboard')).body).toEqual({ data: {} });
   expect((await stranger.as.get('/api/dashboard')).body).toMatchObject({

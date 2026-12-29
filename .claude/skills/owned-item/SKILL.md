@@ -5,7 +5,7 @@ description: Build pages for things with records, documents and a list of former
 
 # Things with records and documents
 
-Shared by property, assets, savings, loans, commitments, contacts and emergency information.
+Shared by property, assets, savings, loans, commitments, contacts, emergency information and calendar events.
 
 - `apps/backend/src/modules/records/owned-items.ts`: extend `OwnedItems` and give it a table, columns, records and conflicts. Tables are named `<singular>_documents`, and `<singular>_photos` with `hasPhotos`.
 - `apps/backend/src/modules/records/owned-items.routes.ts`: `ownedItemRoutes(items, schema, { view, manage })`.

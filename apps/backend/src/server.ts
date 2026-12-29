@@ -4,8 +4,9 @@ import { findMissingPatches } from '../../../databases/connection/required-patch
 import { createApp } from './app.js';
 import { loadAppConfig, type AppConfig } from './config/app.config.js';
 import { startCleanupJob } from './jobs/cleanup.job.js';
-import { DocumentsService } from './modules/documents/documents.service.js';
+import { startReminderJob } from './jobs/reminder.job.js';
 import { defaultSettings, SettingsService } from './modules/settings/settings.service.js';
+import { createServices } from './services.js';
 import { createMailer } from './services/mail/mailer.js';
 import { LocalStorageService } from './services/storage/local-storage.service.js';
 import { createLogger } from './utils/logger.js';
@@ -57,20 +58,14 @@ if (database.status === 'down') {
   }
 }
 
-const app = createApp({
-  config,
-  logger,
-  pool,
-  storage,
-  mailer: createMailer(config.mail),
-  settings,
-});
-const stopCleanup = startCleanupJob(
-  pool,
-  new DocumentsService(pool, storage, settings, logger),
-  settings,
-  logger,
-);
+const mailer = createMailer(config.mail);
+const { appUrl } = config.auth;
+const services = createServices({ pool, storage, settings, mailer, logger, appUrl });
+const app = createApp({ config, logger, pool, storage, mailer, settings, services });
+const stopJobs = [
+  startCleanupJob(pool, services.documents, settings, logger),
+  startReminderJob(services.reminders, logger),
+];
 const server = app.listen(config.port, config.host, (error) => {
   if (error) {
     logger.fatal({ reason: error.message }, 'Could not start the web server');
@@ -86,7 +81,7 @@ function shutdown(signal: string): void {
   if (stopping) return;
   stopping = true;
   logger.info({ signal }, 'Shutting down');
-  stopCleanup();
+  for (const stop of stopJobs) stop();
   setTimeout(() => {
     logger.error('Shutdown timed out');
     process.exit(1);

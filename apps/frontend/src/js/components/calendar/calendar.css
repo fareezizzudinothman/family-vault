@@ -1,0 +1,246 @@
+/* The calendar: a month, a year in small, and the list by day. */
+
+.calendar-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.calendar-bar h2 {
+  min-width: 10.5rem;
+  margin-right: auto;
+  font-size: 1.125rem;
+}
+
+.calendar-bar .turn {
+  width: 2.375rem;
+  padding: 0;
+}
+
+.calendar-bar .turn.next .icon {
+  transform: scaleX(-1);
+}
+
+.calendar-bar select {
+  width: auto;
+}
+
+.month-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.month-grid th {
+  padding: 0 0 0.5rem 0.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+.day {
+  height: 6.75rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.day button.plain {
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  padding: 0 0.25rem;
+  border-radius: 99px;
+  color: var(--text);
+  font-size: var(--small);
+  font-variant-numeric: tabular-nums;
+}
+
+.day.outside {
+  background: color-mix(in srgb, var(--subtle) 55%, transparent);
+}
+
+.day.outside button.plain {
+  color: var(--muted);
+}
+
+.day.today button.plain {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.day.selected {
+  background: color-mix(in srgb, var(--link) 8%, transparent);
+  box-shadow: inset 0 0 0 1px var(--link);
+}
+
+.day-entries {
+  display: grid;
+  gap: 0.125rem;
+  margin-top: 0.125rem;
+}
+
+.day-entry {
+  overflow: hidden;
+  padding: 0.0625rem 0.375rem;
+  border-radius: 0.25rem;
+  background: color-mix(in srgb, var(--tone) 11%, var(--surface));
+  color: var(--text);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  /* At most two lines. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.day-entry:hover {
+  background: color-mix(in srgb, var(--tone) 20%, var(--surface));
+}
+
+.day-more {
+  padding-left: 0.375rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+/* The label is the select itself. */
+.calendar-bar .field {
+  margin: 0;
+}
+
+.agenda-actions {
+  margin-top: 1rem;
+}
+
+.agenda section + section {
+  margin-top: 1.25rem;
+}
+
+.agenda h3 {
+  margin-bottom: 0.625rem;
+}
+
+.agenda h3.today {
+  color: var(--text);
+}
+
+/* Phones and tablets: marks in the grid, and the list below it. */
+@media (width < 64rem) {
+  .month-grid th {
+    padding-left: 0;
+    text-align: center;
+  }
+
+  .day {
+    height: 3.5rem;
+    padding: 0.125rem 0;
+    text-align: center;
+  }
+
+  /* The whole cell can be pressed. */
+  .day {
+    position: relative;
+  }
+
+  .day button.plain {
+    min-width: 2rem;
+    min-height: 2rem;
+  }
+
+  .day button.plain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .day-entries {
+    display: flex;
+    justify-content: center;
+    gap: 0.1875rem;
+  }
+
+  .day-entry {
+    width: 0.375rem;
+    height: 0.375rem;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--tone);
+    font-size: 0;
+  }
+
+  .day-more {
+    display: none;
+  }
+}
+
+.year {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1.25rem;
+}
+
+.small-month {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  align-content: start;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  box-shadow: var(--shadow-s);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.small-month:hover {
+  border-color: var(--border-strong);
+}
+
+.small-month strong {
+  font-weight: 600;
+}
+
+.small-month table {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.small-month td {
+  padding: 0.0625rem 0;
+  color: var(--muted);
+}
+
+.small-month td span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+}
+
+.small-month .marked {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.small-month .marked span {
+  background: color-mix(in srgb, var(--tone) 18%, var(--surface));
+}
+
+.small-month .today span {
+  background: var(--primary);
+  color: var(--on-primary);
+}

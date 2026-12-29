@@ -148,6 +148,8 @@ describe('effects', () => {
         finances: false,
         contacts: false,
         emergency: false,
+        calendar: false,
+        reminders: false,
       },
     }));
     for (const url of [
@@ -163,6 +165,8 @@ describe('effects', () => {
       '/api/finances',
       '/api/contacts',
       '/api/emergency',
+      '/api/calendar',
+      '/api/reminders',
       '/api/finances/savings',
     ]) {
       const response = await admin.as.get(url);

@@ -39,6 +39,10 @@ export const GUIDES = [
         'Shows what expires, renews or must be paid soon, and what is late. Press an entry to open it. It disappears when you enter the new date there.',
       ),
       text(
+        'Reminders',
+        'The bell at the top right counts what you should think of now. Press it for the list and to choose emails.',
+      ),
+      text(
         'Figures at the top',
         'Press a figure, such as "Documents", to open that page. You only see figures for pages you may open.',
       ),
@@ -626,6 +630,96 @@ export const GUIDES = [
     ],
   },
   {
+    paths: ['/calendar', '/calendar/:month', '/calendar/year/:year', '/calendar/cancelled'],
+    title: 'Calendar',
+    intro: 'Events, birthdays, and what has to be renewed or paid.',
+    topics: [
+      text(
+        'Look around',
+        'Press a day to see only that day, and "Whole month" to go back. "Year" shows all months, with the days marked on which there is something.',
+      ),
+      text(
+        'See less',
+        'Choose "Events", "Birthdays" or "Renewals and payments" in the list above the month.',
+      ),
+      steps(
+        'Add an event',
+        'calendar.manage',
+        'Press "Add event", or press a day and then "Add event on this day".',
+        'Enter what and when, then press "Next".',
+        'Choose whether it repeats and when to remind you.',
+      ),
+      text(
+        'Birthdays and other dates',
+        'They come from the pages of the family, documents, insurance, vehicles and so on. Press one to go there and change it. You only see those from pages you may open. Of payments and services only the next one is known.',
+      ),
+      text(
+        'Cancelled events',
+        'They are kept under "Cancelled events" and can take place after all.',
+      ),
+    ],
+  },
+  {
+    paths: ['/calendar/events/:id'],
+    title: 'An event',
+    topics: [
+      text(
+        'Not taking place',
+        'Press "Cancel event". It leaves the calendar, but nothing is deleted. A repeating event is cancelled on all days. To end it earlier, press "Edit" and enter the last day under "Repeats until".',
+        'calendar.manage',
+      ),
+      text(
+        'Who sees it',
+        'Everyone who may see the calendar. "Only you see this" marks a private event, which even administrators cannot open. Medical appointments are hidden from viewers and children.',
+      ),
+    ],
+  },
+  {
+    paths: ['/calendar/events/new', '/calendar/events/new/:date', '/calendar/events/:id/edit'],
+    title: 'The form for an event',
+    topics: [
+      text(
+        'What is needed',
+        'Only "What" and "Date". Without a time it takes the whole day, and "Last day" is for journeys and the like.',
+      ),
+      text(
+        'Repeating',
+        'An event on the 31st takes place on the last day of shorter months. One day of a repeating event cannot be moved on its own: end it with "Repeats until" and add a new one.',
+      ),
+      text(
+        'Wedding anniversaries',
+        'Choose the kind "Anniversary", the day of the wedding, and "Every year". The calendar then counts the years.',
+      ),
+      text(
+        'Private events',
+        '"Only me" under "Who sees it" hides it from everyone else. Only the person who added an event can choose this.',
+      ),
+    ],
+  },
+  {
+    paths: ['/reminders'],
+    title: 'Reminders',
+    intro: 'What you should think of now, from the calendar and all other pages.',
+    topics: [
+      text(
+        'Done with one?',
+        'Enter the new date where it belongs, and it disappears. "Hide" only removes it from your own list. It comes back when its date changes, or with "Show hidden ones".',
+      ),
+      text(
+        'Choose how early',
+        '"Renewals and payments" decides how long before a date you are reminded. Events have their own reminder, and birthdays appear a week before.',
+      ),
+      text(
+        'Emails',
+        'Choose every day or every Monday. They are sent in the morning and say only how many reminders there are, so nothing private leaves the app.',
+      ),
+      text(
+        'Too many?',
+        'Untick what you do not want under "Remind me of". It stays on the start page and in the calendar.',
+      ),
+    ],
+  },
+  {
     paths: ['/contacts', '/contacts/former'],
     title: 'Contacts',
     intro: 'People and places the family may need to reach.',
@@ -1178,7 +1272,11 @@ const UUID = /[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}/;
  * @returns {Guide}
  */
 export function findGuide(address, permissions = []) {
-  const path = address.replace(UUID, ':id');
+  const path = address
+    .replace(UUID, ':id')
+    .replace(/\d{4}-\d{2}-\d{2}$/, ':date')
+    .replace(/\d{4}-\d{2}$/, ':month')
+    .replace(/\/\d{4}$/, '/:year');
   const { topics, ...guide } = GUIDES.find(({ paths }) => paths.includes(path)) ?? GUIDES[0];
   return { ...guide, topics: topics.filter(({ needs }) => !needs || permissions.includes(needs)) };
 }

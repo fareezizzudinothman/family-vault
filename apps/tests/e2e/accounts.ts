@@ -23,6 +23,7 @@ const SCENARIOS = [
   'finances',
   'contacts',
   'emergency',
+  'calendar',
   'guide',
   'theme',
   'motion',

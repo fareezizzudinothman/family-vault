@@ -173,6 +173,8 @@ export function defaultSettings(config: Pick<AppConfig, 'auth' | 'storage'>): Se
       finances: true,
       contacts: true,
       emergency: true,
+      calendar: true,
+      reminders: true,
     },
     uploads: {
       maxFileSizeMb: Math.min(

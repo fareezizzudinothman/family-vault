@@ -3,10 +3,10 @@
 Last updated: 2026-12-29
 
 - User verified phases: 01, 02, 03, 04, 05.
-- Built and tested, awaiting verification: **06, Document Vault**, **System Settings and Dashboard**, **07, Photo and Video Gallery**, **08, Children Management**, **09, Insurance Management**, **10, Vehicle Management**, **11, Property and Assets**, **12, Financial Management** and **13, Contacts and Emergency**, with demo data. The owner approved the premium interface on 2026-12-28 and asked for more themes, which are built.
+- Built and tested, awaiting verification: **06, Document Vault**, **System Settings and Dashboard**, **07, Photo and Video Gallery**, **08, Children Management**, **09, Insurance Management**, **10, Vehicle Management**, **11, Property and Assets**, **12, Financial Management**, **13, Contacts and Emergency** and **14, Calendar and Reminders**, with demo data. The owner approved the premium interface on 2026-12-28 and asked for more themes, which are built.
 - Phases advance automatically while all tests pass (owner decision, 2026-12-23).
-- Test results: 613 unit, integration and security tests and 46 browser tests pass.
-- Everything up to `feature/phase-13-contacts-emergency` is on GitHub.
+- Test results: 659 unit, integration and security tests and 48 browser tests pass.
+- Everything up to `feature/phase-13-contacts-emergency` is on GitHub. `feature/phase-14-calendar` is only local.
 
 ## Waiting on the owner
 
@@ -18,11 +18,12 @@ Last updated: 2026-12-29
 
 ## Known limitations
 
-- Settings not built yet: language (only English exists), notifications (Phase 14), and requiring two-step login for everyone. Login attempt limits are fixed.
-- The start page has no anniversaries yet, because marriage dates are not recorded. Events appear with their phase.
+- Settings not built yet: language (only English exists) and requiring two-step login for everyone. Login attempt limits are fixed.
+- Wedding anniversaries are added as events, because the family tree does not record marriage dates.
+- One day of a repeating event cannot be moved or cancelled on its own. The calendar cannot be connected to Google Calendar or a phone.
+- Reminders are in the app and by email; there are no messages on the phone yet. Emails need a mail server, and were tested only with a pretended one.
 - The family tree does not tell half, step or adopted relatives apart.
 - Text inside documents is not searched until OCR in Phase 16. HEIC photos can be stored but not previewed.
-- Expiring documents are shown in the list; notifications come in Phase 14.
 - Growth charts show the child's own measurements, without comparison curves for other children.
 - Records about children are deleted at once, without a trash. The app asks first.
 - Children's records have no file attachments. Store letters and results under Documents and choose the child there.

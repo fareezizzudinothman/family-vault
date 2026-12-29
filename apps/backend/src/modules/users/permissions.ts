@@ -31,6 +31,9 @@ export const PERMISSIONS = {
   'contacts.manage': 'Add and change contacts',
   'emergency.view': 'See emergency profiles with health information',
   'emergency.manage': 'Add and change emergency profiles',
+  'calendar.view': 'See the calendar',
+  'calendar.medical': 'See medical appointments of others in the calendar',
+  'calendar.manage': 'Add and change events',
   'children.view': "See children's growth, schools and milestones",
   'children.medical': "See children's health records",
   'children.manage': "Add and change children's records, and see school fees",
@@ -65,9 +68,19 @@ const ROLE_DEFAULTS: Record<Role, readonly Permission[]> = {
     'contacts.manage',
     'emergency.view',
     'emergency.manage',
+    'calendar.view',
+    'calendar.medical',
+    'calendar.manage',
   ],
-  viewer: ['members.view', 'documents.view', 'gallery.view', 'children.view', 'contacts.view'],
-  child: ['members.view', 'gallery.view'],
+  viewer: [
+    'members.view',
+    'documents.view',
+    'gallery.view',
+    'children.view',
+    'contacts.view',
+    'calendar.view',
+  ],
+  child: ['members.view', 'gallery.view', 'calendar.view'],
 };
 
 export type PermissionOverrides = Partial<Record<Permission, boolean>>;

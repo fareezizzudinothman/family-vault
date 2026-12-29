@@ -2,7 +2,7 @@
  * Takes a picture of every page with made-up people, to compare designs.
  *
  *   npm run test:db
- *   npm run screenshots -- <folder>
+ *   npm run screenshots -- <folder> [names, such as calendar,reminders]
  *
  * It uses a temporary database and folder, so no real family data can end up in a picture.
  * It also fails when a page reports an error or is wider than the screen.
@@ -19,6 +19,8 @@ import { createPatchedDatabase } from '../tests/helpers/database.js';
 const PORT = 3198;
 const APP = `http://127.0.0.1:${PORT}`;
 const target = path.resolve(process.argv[2] ?? 'test-results/screenshots');
+/** Only these pages and no panels. A page opened from another one needs that one, too. */
+const only = process.argv[3]?.split(',');
 
 const VIEWS = {
   desktop: { viewport: { width: 1360, height: 850 } },
@@ -35,6 +37,13 @@ const VIEWS = {
 /** Name and address. `{x}` is the first link of that kind on the page before it. */
 const PAGES: [name: string, address: string, find?: RegExp][] = [
   ['dashboard', '/'],
+  ['calendar', '/calendar', /^#\/calendar\/events\/[\da-f-]{36}$/],
+  ['event', '{found}', /^#\/calendar\/events\/[\da-f-]{36}\/edit$/],
+  ['event-edit', '{found}'],
+  ['event-new', '/calendar/events/new'],
+  ['calendar-again', '/calendar', /^#\/calendar\/year\/\d{4}$/],
+  ['calendar-year', '{found}'],
+  ['reminders', '/reminders'],
   ['family', '/members', /^#\/members\/[\da-f-]{36}$/],
   ['profile', '{found}', /^#\/members\/[\da-f-]{36}\/edit$/],
   ['profile-edit', '{found}'],
@@ -172,6 +181,7 @@ async function capture(browser: Browser, view: keyof typeof VIEWS, login: [strin
 
   let found = '';
   for (const [name, address, find] of PAGES) {
+    if (only && !only.includes(name)) continue;
     const hash = address === '{found}' ? found : `#${address}`;
     await page.evaluate((to) => (location.hash = to), hash);
     await page.locator('#main h1').first().waitFor();
@@ -183,7 +193,7 @@ async function capture(browser: Browser, view: keyof typeof VIEWS, login: [strin
     found = links.find((link) => find.test(link)) ?? '';
     if (!found) throw new Error(`${view}/${name} has no link like ${find}.`);
   }
-  for (const [name, address, open] of view === 'tablet' ? [] : OVERLAYS) {
+  for (const [name, address, open] of view === 'tablet' || only ? [] : OVERLAYS) {
     await page.goto(`/#${address}`);
     await page.reload();
     await open(page);
@@ -191,7 +201,7 @@ async function capture(browser: Browser, view: keyof typeof VIEWS, login: [strin
     await page.screenshot({ path: path.join(target, view, `${name}.png`) });
     await page.emulateMedia({ media: null });
   }
-  if (view === 'mobile') {
+  if (view === 'mobile' && !only) {
     await page.goto('/#/');
     await page.reload();
     await page.getByRole('button', { name: 'Menu' }).click();

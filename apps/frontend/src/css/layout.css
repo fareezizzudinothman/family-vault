@@ -21,7 +21,7 @@
 
 .app-name {
   min-width: 0;
-  padding-right: 11.25rem;
+  padding-right: 14rem;
   overflow: hidden;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -33,10 +33,10 @@
 .app-user {
   position: absolute;
   top: calc(0.25rem + env(safe-area-inset-top));
-  right: 6.25rem;
+  right: 9rem;
 }
 
-/* Guide and Theme are in the top right corner of every page. */
+/* Reminders, Guide and Theme are in the top right corner of every page. */
 .app-tools {
   position: absolute;
   display: flex;
@@ -71,6 +71,7 @@ main {
     .people,
     .directory,
     .library,
+    .year,
     .stage,
     .with-sections
   )
@@ -209,7 +210,7 @@ body:not(.signed-in) .view {
     gap: 0;
   }
 
-  button.tool {
+  .tool.tool {
     width: 2.75rem;
     padding: 0;
     border-color: transparent;

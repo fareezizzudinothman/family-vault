@@ -7,6 +7,14 @@
 - The Settings page shows the database address, but never the password. The activity log does not contain folders.
 - Passwords can never be shorter than 12 characters, and activity logging cannot be turned off.
 
+## Calendar and reminders (Phase 14)
+
+- A private event is only for whoever added it, not even for administrators. Medical appointments need `calendar.medical`, which viewers and children do not have by default.
+- Dates from other pages appear in the calendar, reminders and emails only for people who may see those pages.
+- Reminder emails are off until someone turns them on for themselves. They contain only numbers, without names, titles or dates, and go only to the address of the account.
+- What someone hid is stored as a hash, without its text.
+- The job for emails runs inside the app, only while the module "Reminders" is on, and skips deactivated accounts. The log contains no addresses.
+
 ## Contacts and emergency (Phase 13)
 
 - Emergency information needs `emergency.view`. Administrators and adults have it by default; viewers and children do not.

@@ -19,6 +19,8 @@ const MODULE_NAMES = {
   finances: 'Finances',
   contacts: 'Contacts',
   emergency: 'Emergency information',
+  calendar: 'Calendar',
+  reminders: 'Reminders',
 };
 const CURRENCIES = ['MYR', 'SGD', 'IDR', 'BND', 'THB', 'USD', 'EUR', 'GBP', 'AUD', 'SAR'];
 

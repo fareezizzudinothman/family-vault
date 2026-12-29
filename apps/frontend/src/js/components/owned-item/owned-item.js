@@ -39,14 +39,17 @@ export const note = optionalField('note', 'Notes', { rows: '2', maxlength: '2000
 /**
  * The buttons, record cards, photos and documents of a page about one thing. `service` comes
  * from `itemService()`, and `item` from its `get()`. `labels`: the buttons to move it to the
- * former ones and back.
+ * former ones and back. `confirm`: the question before moving it and the button to agree.
  */
-export function itemParts(service, item, { user, permission, address, reload, labels }) {
+export function itemParts(service, item, { user, permission, address, reload, labels, confirm }) {
   const manage = user.permissions.includes(permission);
   const [end, restore] = labels ?? ['No longer ours', 'We have it again'];
   const archive = async () => {
-    const question = `Move "${item.name}" to the former ones? Nothing is deleted.`;
-    if (!item.archived && !(await confirmAction(question, 'Move'))) return;
+    const question = confirm ?? [
+      `Move "${item.name}" to the former ones? Nothing is deleted.`,
+      'Move',
+    ];
+    if (!item.archived && !(await confirmAction(...question))) return;
     try {
       await service.setArchived(item.id, !item.archived);
       await reload();

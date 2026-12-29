@@ -1674,9 +1674,9 @@ Last updated: 2026-12-29
 
 ## Current State
 
-- Current phase: PHASE 13 (built and tested). Next: PHASE 14.
+- Current phase: PHASE 14 (built and tested). Next: PHASE 15.
 - User verified phases: 01, 02, 03, 04, 05.
-- Built and tested, awaiting verification: 06, System Settings and Dashboard, 07, 08, 09, 10, 11, 12, 13.
+- Built and tested, awaiting verification: 06, System Settings and Dashboard, 07, 08, 09, 10, 11, 12, 13, 14.
 - Owner to do: try the app at http://localhost:3100. The demo login comes from `npm run demo:add`.
 - Outstanding issues: none. Never start, stop or rebuild containers while browser tests run: Chrome then cancels requests (`ERR_NETWORK_CHANGED`) and random tests fail. Limitations are in docs/PROJECT_STATUS.md.
 
@@ -1684,10 +1684,10 @@ Last updated: 2026-12-29
 
 The owner is moving to another laptop. On a new computer, before other work:
 
-1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-13-contacts-emergency`, and each phase branches from the one before.
+1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-14-calendar` (local until the owner asks to push; GitHub has everything up to `feature/phase-13-contacts-emergency`), and each phase branches from the one before.
 2. `.env`, the database and `storage/` are not in Git. If `.env` is missing, run `npm run setup:env`. Never ask for or write down the old passwords.
 3. On a new, empty database, apply all patches in `databases/patches/pending/` in order. "Applied to the local database" in the changelog means the old laptop.
-4. Run `npm test` and `npm run test:e2e`. Expected: 613 server tests and 46 browser tests pass.
+4. Run `npm test` and `npm run test:e2e`. Expected: 659 server tests and 48 browser tests pass.
 5. Start the app with `docker compose --profile app up -d --build --wait app`, then `npm run demo:add`.
 
 ## Owner Decisions
@@ -1727,7 +1727,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 - [x] PHASE 11 - Property and Assets
 - [x] PHASE 12 - Financial Management
 - [x] PHASE 13 - Contacts and Emergency
-- [ ] PHASE 14 - Calendar and Reminders
+- [x] PHASE 14 - Calendar and Reminders
 - [ ] PHASE 15 - Notes and Household Information
 - [ ] PHASE 16 - Global Search and AI
 - [ ] PHASE 17 - PWA and Mobile Optimization
@@ -1737,6 +1737,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-29: Phase 14 built and tested on branch `feature/phase-14-calendar` (from `feature/phase-13-contacts-emergency`). New patch: `0014_calendar_reminders`, applied to the local database. Dates of all modules now come from one place, `DatesService`: skill `calendar`.
 - 2026-12-29: `feature/phase-13-contacts-emergency` pushed to GitHub, asked for by the owner. Phase 14 started.
 - 2026-12-29: Phase 13 built and tested on branch `feature/phase-13-contacts-emergency` (from `feature/phase-12-finances`). New patch: `0013_contacts_emergency`, applied to the local database. Adults see emergency information by default, and every visit is logged.
 - 2026-12-29: `feature/phase-12-finances` pushed to GitHub, asked for by the owner. Phase 13 started.

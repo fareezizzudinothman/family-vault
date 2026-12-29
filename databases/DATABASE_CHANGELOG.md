@@ -2,6 +2,14 @@
 
 Newest first. Production is patched separately and by hand.
 
+## 0014_calendar_reminders (Phase 14)
+
+- Status: applied to the local database on 2026-12-29. **Pending** for production.
+- Creates `calendar_events`, `calendar_event_members`, `calendar_event_documents`, `reminder_settings` and `hidden_reminders`. Changes no existing table.
+- Depends on: `0003_user_management`, `0004_family_members`, `0005_documents`.
+- Rollback: **deletes all calendar events and what everyone chose for their reminders**. Birthdays, expiry dates, family members and documents stay.
+- Tested: applied, used and rolled back in temporary databases.
+
 ## 0013_contacts_emergency (Phase 13)
 
 - Status: applied to the local database on 2026-12-29. **Pending** for production.

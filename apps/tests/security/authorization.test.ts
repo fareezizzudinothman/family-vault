@@ -46,6 +46,11 @@ const ROUTES: [method: 'get' | 'post' | 'patch' | 'put' | 'delete', path: string
   ['post', `/api/contacts/${SOME_ID}/restore`],
   ['get', '/api/contacts/elsewhere'],
   ['put', `/api/contacts/${SOME_ID}/favourite`],
+  ['post', '/api/calendar/events'],
+  ['put', `/api/calendar/events/${SOME_ID}`],
+  ['put', `/api/calendar/events/${SOME_ID}/photos`],
+  ['post', `/api/calendar/events/${SOME_ID}/archive`],
+  ['post', `/api/calendar/events/${SOME_ID}/restore`],
   ['get', '/api/emergency'],
   ['post', '/api/emergency'],
   ['get', `/api/emergency/${SOME_ID}`],
@@ -223,10 +228,24 @@ describe('routes every role may read by default', () => {
     `/api/gallery/${SOME_ID}/thumbnail`,
     '/api/gallery/albums',
     `/api/gallery/albums/${SOME_ID}`,
+    '/api/calendar',
+    '/api/calendar/events',
+    `/api/calendar/events/${SOME_ID}`,
   ])('%s needs a login and the view permission', async (path) => {
     expect((await request(f.test.app).get(path)).status).toBe(401);
-    const child = await f.person('child', { deny: ['members.view', 'gallery.view'] });
+    const child = await f.person('child', {
+      deny: ['members.view', 'gallery.view', 'calendar.view'],
+    });
     expect((await child.as.get(path)).status).toBe(403);
+  });
+
+  it.each([
+    ['get', '/api/reminders'],
+    ['put', '/api/reminders/settings'],
+    ['post', '/api/reminders/hide'],
+    ['post', '/api/reminders/show-all'],
+  ] as const)('%s %s needs a login', async (method, path) => {
+    expect((await request(f.test.app)[method](path)).status).toBe(401);
   });
 });
 

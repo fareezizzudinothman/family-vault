@@ -31,6 +31,24 @@
   overflow-wrap: anywhere;
 }
 
+/* With a button there is no room for the date beside the text on phones. */
+@media (width < 40rem) {
+  .due:has(> button) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .due > button {
+    grid-area: 1 / 3;
+  }
+
+  .due:has(> button) > .chip {
+    grid-area: 2 / 2;
+    justify-self: start;
+  }
+}
+
 .due a {
   color: var(--text);
   font-weight: 500;

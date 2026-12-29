@@ -17,7 +17,6 @@ import { InvitationsService } from './modules/invitations/invitations.service.js
 import { invitationsRoutes } from './modules/invitations/invitations.routes.js';
 import { familyRoutes, usersRoutes } from './modules/users/users.routes.js';
 import { UsersService } from './modules/users/users.service.js';
-import { DocumentsService } from './modules/documents/documents.service.js';
 import { documentsRoutes } from './modules/documents/documents.routes.js';
 import { MembersService } from './modules/members/members.service.js';
 import { membersRoutes } from './modules/members/members.routes.js';
@@ -25,19 +24,13 @@ import { insuranceRoutes } from './modules/insurance/insurance.routes.js';
 import { assetSchema, propertySchema } from './modules/property/property.schemas.js';
 import { financesRoutes } from './modules/finances/finances.routes.js';
 import { contactsRoutes } from './modules/contacts/contacts.routes.js';
-import { ContactsService } from './modules/contacts/contacts.service.js';
 import { emergencyRoutes } from './modules/emergency/emergency.routes.js';
-import { EmergencyService } from './modules/emergency/emergency.service.js';
-import { FinancesService } from './modules/finances/finances.service.js';
-import { AssetService, PropertyService } from './modules/property/property.service.js';
 import { ownedItemRoutes } from './modules/records/owned-items.routes.js';
 import { vehiclesRoutes } from './modules/vehicles/vehicles.routes.js';
-import { VehiclesService } from './modules/vehicles/vehicles.service.js';
-import { InsuranceService } from './modules/insurance/insurance.service.js';
+import { calendarRoutes } from './modules/calendar/calendar.routes.js';
+import { remindersRoutes } from './modules/reminders/reminders.routes.js';
 import { childrenRoutes } from './modules/children/children.routes.js';
-import { ChildrenService } from './modules/children/children.service.js';
 import { galleryRoutes } from './modules/gallery/gallery.routes.js';
-import { GalleryService } from './modules/gallery/gallery.service.js';
 import { dashboardRoutes } from './modules/dashboard/dashboard.routes.js';
 import {
   publicSettingsRoutes,
@@ -46,6 +39,7 @@ import {
 } from './modules/settings/settings.routes.js';
 import type { SettingsService } from './modules/settings/settings.service.js';
 import { healthRoutes } from './modules/health/health.routes.js';
+import { createServices, type Services } from './services.js';
 import type { Mailer } from './services/mail/mailer.js';
 import type { LocalStorageService } from './services/storage/local-storage.service.js';
 
@@ -56,6 +50,8 @@ export interface AppDependencies {
   storage: LocalStorageService;
   mailer: Mailer;
   settings: SettingsService;
+  /** Given by the server, which also uses them for background jobs. */
+  services?: Services;
 }
 
 /** Builds the app without opening a port, so tests can use it directly. */
@@ -66,6 +62,14 @@ export function createApp({
   storage,
   mailer,
   settings,
+  services = createServices({
+    pool,
+    storage,
+    settings,
+    mailer,
+    logger,
+    appUrl: config.auth.appUrl,
+  }),
 }: AppDependencies): Express {
   const app = express();
   app.disable('x-powered-by');
@@ -109,82 +113,75 @@ export function createApp({
   app.use('/api/audit', auditRoutes(pool));
   app.use('/api/members/tree', requireAuth, requireModule(settings, 'familyTree'));
   app.use('/api/members', membersRoutes(new MembersService(pool, storage, logger)));
-  const documents = new DocumentsService(pool, storage, settings, logger);
   app.use(
     '/api/documents',
     requireAuth,
     requireModule(settings, 'documents'),
-    documentsRoutes(documents),
+    documentsRoutes(services.documents),
   );
-  const gallery = new GalleryService(pool, storage, settings, logger);
   app.use(
     '/api/gallery',
     requireAuth,
     requireModule(settings, 'gallery'),
-    galleryRoutes(gallery, storage),
+    galleryRoutes(services.gallery, storage),
   );
-  const children = new ChildrenService(pool, settings);
-  const insurance = new InsuranceService(pool, settings);
   app.use(
     '/api/insurance',
     requireAuth,
     requireModule(settings, 'insurance'),
-    insuranceRoutes(insurance),
+    insuranceRoutes(services.insurance),
   );
-  const vehicles = new VehiclesService(pool, settings);
   app.use(
     '/api/vehicles',
     requireAuth,
     requireModule(settings, 'vehicles'),
-    vehiclesRoutes(vehicles),
+    vehiclesRoutes(services.vehicles),
   );
-  const property = new PropertyService(pool, settings);
   const propertyOn = [requireAuth, requireModule(settings, 'property')];
   const propertyMay = { view: 'property.view', manage: 'property.manage' } as const;
-  app.use('/api/properties', propertyOn, ownedItemRoutes(property, propertySchema, propertyMay));
-  const assets = new AssetService(pool, settings);
-  app.use('/api/assets', propertyOn, ownedItemRoutes(assets, assetSchema, propertyMay));
-  const finances = new FinancesService(pool, settings, { property, assets, vehicles, insurance });
+  app.use(
+    '/api/properties',
+    propertyOn,
+    ownedItemRoutes(services.property, propertySchema, propertyMay),
+  );
+  app.use('/api/assets', propertyOn, ownedItemRoutes(services.assets, assetSchema, propertyMay));
   app.use(
     '/api/finances',
     requireAuth,
     requireModule(settings, 'finances'),
-    financesRoutes(finances),
+    financesRoutes(services.finances),
   );
   app.use(
     '/api/contacts',
     requireAuth,
     requireModule(settings, 'contacts'),
-    contactsRoutes(new ContactsService(pool, settings)),
+    contactsRoutes(services.contacts),
   );
-  const emergency = new EmergencyService(pool, settings, { children, insurance });
   app.use(
     '/api/emergency',
     requireAuth,
     requireModule(settings, 'emergency'),
-    emergencyRoutes(emergency),
+    emergencyRoutes(services.emergency),
   );
   app.use(
     '/api/children',
     requireAuth,
     requireModule(settings, 'children'),
-    childrenRoutes(children),
+    childrenRoutes(services.children),
   );
   app.use(
-    '/api/dashboard',
-    dashboardRoutes(
-      pool,
-      documents,
-      gallery,
-      children,
-      insurance,
-      vehicles,
-      property,
-      finances,
-      emergency,
-      settings,
-    ),
+    '/api/calendar',
+    requireAuth,
+    requireModule(settings, 'calendar'),
+    calendarRoutes(services.calendar),
   );
+  app.use(
+    '/api/reminders',
+    requireAuth,
+    requireModule(settings, 'reminders'),
+    remindersRoutes(services.reminders),
+  );
+  app.use('/api/dashboard', dashboardRoutes(pool, services, settings));
   app.use('/api/settings', settingsRoutes(settings, pool, storage));
   app.use('/api', notFound);
 

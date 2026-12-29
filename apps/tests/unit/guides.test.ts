@@ -11,7 +11,12 @@ it('explains every page', async () => {
   const patterns = [...main.matchAll(/\/\^(\\\/.*?)\$\/,/g)].map(([, pattern]) => pattern!);
   expect(patterns.length).toBeGreaterThan(40);
   const pages = patterns.flatMap((pattern) => {
-    const path = pattern.replaceAll('\\/', '/').replaceAll('([\\da-f-]{36})', ':id');
+    const path = pattern
+      .replaceAll('\\/', '/')
+      .replaceAll('([\\da-f-]{36})', ':id')
+      .replace('(\\d{4}-\\d{2}-\\d{2})', ':date')
+      .replace('(\\d{4}-\\d{2})', ':month')
+      .replace('(\\d{4})', ':year');
     // One address for several kinds, such as `/finances/(savings|loans)/new`.
     const kinds = /(?<!\(\?:\/)\((\w+(?:\|\w+)+)\)/.exec(path);
     if (kinds) return kinds[1]!.split('|').map((kind) => path.replace(kinds[0], kind));
@@ -59,5 +64,8 @@ it('leaves out what someone may not do', () => {
     findGuide(`/vehicles/${id}`, permissions).topics.map(({ title }) => title);
   expect(titles(['vehicles.manage'])).toContain('Road tax');
   expect(titles()).toEqual(['Mileage', 'Loan']);
+  expect(findGuide('/calendar/2027-01').title).toBe('Calendar');
+  expect(findGuide('/calendar/year/2027').title).toBe('Calendar');
+  expect(findGuide('/calendar/events/new/2027-01-31').title).toBe('The form for an event');
   expect(findGuide('/unknown').title).toBe('Start page');
 });
