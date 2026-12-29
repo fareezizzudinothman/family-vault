@@ -9,8 +9,9 @@ FROM node:24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
-COPY tsconfig.json tsconfig.build.json ./
-COPY backend backend
+COPY tsconfig.json ./
+COPY apps/tsconfig.build.json apps/
+COPY apps/backend apps/backend
 COPY databases databases
 RUN npm run build
 
@@ -20,9 +21,9 @@ WORKDIR /app
 COPY package.json ./
 COPY --from=dependencies /app/node_modules node_modules
 COPY --from=build /app/dist dist
-COPY frontend frontend
+COPY apps/frontend apps/frontend
 USER node
 EXPOSE 3100
 HEALTHCHECK --interval=15s --timeout=5s --start-period=5s --start-interval=1s \
   CMD wget -qO- "http://127.0.0.1:${PORT:-3100}/api/health/live" || exit 1
-CMD ["node", "dist/backend/src/server.js"]
+CMD ["node", "dist/apps/backend/src/server.js"]

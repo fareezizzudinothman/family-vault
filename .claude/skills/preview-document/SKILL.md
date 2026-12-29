@@ -5,10 +5,10 @@ description: Change or debug document previews in Family Vault, including PDF.js
 
 # Preview a document
 
-Code: `frontend/src/js/components/file-preview.js`. Files come from `GET /api/documents/:id/content`.
+Code: `apps/frontend/src/js/components/file-preview.js`. Files come from `GET /api/documents/:id/content`.
 
 - PDF.js is served from `node_modules/pdfjs-dist` under `/vendor/pdfjs`. It shows one page at a time to save memory on phones.
 - The content security policy blocks WebAssembly. PDF.js then uses its JavaScript decoders for scanned images. Do not loosen the policy for this.
 - Only types marked `inline` in `file-type.ts` open in the browser. The response also has a sandbox policy.
 
-Tests: `npx playwright test documents`. It checks that a page is really drawn, also for JPEG 2000 scans.
+Tests: `npm run test:e2e -- documents`. It checks that a page is really drawn, also for JPEG 2000 scans.

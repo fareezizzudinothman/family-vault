@@ -5,7 +5,7 @@ description: Check or extend the Family Vault health endpoints and System status
 
 # System health
 
-- Endpoints: `GET /api/health/live`, `GET /api/health/ready`. Code: `backend/src/modules/health/health.routes.ts`. Page: `frontend/src/pages/status.page.js`.
+- Endpoints: `GET /api/health/live`, `GET /api/health/ready`. Code: `apps/backend/src/modules/health/health.routes.ts`. Page: `apps/frontend/src/pages/status.page.js`.
 - `database: setup_needed` means a patch in `databases/connection/required-patches.ts` is not applied. The owner applies it (see the `database-patch` skill).
 - Responses carry only a state. The cause is in the server log, under the request ID.
 
@@ -17,4 +17,4 @@ description: Check or extend the Family Vault health endpoints and System status
 
 ## Test
 
-`npx vitest run tests/integration/health.test.ts` (start `npm run test:db` first).
+`npm test -- integration/health.test.ts` (start `npm run test:db` first).

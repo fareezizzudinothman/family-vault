@@ -1,6 +1,6 @@
 # Design system
 
-Warm white, charcoal and deep navy. The interface is quiet, so photos and important dates stand out. All values are in `frontend/src/css/tokens.css`; use those names and no fixed colours.
+Warm white, charcoal and deep navy. The interface is quiet, so photos and important dates stand out. All values are in `apps/frontend/src/css/tokens.css`; use those names and no fixed colours.
 
 ## Colour
 
@@ -18,7 +18,7 @@ Warm white, charcoal and deep navy. The interface is quiet, so photos and import
 | `--ok`, `--warn`, `--bad` | #1d7355, #8a5a0b, #ae3227 | #6cc7a2, #e0b260, #f0958b | In order, soon, late          |
 | `--stage`                 | #14181d                   | #14181d                   | Behind photos and papers      |
 
-- This is Navy, the normal theme. Forest, Ocean, Plum, Clay and Graphite are in `frontend/src/css/themes.css`. They change surfaces, text, lines and actions, never `--ok`, `--warn` and `--bad`. Everyone chooses with the Theme button at the top right, together with light, dark or automatic. The choice stays in that browser.
+- This is Navy, the normal theme. Forest, Ocean, Plum, Clay and Graphite are in `apps/frontend/src/css/themes.css`. They change surfaces, text, lines and actions, never `--ok`, `--warn` and `--bad`. Everyone chooses with the Theme button at the top right, together with light, dark or automatic. The choice stays in that browser.
 - Because of the themes, never write a fixed colour in a component.
 - Colour has a meaning. Emerald is "in order", amber "within 30 days", red "late". The same three words are always written beside it.
 - `--tone` is the accent of a section, set by a `tone-` class. Only for symbols, chart lines and timeline dots, never for surfaces or buttons.
@@ -56,7 +56,7 @@ Anything pressed with a finger is at least 2.75rem high.
 
 ## Components
 
-In `frontend/src/js/components/`, one folder each. Check here before building something new.
+In `apps/frontend/src/js/components/`, one folder each. Check here before building something new.
 
 | Component         | Function                               | Use                                                                 |
 | ----------------- | -------------------------------------- | ------------------------------------------------------------------- |

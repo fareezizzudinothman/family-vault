@@ -5,7 +5,7 @@ description: Record or show activity in the Family Vault audit log. Use when a n
 
 # Audit log
 
-Code: `backend/src/modules/audit/audit.repository.ts`, `frontend/src/pages/activity.page.js`.
+Code: `apps/backend/src/modules/audit/audit.repository.ts`, `apps/frontend/src/pages/activity.page.js`.
 
 ## Record an action
 

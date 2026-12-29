@@ -5,7 +5,7 @@ description: Change or debug the Family Vault start page. Use when adding a summ
 
 # Dashboard
 
-Code: `backend/src/modules/dashboard/`, `frontend/src/pages/dashboard.page.js`.
+Code: `apps/backend/src/modules/dashboard/`, `apps/frontend/src/pages/dashboard.page.js`.
 
 - One request, `GET /api/dashboard`. Each part is included only with the right permission and while its module is on.
 - Reuse the module's own queries, so its privacy rules apply here too.
@@ -15,4 +15,4 @@ Code: `backend/src/modules/dashboard/`, `frontend/src/pages/dashboard.page.js`.
 - A new module can get a figure in `keyFigures()`, which leads to its section.
 - Dates are drawn by the `due-list` component. Colours and layout: the `design-system` skill.
 
-Tests: `npx vitest run tests/integration/dashboard.test.ts`.
+Tests: `npm test -- integration/dashboard.test.ts`.

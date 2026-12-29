@@ -10,4 +10,4 @@ Shows everyone from the Family page, using the parent, child and spouse links on
 - **Please check:** lists doubtful data, such as a parent younger than 12 or a child with more than two parents.
 - Archived people stay visible, but faded, while they connect others.
 
-Code: `backend/src/modules/members/tree.ts` and `frontend/src/js/utils/tree-*.js`.
+Code: `apps/backend/src/modules/members/tree.ts` and `apps/frontend/src/js/utils/tree-*.js`.

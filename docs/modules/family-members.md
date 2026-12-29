@@ -1,6 +1,6 @@
 # Family members
 
-Code: `backend/src/modules/members/`. Tables: patch `0004_family_members`.
+Code: `apps/backend/src/modules/members/`. Tables: patch `0004_family_members`.
 
 A family member is a person, with or without a login. A login account can be linked to one member.
 

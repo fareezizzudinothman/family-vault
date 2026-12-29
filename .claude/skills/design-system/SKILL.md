@@ -5,7 +5,7 @@ description: Colours, type, spacing and the list of interface components of Fami
 
 # Design system
 
-Read `docs/ui-ux/DESIGN_SYSTEM.md` first. Values are in `frontend/src/css/tokens.css`, other themes in `themes.css` (see the `themes` skill).
+Read `docs/ui-ux/DESIGN_SYSTEM.md` first. Values are in `apps/frontend/src/css/tokens.css`, other themes in `themes.css` (see the `themes` skill).
 
 - The owner wants a calm, professional product. No metaphors, illustrations, emoji, coloured cards or large headings.
 - Look in the component table before writing a new one.

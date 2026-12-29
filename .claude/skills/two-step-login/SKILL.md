@@ -5,7 +5,7 @@ description: Change or debug Family Vault two-step login (TOTP codes and recover
 
 # Two-step login
 
-Code: `totp.ts`, and `beginMfaSetup`, `confirmMfaSetup`, `completeMfa`, `disableMfa` in `backend/src/modules/auth/`.
+Code: `totp.ts`, and `beginMfaSetup`, `confirmMfaSetup`, `completeMfa`, `disableMfa` in `apps/backend/src/modules/auth/`.
 
 - Codes are accepted 30 seconds early or late, and only once.
 - All codes rejected: check the clock on the phone and the server.
@@ -13,4 +13,4 @@ Code: `totp.ts`, and `beginMfaSetup`, `confirmMfaSetup`, `completeMfa`, `disable
 - Secrets are encrypted with `APP_ENCRYPTION_KEY`. If that changes, codes stop working and each person must set it up again.
 - It turns on in the same transaction that saves the recovery codes. Keep it that way.
 
-Tests: `npx vitest run tests/integration/auth-mfa.test.ts tests/unit/auth-crypto.test.ts`.
+Tests: `npm test -- integration/auth-mfa.test.ts apps/tests/unit/auth-crypto.test.ts`.

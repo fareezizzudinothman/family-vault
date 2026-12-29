@@ -5,7 +5,7 @@ description: Change or debug insurance policies, claims, payments and cover tota
 
 # Insurance
 
-Code: `backend/src/modules/insurance/`, `frontend/src/pages/insurance.page.js`. API: `docs/api/insurance.md`. Rules for totals: `docs/modules/insurance.md`.
+Code: `apps/backend/src/modules/insurance/`, `apps/frontend/src/pages/insurance.page.js`. API: `docs/api/insurance.md`. Rules for totals: `docs/modules/insurance.md`.
 
 - Claims and payments use the shared code of the `family-records` skill.
 - A new category needs a database patch (check constraint), `insurance.schemas.ts` and the names in the page.
@@ -13,4 +13,4 @@ Code: `backend/src/modules/insurance/`, `frontend/src/pages/insurance.page.js`. 
 - Linked documents keep their own privacy. Saving must not remove links to documents the person cannot see.
 - The activity log says that a policy changed, not which one by name.
 
-Tests: `npx vitest run tests/integration/insurance.test.ts`, `npx playwright test insurance`.
+Tests: `npm test -- integration/insurance.test.ts`, `npm run test:e2e -- insurance`.

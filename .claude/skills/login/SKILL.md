@@ -5,7 +5,7 @@ description: Change or debug Family Vault login, logout, sessions, cookies or lo
 
 # Login and sessions
 
-Code: `backend/src/modules/auth/` (`auth.service.ts`, `login-throttle.ts`, `session-cookie.ts`), `backend/src/middleware/authentication.ts`. API: `docs/api/auth.md`. Details: `docs/modules/authentication.md`.
+Code: `apps/backend/src/modules/auth/` (`auth.service.ts`, `login-throttle.ts`, `session-cookie.ts`), `apps/backend/src/middleware/authentication.ts`. API: `docs/api/auth.md`. Details: `docs/modules/authentication.md`.
 
 ## Rules
 
@@ -20,4 +20,4 @@ Code: `backend/src/modules/auth/` (`auth.service.ts`, `login-throttle.ts`, `sess
 - Login works but is lost at once: in production the cookie needs HTTPS.
 - Session length: `SESSION_IDLE_MINUTES` and `SESSION_MAX_HOURS` in `.env`.
 
-Tests: `npx vitest run tests/integration/auth-login.test.ts tests/security/auth.test.ts`.
+Tests: `npm test -- integration/auth-login.test.ts apps/tests/security/auth.test.ts`.

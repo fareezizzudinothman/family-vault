@@ -9,7 +9,7 @@ description: Change or debug adding photos and videos in Family Vault, including
 
 - Date: EXIF, otherwise the file date sent by the browser, otherwise now.
 - The original is never changed. Copies are turned upright and hold no hidden data.
-- Video thumbnails come from the browser (`frontend/src/js/utils/video-poster.js`). A browser that cannot play the video makes none.
+- Video thumbnails come from the browser (`apps/frontend/src/js/utils/video-poster.js`). A browser that cannot play the video makes none.
 - HEIC is refused because sharp cannot decode it.
 - Limits: `maxFileSizeMb` for photos, `maxVideoSizeMb` for videos, in Settings.
-- `tests/fixtures/clip.webm` is a generated two-second clip.
+- `apps/tests/fixtures/clip.webm` is a generated two-second clip.

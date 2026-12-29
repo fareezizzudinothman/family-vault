@@ -1670,7 +1670,7 @@ Build Family Vault as a secure, reliable, modular, and maintainable long-term fa
 
 This section is maintained by Claude Code. Everything above it is the project owner's master information: do not edit it unless the owner asks. Update this section whenever progress changes.
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 
 ## Current State
 
@@ -1684,10 +1684,10 @@ Last updated: 2026-12-28
 
 The owner is moving to another laptop. On a new computer, before other work:
 
-1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/guides` (local until the owner asks to push; GitHub has everything up to `feature/phase-10-vehicles`), and each phase branches from the one before.
+1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/apps-folder` (local until the owner asks to push; GitHub has everything up to `feature/phase-10-vehicles`), and each phase branches from the one before.
 2. `.env`, the database and `storage/` are not in Git. If `.env` is missing, run `npm run setup:env`. Never ask for or write down the old passwords.
 3. On a new, empty database, apply all patches in `databases/patches/pending/` in order. "Applied to the local database" in the changelog means the old laptop.
-4. Run `npm test` and `npm run test:e2e`. Expected: 503 server tests and 40 browser tests pass.
+4. Run `npm test` and `npm run test:e2e`. Expected: 505 server tests and 40 browser tests pass.
 5. Start the app with `docker compose --profile app up -d --build --wait app`, then `npm run demo:add`.
 
 ## Owner Decisions
@@ -1701,11 +1701,12 @@ These came after the master information and take priority over it where they dif
 - 2026-12-23: Keep made-up demo data for trying the app (`npm run demo:add`), and add samples for each new module. The interface should be lively and animated.
 - 2026-12-23: Claude Code may apply SQL patches to the local development database itself. Production is patched separately and manually during migration, so patches stay in `pending/` until then. The app itself still never runs patches.
 - 2026-12-24: The owner asked to push the project to GitHub, to move development to another device. Keep sensitive files and the owner's email address out of it. Later pushes still need a request.
-- 2026-12-28: Interface components are in `frontend/src/js/components/<name>/`: listed in `docs/ui-ux/DESIGN_SYSTEM.md`. Use them for new pages.
+- 2026-12-28: Interface components are in `apps/frontend/src/js/components/<name>/`: listed in `docs/ui-ux/DESIGN_SYSTEM.md`. Use them for new pages.
 - 2026-12-28: The owner rejected the metro map design as childish. The interface is a calm, professional product: warm white, charcoal, deep navy, emerald as second accent. No metaphors, cartoons, large headings or many colours. Each module has a layout that suits its content. Rules and components: `docs/ui-ux/DESIGN_SYSTEM.md`. Backend, database and data stay as they are for design work.
 - 2026-12-28: The storage folder is `storage/` in the project. The setting to move it from the app was removed; this replaces "Storage path management" in section 7. Do not add it again.
 - 2026-12-28: The owner approved the premium interface and asked for more themes at the top right. Never write fixed colours in components, so every theme works.
 - 2026-12-28: The owner asked for an information button with a guideline for every function. Every page has a guide behind the Guide button; add or update it with every new or changed page (skill `guide`).
+- 2026-12-29: Backend, frontend, tests and scripts are in `apps/`; `databases/` and the Docker files stay in the main folder. This replaces the structure in section 5. `docs/` and `storage/` also stay. Details: `docs/ARCHITECTURE.md`. Keep unused files out of the project.
 - Unchanged: no deploying.
 
 ## Phase Status
@@ -1736,12 +1737,13 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-29: Files moved into `apps/` and unused ones removed, asked for by the owner, on branch `feature/apps-folder` (from `feature/guides`). No change in behaviour and no database patch.
 - 2026-12-28: Guide button with help for every page, asked for by the owner, on branch `feature/guides` (from `feature/phase-11-property`). No database patch.
 - 2026-12-28: Phase 11 built and tested on branch `feature/phase-11-property` (from `feature/phase-10-vehicles`). New patch: `0011_property`, applied to the local database. Code for records, linked photos and documents is now shared: skills `family-records` and `photo-links`.
 - 2026-12-28: `feature/premium-redesign` and `feature/phase-10-vehicles` pushed to GitHub, asked for by the owner.
 - 2026-12-28: Phase 10 and six colour themes built and tested on branch `feature/phase-10-vehicles` (from `feature/premium-redesign`). New patch: `0010_vehicles`, applied to the local database.
 - 2026-12-28: Removed moving the storage folder from Settings, asked for by the owner. Default folder: `storage/`. No database patch; the column `system_settings.storage_root` is unused.
-- 2026-12-28: Second complete redesign, now premium and calm, of all pages on branch `feature/premium-redesign` (from `feature/ui-redesign`, not on GitHub yet). Approved by the owner. Pictures: `docs/ui-ux/FINAL_REDESIGN_REPORT.md`. New demo pictures. No backend change and no database patch.
+- 2026-12-28: Second complete redesign, now premium and calm, of all pages on branch `feature/premium-redesign` (from `feature/ui-redesign`, not on GitHub yet). Approved by the owner. The report with pictures was removed on 2026-12-29 and is still in the Git history. New demo pictures. No backend change and no database patch.
 - 2026-12-28: README.md is now a landing page with pictures for sharing. Setup and commands are in its lower half. Update it and `docs/images/` when a module is added.
 - 2026-12-28: Complete visual redesign of all pages as a metro map, on branch `feature/ui-redesign` (from `feature/component-library`). Rejected by the owner and replaced. No backend change and no database patch.
 - 2026-12-28: Interface components in their own folders, with new modal, drawer, wizard, toast, dropdown and drop zone, on branch `feature/component-library`. No database patch needed.

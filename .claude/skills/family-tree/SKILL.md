@@ -5,10 +5,10 @@ description: Change or debug the Family Vault family tree chart, including layou
 
 # Family tree
 
-- Data: `GET /api/members/tree`, from `backend/src/modules/members/tree.ts`. It has no table of its own; it uses `member_relationships`.
-- Layout: `frontend/src/js/utils/tree-layout.js`. Partners form one group in one row; children go below their parents.
-- Photos: `frontend/src/js/utils/tree-photos.js` loads them after the first drawing, as data URLs.
-- Drawing: `frontend/src/js/components/family-tree/family-tree.js`. Each couple's children share a line colour. Pointing at someone brightens their `bloodline()`. Page: `frontend/src/pages/tree.page.js`.
+- Data: `GET /api/members/tree`, from `apps/backend/src/modules/members/tree.ts`. It has no table of its own; it uses `member_relationships`.
+- Layout: `apps/frontend/src/js/utils/tree-layout.js`. Partners form one group in one row; children go below their parents.
+- Photos: `apps/frontend/src/js/utils/tree-photos.js` loads them after the first drawing, as data URLs.
+- Drawing: `apps/frontend/src/js/components/family-tree/family-tree.js`. Each couple's children share a line colour. Pointing at someone brightens their `bloodline()`. Page: `apps/frontend/src/pages/tree.page.js`.
 
 ## Rules
 
@@ -17,4 +17,4 @@ description: Change or debug the Family Vault family tree chart, including layou
 - `findProblems` reports doubtful dates; it does not refuse them.
 - SVG attributes hold light colours, which exports use. The stylesheet replaces them on screen. A new element needs both.
 
-Tests: `npx vitest run tests/unit/family-tree.test.ts`, `npx playwright test tree`. Look at a screenshot after layout changes; tests cannot judge readability.
+Tests: `npm test -- unit/family-tree.test.ts`, `npm run test:e2e -- tree`. Look at a screenshot after layout changes; tests cannot judge readability.

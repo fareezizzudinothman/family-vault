@@ -12,7 +12,7 @@ export default tseslint.config(
     rules: { 'no-console': 'error' },
   },
   {
-    files: ['frontend/**/*.js'],
+    files: ['apps/frontend/**/*.js'],
     languageOptions: { globals: globals.browser },
     rules: {
       // Leaving a property out with `{ skipped, ...rest }` is intended.

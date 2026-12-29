@@ -2,7 +2,7 @@
 !package.json
 !package-lock.json
 !tsconfig.json
-!tsconfig.build.json
-!backend
+!apps/tsconfig.build.json
+!apps/backend
 !databases/connection
-!frontend
+!apps/frontend

@@ -5,10 +5,10 @@ description: Add a button with a menu of actions in Family Vault. Use when a pag
 
 # Dropdown
 
-Code: `frontend/src/js/components/dropdown/`. `dropdown(label, [{ label, onSelect }])`.
+Code: `apps/frontend/src/js/components/dropdown/`. `dropdown(label, [{ label, onSelect }])`.
 
 For other content than actions use `popover(toggle, panel)` in the same folder.
 
 It closes after a choice, with Escape, and when something else is pressed or focused. Keep the most used action as a normal button. Used for saving the family tree.
 
-Tests: `npx playwright test tree`.
+Tests: `npm run test:e2e -- tree`.

@@ -5,7 +5,7 @@ description: Change or debug Family Vault documents, including categories, tags,
 
 # Document vault
 
-Code: `backend/src/modules/documents/`, `frontend/src/pages/documents.page.js`. API: `docs/api/documents.md`.
+Code: `apps/backend/src/modules/documents/`, `apps/frontend/src/pages/documents.page.js`. API: `docs/api/documents.md`.
 
 ## Rules
 
@@ -18,4 +18,4 @@ Code: `backend/src/modules/documents/`, `frontend/src/pages/documents.page.js`. 
 
 A new category needs a change in `CATEGORIES` in the schemas and the page, plus a database patch for the check constraint.
 
-Tests: `npx vitest run tests/integration/documents.test.ts`, `npx playwright test documents`.
+Tests: `npm test -- integration/documents.test.ts`, `npm run test:e2e -- documents`.

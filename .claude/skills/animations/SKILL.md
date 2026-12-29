@@ -5,7 +5,7 @@ description: Add or change movement in the Family Vault interface, such as page 
 
 # Animations
 
-Code: `frontend/src/js/components/animations/animations.css`, `js/components/animations/motion.js` (`countUp`).
+Code: `apps/frontend/src/js/components/animations/animations.css`, `js/components/animations/motion.js` (`countUp`).
 
 - Every animation is inside `prefers-reduced-motion: no-preference`, in `animations.css`. JavaScript checks `prefersStill()`.
 - Normal styles are the final state, so nothing is lost when an animation does not run.
@@ -15,4 +15,4 @@ Code: `frontend/src/js/components/animations/animations.css`, `js/components/ani
 
 - Animated lines need `pathLength: 1` on the path, so `draw` works for any length.
 
-Test: "nothing moves on request" in `tests/e2e/insurance.spec.ts`.
+Test: "nothing moves on request" in `apps/tests/e2e/insurance.spec.ts`.

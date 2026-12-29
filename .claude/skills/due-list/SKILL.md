@@ -5,10 +5,10 @@ description: Show things with a date to act on in Family Vault, such as expiry, 
 
 # Due list
 
-`dueList(items)` and `dueGroups(items)` in `frontend/src/js/components/due-list/`. Items: `{ tone, icon, href, title, what: [upcoming, missed], date, happy }`.
+`dueList(items)` and `dueGroups(items)` in `apps/frontend/src/js/components/due-list/`. Items: `{ tone, icon, href, title, what: [upcoming, missed], date, happy }`.
 
 - Red is late, amber is within 30 days. `dueGroups` divides into Overdue, Next 30 days and Later.
 - Used on the start page (`collectDue()`) and for the important dates of a child.
 - Sort by date before passing them.
 
-Tests: `npx vitest run tests/unit/start-page.test.ts`.
+Tests: `npm test -- unit/start-page.test.ts`.

@@ -19,7 +19,7 @@ Claude Code may apply patches to the local development database (owner decision,
 
 ## Test
 
-`npm run test:db`, then `npx vitest run tests/integration/database.test.ts`. It applies and rolls back all patches in a temporary database.
+`npm run test:db`, then `npm test -- integration/database.test.ts`. It applies and rolls back all patches in a temporary database.
 
 ## Apply to the local database
 

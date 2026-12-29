@@ -95,7 +95,7 @@ More in [Security](docs/SECURITY.md).
 You need Node.js 24 or newer, Docker with Compose, and OpenSSL.
 
 ```bash
-git clone --branch feature/guides https://github.com/fareezizzudinothman/family-vault.git
+git clone --branch feature/apps-folder https://github.com/fareezizzudinothman/family-vault.git
 cd family-vault
 ```
 
@@ -151,7 +151,7 @@ With the app running, `npm run demo:add` creates a made-up family and prints its
 - `npm run db:backup`: dump the local database
 - `npm run user:create`, `npm run user:recover`: manage logins on the server
 - `npm run db:down`: stop the database, keeping its data
-- `npm run screenshots -- <folder>`: picture every page with made-up data; `scripts/readme-images.ts` turns them into the pictures above
+- `npm run screenshots -- <folder>`: picture every page with made-up data; `apps/scripts/readme-images.ts` turns them into the pictures above
 
 </details>
 
@@ -177,7 +177,7 @@ Details: [roadmap](docs/ROADMAP.md) and [project status](docs/PROJECT_STATUS.md)
 
 ## Built with
 
-TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 503 server tests and 40 browser tests.
+TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 505 server tests and 40 browser tests.
 
 ## Documentation
 
@@ -194,6 +194,6 @@ TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and 
 - API: [health](docs/api/health.md), [authentication](docs/api/auth.md), [users](docs/api/users.md), [members](docs/api/members.md), [documents](docs/api/documents.md), [gallery](docs/api/gallery.md), [children](docs/api/children.md), [insurance](docs/api/insurance.md), [vehicles](docs/api/vehicles.md), [property and assets](docs/api/property.md), [settings](docs/api/settings.md)
 - `.claude/skills/`: one skill per function, used by Claude Code
 - [CLAUDE.md](CLAUDE.md): the owner's master instructions
-- [Design system](docs/ui-ux/DESIGN_SYSTEM.md) and [redesign report](docs/ui-ux/FINAL_REDESIGN_REPORT.md), with pictures from before and after
+- [Design system](docs/ui-ux/DESIGN_SYSTEM.md)
 
 </details>

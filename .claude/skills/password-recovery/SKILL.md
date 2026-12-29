@@ -5,7 +5,7 @@ description: Change or debug Family Vault password change, forgotten-password li
 
 # Password recovery
 
-Code: `requestPasswordReset`, `resetPassword`, `changePassword` in `backend/src/modules/auth/auth.service.ts`; mail in `backend/src/services/mail/mailer.ts`.
+Code: `requestPasswordReset`, `resetPassword`, `changePassword` in `apps/backend/src/modules/auth/auth.service.ts`; mail in `apps/backend/src/services/mail/mailer.ts`.
 
 - Without email: the owner runs `npm run user:recover` on the server. Add `-- --disable-mfa` for a lost phone.
 - In development, messages are files in `outbox/`.
@@ -13,4 +13,4 @@ Code: `requestPasswordReset`, `resetPassword`, `changePassword` in `backend/src/
 - Links work once, for 30 minutes, at most 3 per account per hour. A fourth request is silently ignored.
 - The response never says whether an account exists.
 
-Tests: `npx vitest run tests/integration/auth-password.test.ts tests/integration/mailer.test.ts`.
+Tests: `npm test -- integration/auth-password.test.ts apps/tests/integration/mailer.test.ts`.

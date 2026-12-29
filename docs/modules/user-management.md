@@ -1,6 +1,6 @@
 # User management
 
-Code: `backend/src/modules/users/`, `invitations/`, `audit/`. Tables: patch `0003_user_management`.
+Code: `apps/backend/src/modules/users/`, `invitations/`, `audit/`. Tables: patch `0003_user_management`.
 
 ## Families
 

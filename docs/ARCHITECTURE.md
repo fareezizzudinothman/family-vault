@@ -4,16 +4,32 @@ A modular monolith: one Node.js process serves the API and the static frontend, 
 
 ```text
 Browser -> Express -> /api/*   -> modules -> services -> PostgreSQL / storage folder
-                   -> /, /src  -> frontend/public, frontend/src (static)
+                   -> /, /src  -> apps/frontend/public, apps/frontend/src (static)
 ```
 
-- `backend/src/server.ts` starts the process: validates settings, opens the pool, checks storage, handles shutdown.
-- `backend/src/app.ts` builds the Express app without opening a port, so tests use the same app.
-- `backend/src/modules/<name>/` holds one feature each.
+- `apps/backend/src/server.ts` starts the process: validates settings, opens the pool, checks storage, handles shutdown.
+- `apps/backend/src/app.ts` builds the Express app without opening a port, so tests use the same app.
+- `apps/backend/src/modules/<name>/` holds one feature each.
 - `databases/connection/` is the only place that creates database connections.
-- `frontend/src/js/core/api.js` is the only place that calls the backend.
+- `apps/frontend/src/js/core/api.js` is the only place that calls the backend.
 
 If the database or storage fails, the process keeps running, reports it through `/api/health/ready` and recovers by itself.
+
+## Folders
+
+```text
+apps/                 everything that is the system
+  backend/            server and API
+  frontend/           pages, styles and scripts for the browser
+  tests/              unit, integration, security and browser tests
+  scripts/            setup and pictures
+databases/            connection, schema, patches, demo data, backups
+docs/                 documentation
+storage/              private files of the family, never in Git
+Dockerfile, docker-compose.yml
+```
+
+`package.json`, `tsconfig.json` and the lint and format settings stay in the main folder, because `databases/` contains code that uses the same packages. Settings for tests and the build are in `apps/`. Run every command from the main folder.
 
 ## Decisions
 
@@ -27,6 +43,7 @@ If the database or storage fails, the process keeps running, reports it through 
 
 ## Differences from the recommended structure
 
+- The owner asked for `apps/` around backend, frontend, tests and scripts (2026-12-29).
 - Folders for later modules are created in the phase that needs them.
 - `docs/DATABASE_CHANGELOG.md` points to the one in `databases/`, so there is a single copy.
 - The PWA manifest and service worker arrive in Phase 17.

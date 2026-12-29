@@ -5,7 +5,7 @@ description: Change or debug Family Vault accounts, roles, activation and the Ac
 
 # Manage users
 
-Code: `backend/src/modules/users/`, `frontend/src/pages/people.page.js`. API: `docs/api/users.md`.
+Code: `apps/backend/src/modules/users/`, `apps/frontend/src/pages/people.page.js`. API: `docs/api/users.md`.
 
 - First account: `npm run user:create`. Everyone else joins through the `invite-member` function.
 - Accounts are deactivated, never deleted.
@@ -18,4 +18,4 @@ Code: `backend/src/modules/users/`, `frontend/src/pages/people.page.js`. API: `d
 - Every query includes `family_id`. An ID from another family gives 404, not 403.
 - Record every change with `recordAudit` in the same transaction.
 
-Tests: `npx vitest run tests/integration/users.test.ts tests/security/authorization.test.ts`.
+Tests: `npm test -- integration/users.test.ts apps/tests/security/authorization.test.ts`.

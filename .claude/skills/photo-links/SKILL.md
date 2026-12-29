@@ -5,8 +5,8 @@ description: Link gallery photos or documents to something else in Family Vault,
 
 # Linked photos and documents
 
-- `backend/src/modules/records/private-links.ts`: `PhotoLinks` and `DocumentLinks`. Give them a link table and its owner column.
-- `frontend/src/js/components/photo-links/`: `photoLinks()` shows the photos and a panel to choose or add some.
+- `apps/backend/src/modules/records/private-links.ts`: `PhotoLinks` and `DocumentLinks`. Give them a link table and its owner column.
+- `apps/frontend/src/js/components/photo-links/`: `photoLinks()` shows the photos and a panel to choose or add some.
 
 Rules:
 
@@ -14,4 +14,4 @@ Rules:
 - Photos in the trash are not shown.
 - Photos added from the panel are visible to the whole family.
 
-Tests: "neither reveals nor removes" in `tests/integration/property.test.ts`, and the same for documents in the insurance and vehicle tests.
+Tests: "neither reveals nor removes" in `apps/tests/integration/property.test.ts`, and the same for documents in the insurance and vehicle tests.

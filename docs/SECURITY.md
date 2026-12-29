@@ -63,7 +63,7 @@
 - Every query is limited to the caller's family. Other families' records look nonexistent.
 - People can manage only lower roles, and cannot grant what they do not have or change their own access.
 - The activity log is append-only for the application.
-- `tests/security/authorization.test.ts` lists every protected route and checks each one without a login and without permission.
+- `apps/tests/security/authorization.test.ts` lists every protected route and checks each one without a login and without permission.
 
 ## Login (Phase 02)
 
@@ -85,7 +85,7 @@
 - Errors shown to users are generic and carry a request ID. Details go to the server log.
 - Logs leave out headers, bodies and query strings.
 - Settings errors name the variable but never its value.
-- Only `frontend/public` and `frontend/src` are served.
+- Only `apps/frontend/public` and `apps/frontend/src` are served.
 - In development, the app and database listen on `127.0.0.1` only.
 - The container runs as a non-root user with a read-only filesystem and no capabilities.
 - `.env`, storage and backups are ignored by Git.

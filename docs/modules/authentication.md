@@ -1,6 +1,6 @@
 # Authentication
 
-Code: `backend/src/modules/auth/`. Tables: patch `0002_authentication`.
+Code: `apps/backend/src/modules/auth/`. Tables: patch `0002_authentication`.
 
 ## Accounts
 

@@ -7,10 +7,10 @@ description: Add or change simple dated records that belong to something else in
 
 Shared by children, insurance, vehicles and property.
 
-- `backend/src/utils/records.ts`: list, insert, update and delete for any `RecordType`. Table and column names come only from code, never from a request. The family is part of every query.
-- `backend/src/modules/records/owned-records.ts`: `OwnedRecords` adds the routes, owner check and activity log. Children have their own, because of permissions per kind.
-- `backend/src/utils/rows.ts`: add, change and archive the thing that owns the records.
-- `backend/src/utils/fields.ts`: checks for text, dates, amounts and phone numbers.
-- `frontend/src/js/components/record-list.js`: `recordSection()` shows a list with add, change and delete.
+- `apps/backend/src/utils/records.ts`: list, insert, update and delete for any `RecordType`. Table and column names come only from code, never from a request. The family is part of every query.
+- `apps/backend/src/modules/records/owned-records.ts`: `OwnedRecords` adds the routes, owner check and activity log. Children have their own, because of permissions per kind.
+- `apps/backend/src/utils/rows.ts`: add, change and archive the thing that owns the records.
+- `apps/backend/src/utils/fields.ts`: checks for text, dates, amounts and phone numbers.
+- `apps/frontend/src/js/components/record-list.js`: `recordSection()` shows a list with add, change and delete.
 
-To add a kind: a patch for its table, a `RecordType` in the module's `*.schemas.ts`, a description in the page, a sample in its integration test and three routes in `tests/security/authorization.test.ts`.
+To add a kind: a patch for its table, a `RecordType` in the module's `*.schemas.ts`, a description in the page, a sample in its integration test and three routes in `apps/tests/security/authorization.test.ts`.

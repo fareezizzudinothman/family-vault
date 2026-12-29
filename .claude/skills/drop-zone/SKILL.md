@@ -5,10 +5,10 @@ description: Change or reuse the file field with drag and drop and the upload pr
 
 # Drop zone
 
-Code: `frontend/src/js/components/upload/`.
+Code: `apps/frontend/src/js/components/upload/`.
 
 - `dropZone(input)` adds dropping and a list of chosen files to a normal file field. Use its `clear()` to empty the field.
 - `uploadProgress()` gives a bar: `step(index, total, message)` and `end(message)`.
 - It only helps choosing. The server decides which files are accepted: see the `upload-document` and `upload-media` skills.
 
-Tests: `npx playwright test gallery documents`.
+Tests: `npm run test:e2e -- gallery documents`.

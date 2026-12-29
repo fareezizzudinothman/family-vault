@@ -5,7 +5,7 @@ description: Take pictures of every Family Vault page in desktop, tablet, phone 
 
 # Screenshots
 
-Code: `scripts/ui-screenshots.ts`. Run `npm run test:db`, then `npm run screenshots -- <folder>`.
+Code: `apps/scripts/ui-screenshots.ts`. Run `npm run test:db`, then `npm run screenshots -- <folder>`.
 
 - It starts its own server with a temporary database and the demo family. Never take pictures of the real database for the documentation: the repository is public.
 - It fails when a page logs an error or is wider than the screen.
@@ -13,4 +13,4 @@ Code: `scripts/ui-screenshots.ts`. Run `npm run test:db`, then `npm run screensh
 - Windows, drawers and menus are in `OVERLAYS`.
 - Look at the pictures. The script cannot judge a design.
 
-The pictures in `README.md` are made from the same folder: `node --import tsx scripts/readme-images.ts <folder>`. A new module needs an entry in `SCENES` and a section in the README.
+The pictures in `README.md` are made from the same folder: `node --import tsx apps/scripts/readme-images.ts <folder>`. A new module needs an entry in `SCENES` and a section in the README.

@@ -4,14 +4,14 @@ Files live on the local disk under `STORAGE_ROOT` (default `./storage`). Git ign
 
 ## Built in Phase 01
 
-`backend/src/services/storage/local-storage.service.ts`:
+`apps/backend/src/services/storage/local-storage.service.ts`:
 
 - `resolve(key)`: turns a stored key into a path and rejects anything that would leave the root.
 - `ensureStructure()`: creates missing subfolders at startup. It never deletes, and it will not create a missing root, because that usually means a disk is not mounted.
 - `verifyStoragePath()`: checks the folder exists, is readable and writable, and that a test file can be written, read and deleted.
 - `checkHealth()`: a lighter check used by the health endpoint.
 
-The app refuses to start if the storage root overlaps the public `frontend/` folder.
+The app refuses to start if the storage root overlaps the public `apps/frontend/` folder.
 
 ## Built in Phase 04
 
