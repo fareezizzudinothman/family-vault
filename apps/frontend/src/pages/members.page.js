@@ -5,6 +5,7 @@ import { people, personCard } from '../js/components/person-card/person-card.js'
 import { openDrawer } from '../js/components/drawer/drawer.js';
 import { timeline } from '../js/components/timeline/timeline.js';
 import { toast, toastProblem } from '../js/components/toast/toast.js';
+import { cameraButton } from '../js/components/upload/upload.js';
 import { confirmAction } from '../js/components/modal/modal.js';
 import { card } from '../js/components/cards/cards.js';
 import { form, listEditor } from '../js/components/form.js';
@@ -586,7 +587,14 @@ function photoSection(member, save) {
   return card(
     'Photo',
     preview,
-    el('div', { class: 'field' }, el('label', { for: 'photo' }, 'Choose a photo'), input, error),
+    el(
+      'div',
+      { class: 'field' },
+      el('label', { for: 'photo' }, 'Choose a photo'),
+      input,
+      cameraButton(input, 'user'),
+      error,
+    ),
     remove,
   );
 }

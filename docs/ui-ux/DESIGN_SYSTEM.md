@@ -87,6 +87,8 @@ In `apps/frontend/src/js/components/`, one folder each. Check here before buildi
 | Pages of things   | `itemParts()`, `editPage()`               | Records, documents and forms of property and finances               |
 | Month, year, days | `monthGrid()`, `smallMonth()`, `agenda()` | Entries by day; on phones marks in the grid and a list below        |
 | Reminders         | `reminderBell()`                          | The bell at the top right with a number                             |
+| About the app     | `notice()`, `closeNotice()`               | Stays until it is over: no connection, new version                  |
+| Camera            | `cameraButton()`                          | Beside a file field, only on touch screens. Part of `dropZone()`    |
 | Formatted text    | `richText()`, `richTextField()`           | Headings, lists and checklists, and the field to write them         |
 | Notes             | `noteList()`                              | Cards as high as their text                                         |
 | People to call    | `contactList()`                           | Name, number, and buttons to call, chat and email                   |

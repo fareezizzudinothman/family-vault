@@ -38,6 +38,14 @@ export function applyTheme(setting = shared) {
   const root = document.documentElement;
   root.dataset.theme = chosen.colour;
   root.style.colorScheme = SCHEMES[chosen.mode] ?? SCHEMES[shared];
+  colourBrowser();
+}
+
+/** The bar around the page, above all in the installed app, has the colour of the header. */
+function colourBrowser() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  meta.style.color = 'var(--side)';
+  meta.content = getComputedStyle(meta).color;
 }
 
 /** Changes the colour or the mode, for this browser only. */

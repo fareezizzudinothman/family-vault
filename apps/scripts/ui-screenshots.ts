@@ -149,7 +149,11 @@ async function openQuestion(page: Page) {
 const problems: string[] = [];
 
 async function capture(browser: Browser, view: keyof typeof VIEWS, login: [string, string]) {
-  const context = await browser.newContext({ ...VIEWS[view], baseURL: APP });
+  const context = await browser.newContext({
+    ...VIEWS[view],
+    baseURL: APP,
+    serviceWorkers: 'block',
+  });
   const page = await context.newPage();
   const shoot = async (name: string) => {
     await settle(page);

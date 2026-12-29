@@ -1,7 +1,14 @@
 /* The frame around every page: the menu and the content. */
 
 :root {
+  --rail-width: 0rem;
   --rail: 0rem;
+}
+
+/* Beside the camera of a phone that is held sideways. */
+body {
+  padding-right: env(safe-area-inset-right);
+  padding-left: env(safe-area-inset-left);
 }
 
 .app-header {
@@ -43,7 +50,7 @@
   gap: 0.5rem;
   z-index: 4;
   top: calc(0.25rem + env(safe-area-inset-top));
-  right: 0.5rem;
+  right: calc(0.5rem + env(safe-area-inset-right));
 }
 
 .app-user .member {
@@ -83,7 +90,8 @@ main {
 
 @media (width >= 48rem) {
   .signed-in {
-    --rail: 5rem;
+    --rail-width: 5rem;
+    --rail: calc(var(--rail-width) + env(safe-area-inset-left));
 
     padding-left: var(--rail);
   }
@@ -99,8 +107,8 @@ main {
 
   .signed-in :is(.app-header, .app-nav, .app-user) {
     position: fixed;
-    left: 0;
-    width: var(--rail);
+    left: env(safe-area-inset-left);
+    width: var(--rail-width);
   }
 
   .signed-in .app-header {
@@ -141,7 +149,7 @@ main {
 
 @media (width >= 72rem) {
   .signed-in {
-    --rail: 15rem;
+    --rail-width: 15rem;
   }
 
   .signed-in .app-header {

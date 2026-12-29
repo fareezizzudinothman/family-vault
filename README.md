@@ -96,6 +96,10 @@ Shopping lists, recipes and plans, shared with the family or only for you.
 
 <img src="docs/images/notes.webp" alt="Notes of a family, and a checklist on a phone" width="100%">
 
+### Like an app
+
+Install it on a phone or computer, with its own symbol. Take photos of documents with the camera. Nothing private is kept on the device, so without a connection it only says so and continues later.
+
 ### Your colours
 
 Six colour themes, each in light and dark, behind the Theme button at the top right. Everyone chooses their own.
@@ -125,7 +129,7 @@ More in [Security](docs/SECURITY.md).
 You need Node.js 24 or newer, Docker with Compose, and OpenSSL.
 
 ```bash
-git clone --branch feature/phase-15-notes-household https://github.com/fareezizzudinothman/family-vault.git
+git clone --branch feature/phase-17-pwa-mobile https://github.com/fareezizzudinothman/family-vault.git
 cd family-vault
 ```
 
@@ -196,7 +200,7 @@ Family Vault is still being built and is **not ready for production yet**.
 | Works now                      | Planned                                         |
 | ------------------------------ | ----------------------------------------------- |
 | Accounts and permissions       | Search across everything, optional AI assistant |
-| Family members and family tree | Installing it as an app                         |
+| Family members and family tree |                                                 |
 | Documents                      |                                                 |
 | Photos and videos              |                                                 |
 | Children                       |                                                 |
@@ -212,12 +216,13 @@ Family Vault is still being built and is **not ready for production yet**.
 | Start page and settings        |                                                 |
 | A guide on every page          |                                                 |
 | Phone and tablet layouts       |                                                 |
+| Installing it as an app        |                                                 |
 
 Details: [roadmap](docs/ROADMAP.md) and [project status](docs/PROJECT_STATUS.md).
 
 ## Built with
 
-TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 707 server tests and 52 browser tests.
+TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 711 server tests and 60 browser tests.
 
 ## Documentation
 
@@ -230,7 +235,7 @@ TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and 
 - [Architecture](docs/ARCHITECTURE.md) and [coding conventions](docs/CODING_CONVENTIONS.md)
 - [Database](databases/DATABASE.md) and [database changelog](databases/DATABASE_CHANGELOG.md)
 - [Storage](docs/STORAGE_ARCHITECTURE.md), [security](docs/SECURITY.md), [testing](docs/TESTING_STRATEGY.md), [deployment](docs/DEPLOYMENT.md)
-- Modules: [authentication](docs/modules/authentication.md), [user management](docs/modules/user-management.md), [family members](docs/modules/family-members.md), [family tree](docs/modules/family-tree.md), [documents](docs/modules/documents.md), [photos and videos](docs/modules/gallery.md), [children](docs/modules/children.md), [insurance](docs/modules/insurance.md), [vehicles](docs/modules/vehicles.md), [property and assets](docs/modules/property.md), [finances](docs/modules/finances.md), [contacts](docs/modules/contacts.md), [emergency information](docs/modules/emergency.md), [calendar](docs/modules/calendar.md), [reminders](docs/modules/reminders.md), [notes](docs/modules/notes.md), [inventory](docs/modules/inventory.md), [subscriptions](docs/modules/subscriptions.md), [look and feel](docs/modules/look-and-feel.md), [settings and start page](docs/modules/settings.md)
+- Modules: [authentication](docs/modules/authentication.md), [user management](docs/modules/user-management.md), [family members](docs/modules/family-members.md), [family tree](docs/modules/family-tree.md), [documents](docs/modules/documents.md), [photos and videos](docs/modules/gallery.md), [children](docs/modules/children.md), [insurance](docs/modules/insurance.md), [vehicles](docs/modules/vehicles.md), [property and assets](docs/modules/property.md), [finances](docs/modules/finances.md), [contacts](docs/modules/contacts.md), [emergency information](docs/modules/emergency.md), [calendar](docs/modules/calendar.md), [reminders](docs/modules/reminders.md), [the app on phones](docs/modules/app.md), [notes](docs/modules/notes.md), [inventory](docs/modules/inventory.md), [subscriptions](docs/modules/subscriptions.md), [look and feel](docs/modules/look-and-feel.md), [settings and start page](docs/modules/settings.md)
 - API: [health](docs/api/health.md), [authentication](docs/api/auth.md), [users](docs/api/users.md), [members](docs/api/members.md), [documents](docs/api/documents.md), [gallery](docs/api/gallery.md), [children](docs/api/children.md), [insurance](docs/api/insurance.md), [vehicles](docs/api/vehicles.md), [property and assets](docs/api/property.md), [finances](docs/api/finances.md), [contacts](docs/api/contacts.md), [emergency](docs/api/emergency.md), [calendar](docs/api/calendar.md), [reminders](docs/api/reminders.md), [notes](docs/api/notes.md), [subscriptions](docs/api/subscriptions.md), [settings](docs/api/settings.md)
 - `.claude/skills/`: one skill per function, used by Claude Code
 - [CLAUDE.md](CLAUDE.md): the owner's master instructions

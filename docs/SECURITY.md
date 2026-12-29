@@ -7,6 +7,14 @@
 - The Settings page shows the database address, but never the password. The activity log does not contain folders.
 - Passwords can never be shorter than 12 characters, and activity logging cannot be turned off.
 
+## The installed app (Phase 17)
+
+- The service worker answers only for files that the server lists: code, styles, fonts and symbols. All of them are public anyway. Requests to `/api` are never touched, so nothing private is kept on a device. A browser test looks into the browser's storage after private pages were opened.
+- Nothing is stored while the app is used. The list is fixed for each version, and old versions are deleted.
+- Without a connection the app shows no names or data, not even whether someone is logged in.
+- `sw.js` is sent with `no-cache`, so a security fix reaches every device at its next start.
+- The version is public. It says nothing about the family.
+
 ## Notes, inventory and subscriptions (Phase 15)
 
 - A private note is only for whoever wrote it, not even for administrators. This is checked in one place, `maySee()`, which lists, single notes and every change go through. Calendar events use the same check.

@@ -37,6 +37,7 @@ export async function call(path, options) {
   try {
     result = await request(path, options);
   } catch {
+    window.dispatchEvent(new Event('server-unreachable'));
     throw new ApiError('OFFLINE', 'The server cannot be reached. Please try again.');
   }
   if (result.status < 400) return result.body?.data;

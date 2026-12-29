@@ -87,12 +87,17 @@ import { renderStatusPage } from '../pages/status.page.js';
 import { renderTreePage } from '../pages/tree.page.js';
 import { renderDashboardPage } from '../pages/dashboard.page.js';
 import { renderSettingsPage } from '../pages/settings.page.js';
+import { closeNotice } from './components/toast/toast.js';
 import { reminderBell } from './components/reminder-bell/reminder-bell.js';
 import { themePicker } from './components/theme-picker/theme-picker.js';
 import { drawNavigation } from './components/navigation/navigation.js';
 import { guideButton } from './components/guide/guide.js';
 import { gate } from './components/gate/gate.js';
 import { pageHeader } from './components/page-header/page-header.js';
+import { startNewestVersion, watchVersions } from './core/app-shell.js';
+import { suggestInstall } from './core/install.js';
+import { watchNetwork } from './core/network.js';
+import { applyTheme } from './core/theme.js';
 import { loadSettings, settings } from './core/settings.js';
 import { getSessionUser, logout } from './services/auth.service.js';
 import { el } from './utils/dom.js';
@@ -104,6 +109,8 @@ const userBox = document.getElementById('user');
 const logoutButton = document.getElementById('logout');
 const bell = reminderBell();
 let user = null;
+/** False while the server could not say who is logged in. */
+let started = false;
 /** At least as long as the slowest entrance in animations.css. */
 const ENTER_MS = 900;
 
@@ -434,6 +441,7 @@ function setUser(next) {
 
 function updateUser(next) {
   setUser(next);
+  suggestInstall();
   navigate();
 }
 
@@ -458,6 +466,7 @@ function showLogin(notice) {
 }
 
 function showProblem(error) {
+  if (error.code === 'OFFLINE') return showOffline();
   const content = [
     el('p', { class: 'lead', role: 'alert' }, error.message),
     el('p', { class: 'links' }, el('a', { href: '#/' }, 'Go to the start page')),
@@ -467,6 +476,27 @@ function showProblem(error) {
     ...(user ? [pageHeader({ title }), ...content] : [gate(el('h1', {}, title), ...content)]),
   );
 }
+
+/** Instead of a page. Nothing private is kept on the device, so there is nothing to show. */
+function showOffline() {
+  closeNotice('network');
+  const title = 'You are offline';
+  const content = [
+    el(
+      'p',
+      { class: 'lead', role: 'alert' },
+      'The server cannot be reached. Family Vault keeps no private information on this device, so pages open again when the connection is back.',
+    ),
+    el('button', { type: 'button', onclick: openAgain }, 'Try again'),
+  ];
+  const view = newView();
+  view.classList.add('offline');
+  view.append(
+    ...(user ? [pageHeader({ title }), ...content] : [gate(el('h1', {}, title), ...content)]),
+  );
+}
+
+const openAgain = () => (started ? navigate() : start());
 
 /** Changes the address without adding history or triggering `route` again. */
 const replaceAddress = (hash) => history.replaceState(null, '', hash);
@@ -518,6 +548,7 @@ async function route() {
     return renderInvitePage(view, { token, onDone });
   }
 
+  if (!started) return showOffline();
   if (!user) return showLogin();
   for (const [pattern, render] of PAGES) {
     const match = pattern.exec(path);
@@ -545,9 +576,24 @@ window.addEventListener('session-ended', () => {
   setTimeout(() => finishAndLogIn('You were logged out. Please log in again.'));
 });
 window.addEventListener('hashchange', navigate);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme());
 
 document.getElementById('tools').append(bell.element, guideButton(whereAmI), themePicker());
-const [, session] = await Promise.allSettled([loadSettings(), getSessionUser()]);
-// After a server or database problem the login form will show the message.
-if (session.status === 'fulfilled') setUser(session.value);
-navigate();
+
+/** Asks the server for the settings and who is logged in, then opens the page. */
+async function start() {
+  const [, session] = await Promise.allSettled([loadSettings(), getSessionUser()]);
+  if (session.status === 'fulfilled') setUser(session.value);
+  // After another problem of the server the login form will show the message.
+  started = session.reason?.code !== 'OFFLINE';
+  await navigate();
+}
+
+if (!(await startNewestVersion())) {
+  watchNetwork(() => {
+    // Only an offline page is opened again. A form stays as it is.
+    if (main.querySelector('.offline')) openAgain();
+  });
+  await start();
+  watchVersions();
+}

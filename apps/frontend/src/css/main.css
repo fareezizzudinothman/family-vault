@@ -169,6 +169,21 @@ button:disabled {
 
 /* A finger needs more room than a pointer. */
 @media (pointer: coarse) {
+  /* With smaller text an iPhone enlarges the whole page when a field is touched. */
+  :is(input, select, textarea) {
+    font-size: 1rem !important;
+  }
+
+  /* Links in lists look the same, but react around the words, too. */
+  :is(.page-back, .card-head > a, .contact-name, td a, li a[href^='tel:'], .facts a) {
+    padding-block: 0.625rem;
+    margin-block: -0.625rem;
+  }
+
+  .page-back {
+    margin-bottom: -0.125rem !important;
+  }
+
   button,
   .button-link,
   button.plain {
@@ -580,6 +595,14 @@ input[role='switch']:checked::before {
   margin: 0 auto;
 }
 
+.paper {
+  overflow-x: auto;
+}
+
+.preview .paper canvas {
+  max-width: none;
+}
+
 .preview video {
   display: block;
   width: 100%;
@@ -595,8 +618,18 @@ input[role='switch']:checked::before {
   white-space: pre-wrap;
 }
 
-.pages {
+.pages,
+.zoom {
   margin-top: 0.75rem;
+}
+
+.zoom {
+  justify-content: center;
+}
+
+.zoom button {
+  min-width: 2.75rem;
+  font-size: 1.125rem;
 }
 
 .edit-thumbnail {

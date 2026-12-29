@@ -3,12 +3,14 @@ import express, { type Express } from 'express';
 import type pg from 'pg';
 import type { Logger } from 'pino';
 import type { AppConfig, AuthConfig } from './config/app.config.js';
-import { FRONTEND_ROOT, PDFJS_ROOT } from './config/paths.js';
+import { FRONTEND_ROOT, PACKAGE_FILE, PDFJS_ROOT } from './config/paths.js';
 import { loadSession, requireAuth } from './middleware/authentication.js';
 import { rejectCrossSite } from './middleware/csrf.js';
 import { errorHandler, notFound } from './middleware/error-handler.js';
 import { requestLogger } from './middleware/request-logger.js';
 import { apiRateLimiter, noStore, securityHeaders } from './middleware/security.js';
+import { appShellRoutes } from './modules/app-shell/app-shell.routes.js';
+import { AppShellService } from './modules/app-shell/app-shell.service.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
 import { SessionCookie } from './modules/auth/session-cookie.js';
@@ -202,6 +204,8 @@ export function createApp({
   app.use('/api/settings', settingsRoutes(settings, pool, storage));
   app.use('/api', notFound);
 
+  // Before the folders, because the service worker is completed with the list of files.
+  app.use(appShellRoutes(new AppShellService(FRONTEND_ROOT, PACKAGE_FILE)));
   // Only these folders are public. Private files are never served from here.
   app.use('/src', express.static(path.join(FRONTEND_ROOT, 'src'), { index: false }));
   for (const folder of ['build', 'cmaps', 'standard_fonts', 'wasm']) {

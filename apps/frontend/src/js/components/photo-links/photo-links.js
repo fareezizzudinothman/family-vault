@@ -3,6 +3,7 @@ import { listMedia, mediaUrl, uploadMedia } from '../../services/gallery.service
 import { el } from '../../utils/dom.js';
 import { openDrawer } from '../drawer/drawer.js';
 import { form } from '../form.js';
+import { dropZone } from '../upload/upload.js';
 import { toast } from '../toast/toast.js';
 
 /**
@@ -52,6 +53,7 @@ export function photoLinks({ user, photos, manage, onSave }) {
         toast('Saved.');
       },
     });
+    if (editor.elements.files) dropZone(editor.elements.files);
     if (boxes.length) {
       editor
         .querySelector('.form-error')

@@ -11,6 +11,8 @@ import {
   listSessions,
   startMfaSetup,
 } from '../js/services/auth.service.js';
+import { appVersion } from '../js/core/app-shell.js';
+import { install, installState, onInstallChange } from '../js/core/install.js';
 import { formatDateTime, describeDevice } from '../js/utils/format.js';
 import { el } from '../js/utils/dom.js';
 
@@ -32,9 +34,37 @@ export function renderAccountPage(container, { user, onUserChange }) {
       'div',
       { class: 'split' },
       el('div', {}, passwordSection(), devicesSection()),
-      mfaSection(user, onUserChange),
+      el('div', {}, mfaSection(user, onUserChange), appSection()),
     ),
   );
+}
+
+const INSTALL_TEXT = {
+  installed: 'You are using the installed app.',
+  ready: 'Get your own symbol on this device and open Family Vault like an app.',
+  apple:
+    'On an iPhone or iPad, open this page in Safari, tap the Share button and choose Add to Home Screen.',
+  insecure: 'This address is not secure (HTTPS), so the app cannot be installed from here.',
+  other:
+    'To install it, look for Install or Add to Home screen in the menu of your browser. Chrome and Edge offer it.',
+};
+
+function appSection() {
+  const text = el('p', {});
+  const button = el('button', { type: 'button', onclick: install }, 'Install');
+  const version = el('p', { class: 'muted' });
+  const section = card('App on this device', text, button, version);
+  const show = () => {
+    const state = installState();
+    text.textContent = INSTALL_TEXT[state];
+    button.hidden = state !== 'ready';
+  };
+  show();
+  onInstallChange(section, show);
+  appVersion()
+    .then((name) => (version.textContent = `Version ${name}`))
+    .catch(() => {});
+  return section;
 }
 
 function devicesSection() {

@@ -37,6 +37,7 @@ Dockerfile, docker-compose.yml
 - **Sessions live in PostgreSQL**, not in signed tokens, so they can be ended at once.
 - **Tests use a separate in-memory PostgreSQL.** On WSL, disk syncing made temporary databases take over 10 seconds.
 - **Frontend has no build step.** Browsers load the ES modules directly.
+- **The server writes the list of files into the service worker.** Without a build step nothing else could do it. The version is a checksum of all public files, so every change is a new version. Details: `docs/modules/app.md`.
 - **Two database accounts.** The app's own login cannot change the schema, so automatic migration is impossible, not just forbidden.
 - **Settings come from environment variables only** and are validated at startup.
 - **TypeScript 6.0, not 7.** `typescript-eslint` does not support 7 yet.
@@ -47,4 +48,3 @@ Dockerfile, docker-compose.yml
 - The owner asked for `apps/` around backend, frontend, tests and scripts (2026-12-29).
 - Folders for later modules are created in the phase that needs them.
 - `docs/DATABASE_CHANGELOG.md` points to the one in `databases/`, so there is a single copy.
-- The PWA manifest and service worker arrive in Phase 17.

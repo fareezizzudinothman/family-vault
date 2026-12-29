@@ -3,6 +3,9 @@ import { el } from '../utils/dom.js';
 const IMAGES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_TEXT = 200_000;
 const PDFJS = '/vendor/pdfjs';
+const ZOOMS = [1, 1.5, 2, 3];
+/** Safari on an iPhone cannot draw more. */
+const MAX_PIXELS = 16_000_000;
 
 /** Shows a stored file inside the page. Types without a preview get a short message. */
 export function filePreview({ url, mimeType, name }) {
@@ -58,14 +61,34 @@ async function showPdf(box, url, name) {
   const previous = el('button', { type: 'button', class: 'secondary' }, 'Previous');
   const next = el('button', { type: 'button', class: 'secondary' }, 'Next');
   previous.hidden = next.hidden = pdf.numPages === 1;
+  const smaller = zoomButton('−', 'Smaller', -1);
+  const larger = zoomButton('+', 'Larger', 1);
+  const paper = el('div', { class: 'paper', tabindex: '0', 'aria-label': 'Page' }, canvas);
+  let zoom = 0;
   let current = 1;
 
+  function zoomButton(sign, label, step) {
+    const change = () => {
+      zoom += step;
+      show(current).catch(failed);
+    };
+    return el(
+      'button',
+      { type: 'button', class: 'secondary', 'aria-label': label, onclick: change },
+      sign,
+    );
+  }
+
   async function show(number) {
-    previous.disabled = next.disabled = true;
+    for (const button of [previous, next, smaller, larger]) button.disabled = true;
     const page = await pdf.getPage(number);
     const natural = page.getViewport({ scale: 1 });
-    const width = Math.min(box.clientWidth || natural.width, 1000);
-    const pixels = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.min(box.clientWidth || natural.width, 1000) * ZOOMS[zoom];
+    const pixels = Math.min(
+      window.devicePixelRatio || 1,
+      2,
+      Math.sqrt(MAX_PIXELS / (width * width * (natural.height / natural.width))),
+    );
     const viewport = page.getViewport({ scale: (width / natural.width) * pixels });
     canvas.width = Math.floor(viewport.width);
     canvas.height = Math.floor(viewport.height);
@@ -77,6 +100,8 @@ async function showPdf(box, url, name) {
     position.textContent = `Page ${number} of ${pdf.numPages}`;
     previous.disabled = number === 1;
     next.disabled = number === pdf.numPages;
+    smaller.disabled = zoom === 0;
+    larger.disabled = zoom === ZOOMS.length - 1;
   }
   const failed = () => {
     position.textContent = 'This page cannot be shown.';
@@ -86,5 +111,9 @@ async function showPdf(box, url, name) {
   next.addEventListener('click', () => show(Math.min(pdf.numPages, current + 1)).catch(failed));
 
   await show(1);
-  box.replaceChildren(canvas, el('div', { class: 'row pages' }, previous, position, next));
+  box.replaceChildren(
+    paper,
+    el('div', { class: 'row pages' }, previous, position, next),
+    el('div', { class: 'row zoom' }, smaller, larger),
+  );
 }

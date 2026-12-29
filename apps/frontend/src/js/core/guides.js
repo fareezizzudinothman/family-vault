@@ -328,7 +328,7 @@ export const GUIDES = [
     topics: [
       text(
         'Files',
-        'Drag files onto the field or press it to choose. PDF, pictures, text and office files work. If a file is already stored, the app asks before saving it again.',
+        'Drag files onto the field or press it to choose. On a phone you can also press "Take a photo", once for each page. PDF, pictures, text and office files work. If a file is already stored, the app asks before saving it again.',
       ),
       text(
         'Who can see it',
@@ -409,7 +409,7 @@ export const GUIDES = [
     topics: [
       text(
         'Files',
-        'JPEG, PNG and WebP photos, and MP4, MOV and WebM videos. The largest size is written below the field.',
+        'On a phone you can also press "Take a photo". JPEG, PNG and WebP photos, and MP4, MOV and WebM videos. The largest size is written below the field.',
       ),
       text('Date', 'Taken from the photo itself. You can correct it later under "Edit".'),
       text(
@@ -1336,6 +1336,18 @@ export const GUIDES = [
     paths: ['/account'],
     title: 'My account',
     topics: [
+      text(
+        'Use it like an app',
+        'Press "Install" under App on this device. On an iPhone, open the page in Safari, tap the Share button and choose Add to Home Screen.',
+      ),
+      text(
+        'Without a connection',
+        'The app opens, but shows no information: nothing private is kept on the device. It continues by itself when the connection is back.',
+      ),
+      text(
+        'New version',
+        'A message appears when one is ready. Save your work, then press "Update now".',
+      ),
       text(
         'Change your password',
         'Enter the current and the new password, then press "Change password". Your other devices are logged out.',

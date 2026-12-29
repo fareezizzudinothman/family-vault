@@ -46,8 +46,30 @@
   overflow-wrap: anywhere;
 }
 
+.camera {
+  display: none;
+}
+
 /* A finger cannot drop files. */
 @media (pointer: coarse) {
+  .camera {
+    display: block;
+  }
+
+  .camera button {
+    margin-top: 0.5rem;
+  }
+
+  .drop-zone .camera button {
+    margin: 0;
+  }
+
+  .camera .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: inherit;
+  }
+
   .drop-hint {
     display: none;
   }

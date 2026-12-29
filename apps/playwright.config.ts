@@ -6,7 +6,8 @@ export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: '../test-results',
   fullyParallel: true,
-  use: { baseURL: `http://127.0.0.1:${port}` },
+  // Only app.spec.ts tests the service worker. Elsewhere it would only copy files.
+  use: { baseURL: `http://127.0.0.1:${port}`, serviceWorkers: 'block' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
