@@ -50,7 +50,10 @@ services:
   # Optional: run the app in a container too, with `docker compose --profile app up`.
   app:
     profiles: [app]
-    build: .
+    build:
+      context: .
+      # Only while building: on WSL, looking up names can fail in the network of the builder.
+      network: host
     init: true
     read_only: true
     cap_drop: [ALL]
