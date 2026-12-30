@@ -25,4 +25,6 @@ Claude Code may apply patches to the local development database (owner decision,
 
 Once the tests pass: `npm run db:backup`, then `echo NNNN_short_name | npm run -s db:apply -- NNNN_short_name`. To undo, add `--rollback`; a rollback can delete data, so ask the owner first.
 
+For a new, empty database: `echo pdb | npm run -s db:apply -- --new` applies all of them. The script changes the database that `.env` names, so look at the line `Database:` first.
+
 Files stay in `patches/pending/` until the owner confirms they are applied to production.

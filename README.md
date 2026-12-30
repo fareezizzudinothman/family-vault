@@ -129,7 +129,7 @@ More in [Security](docs/SECURITY.md).
 You need Node.js 24 or newer, Docker with Compose, and OpenSSL.
 
 ```bash
-git clone --branch feature/phase-17-pwa-mobile https://github.com/fareezizzudinothman/family-vault.git
+git clone --branch feature/phase-18-production-readiness https://github.com/fareezizzudinothman/family-vault.git
 cd family-vault
 ```
 
@@ -137,21 +137,7 @@ cd family-vault
 npm install
 npm run setup:env    # creates .env with random passwords; never overwrites
 npm run db:up        # starts PostgreSQL 17 on 127.0.0.1:55417
-npm run db:apply -- 0001_core_foundation
-npm run db:apply -- 0002_authentication
-npm run db:apply -- 0003_user_management
-npm run db:apply -- 0004_family_members
-npm run db:apply -- 0005_documents
-npm run db:apply -- 0006_system_settings
-npm run db:apply -- 0007_gallery
-npm run db:apply -- 0008_children
-npm run db:apply -- 0009_insurance
-npm run db:apply -- 0010_vehicles
-npm run db:apply -- 0011_property
-npm run db:apply -- 0012_finances
-npm run db:apply -- 0013_contacts_emergency
-npm run db:apply -- 0014_calendar_reminders
-npm run db:apply -- 0015_notes_household
+npm run db:apply -- --new  # creates the tables; asks for the name of the database: pdb
 npm run user:create  # your own login; invite others from the Accounts page
 npm run dev          # http://localhost:3100
 ```
@@ -186,7 +172,10 @@ With the app running, `npm run demo:add` creates a made-up family and prints its
 - `npm run test:e2e`: browser tests (first time: `npx playwright install chromium`)
 - `npm run typecheck`, `npm run lint`, `npm run format:check`: code checks
 - `npm run db:apply -- <patch>`: manually apply one SQL patch to the local database
-- `npm run db:backup`: dump the local database
+- `npm run backup`: save the database and all files; `npm run backup:check` proves that the newest one can be restored
+- `npm run restore -- <backup> <new database> <new folder>`: restore next to the current data, never over it
+- `npm run db:backup`: only the database, quick, before a patch
+- `npm run verify`: compare all stored files with their records; changes nothing
 - `npm run user:create`, `npm run user:recover`: manage logins on the server
 - `npm run db:down`: stop the database, keeping its data
 - `npm run screenshots -- <folder>`: picture every page with made-up data; `apps/scripts/readme-images.ts` turns them into the pictures above
@@ -222,7 +211,7 @@ Details: [roadmap](docs/ROADMAP.md) and [project status](docs/PROJECT_STATUS.md)
 
 ## Built with
 
-TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 711 server tests and 60 browser tests.
+TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 732 server tests and 60 browser tests.
 
 ## Documentation
 
@@ -234,7 +223,7 @@ TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and 
 - [Project status](docs/PROJECT_STATUS.md) and [roadmap](docs/ROADMAP.md)
 - [Architecture](docs/ARCHITECTURE.md) and [coding conventions](docs/CODING_CONVENTIONS.md)
 - [Database](databases/DATABASE.md) and [database changelog](databases/DATABASE_CHANGELOG.md)
-- [Storage](docs/STORAGE_ARCHITECTURE.md), [security](docs/SECURITY.md), [testing](docs/TESTING_STRATEGY.md), [deployment](docs/DEPLOYMENT.md)
+- [Storage](docs/STORAGE_ARCHITECTURE.md), [security](docs/SECURITY.md), [testing](docs/TESTING_STRATEGY.md), [moving to a server](docs/DEPLOYMENT.md), [backup and recovery](docs/deployment/BACKUP_AND_RECOVERY.md)
 - Modules: [authentication](docs/modules/authentication.md), [user management](docs/modules/user-management.md), [family members](docs/modules/family-members.md), [family tree](docs/modules/family-tree.md), [documents](docs/modules/documents.md), [photos and videos](docs/modules/gallery.md), [children](docs/modules/children.md), [insurance](docs/modules/insurance.md), [vehicles](docs/modules/vehicles.md), [property and assets](docs/modules/property.md), [finances](docs/modules/finances.md), [contacts](docs/modules/contacts.md), [emergency information](docs/modules/emergency.md), [calendar](docs/modules/calendar.md), [reminders](docs/modules/reminders.md), [the app on phones](docs/modules/app.md), [notes](docs/modules/notes.md), [inventory](docs/modules/inventory.md), [subscriptions](docs/modules/subscriptions.md), [look and feel](docs/modules/look-and-feel.md), [settings and start page](docs/modules/settings.md)
 - API: [health](docs/api/health.md), [authentication](docs/api/auth.md), [users](docs/api/users.md), [members](docs/api/members.md), [documents](docs/api/documents.md), [gallery](docs/api/gallery.md), [children](docs/api/children.md), [insurance](docs/api/insurance.md), [vehicles](docs/api/vehicles.md), [property and assets](docs/api/property.md), [finances](docs/api/finances.md), [contacts](docs/api/contacts.md), [emergency](docs/api/emergency.md), [calendar](docs/api/calendar.md), [reminders](docs/api/reminders.md), [notes](docs/api/notes.md), [subscriptions](docs/api/subscriptions.md), [settings](docs/api/settings.md)
 - `.claude/skills/`: one skill per function, used by Claude Code

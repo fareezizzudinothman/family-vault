@@ -1670,13 +1670,13 @@ Build Family Vault as a secure, reliable, modular, and maintainable long-term fa
 
 This section is maintained by Claude Code. Everything above it is the project owner's master information: do not edit it unless the owner asks. Update this section whenever progress changes.
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 ## Current State
 
-- Current phase: PHASE 17 (built and tested). PHASE 16 is postponed by the owner. Next: PHASE 18.
+- Current phase: PHASE 18 (built and tested), the last one. PHASE 16 is postponed by the owner. Next: verification, then the owner moves the app to the server with `docs/DEPLOYMENT.md`.
 - User verified phases: 01, 02, 03, 04, 05.
-- Built and tested, awaiting verification: 06, System Settings and Dashboard, 07, 08, 09, 10, 11, 12, 13, 14, 15, 17.
+- Built and tested, awaiting verification: 06, System Settings and Dashboard, 07, 08, 09, 10, 11, 12, 13, 14, 15, 17, 18.
 - Owner to do: try the app at http://localhost:3100. The demo login comes from `npm run demo:add`.
 - Outstanding issues: none. Never start, stop or rebuild containers while browser tests run: Chrome then cancels requests (`ERR_NETWORK_CHANGED`) and random tests fail. Limitations are in docs/PROJECT_STATUS.md.
 
@@ -1684,10 +1684,10 @@ Last updated: 2026-12-29
 
 The owner is moving to another laptop. On a new computer, before other work:
 
-1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-17-pwa-mobile`, and each phase branches from the one before.
+1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-18-production-readiness` (until it is pushed: `feature/phase-17-pwa-mobile`), and each phase branches from the one before.
 2. `.env`, the database and `storage/` are not in Git. If `.env` is missing, run `npm run setup:env`. Never ask for or write down the old passwords.
-3. On a new, empty database, apply all patches in `databases/patches/pending/` in order. "Applied to the local database" in the changelog means the old laptop.
-4. Run `npm test` and `npm run test:e2e`. Expected: 711 server tests and 60 browser tests pass.
+3. On a new, empty database, apply all patches with `npm run db:apply -- --new`. "Applied to the local database" in the changelog means the old laptop.
+4. Run `npm test` and `npm run test:e2e`. Expected: 732 server tests and 60 browser tests pass.
 5. Start the app with `docker compose --profile app up -d --build --wait app`, then `npm run demo:add`.
 
 ## Owner Decisions
@@ -1732,12 +1732,14 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 - [x] PHASE 15 - Notes and Household Information
 - [ ] PHASE 16 - Global Search and AI (postponed by the owner)
 - [x] PHASE 17 - PWA and Mobile Optimization
-- [ ] PHASE 18 - Final Security and Production Readiness
+- [x] PHASE 18 - Final Security and Production Readiness
 
 ## Progress Log
 
 Newest first.
 
+- 2026-12-30: Phase 18 built and tested on branch `feature/phase-18-production-readiness` (from `feature/phase-17-pwa-mobile`). No database patch. New: full backup, tested restore, check of files against records, setup and guides for the server. Everything was rehearsed in temporary containers; nothing was deployed.
+- 2026-12-30: The app container starts again by itself with Docker. Pushed to GitHub with Phase 17, asked for by the owner.
 - 2026-12-29: `feature/phase-17-pwa-mobile` pushed to GitHub, asked for by the owner.
 - 2026-12-29: Phase 17 built and tested on branch `feature/phase-17-pwa-mobile` (from `feature/phase-15-notes-household`). No database patch. The app keeps its public files in the browser: after a change load the page twice (skill `app-shell`).
 - 2026-12-29: `feature/phase-15-notes-household` pushed to GitHub, asked for by the owner. Phase 16 postponed.

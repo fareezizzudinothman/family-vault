@@ -1,0 +1,92 @@
+# The server at home. With COMPOSE_FILE=docker-compose.prod.yml in .env, every plain
+# `docker compose` command on the server uses this file. Guide: docs/DEPLOYMENT.md.
+# Another name than in docker-compose.yml, so that both never replace each other's containers.
+name: family-vault-server
+
+services:
+  app:
+    image: family-vault:${APP_VERSION:?set APP_VERSION in .env}
+    build:
+      context: .
+    restart: unless-stopped
+    # The network of the server itself, so that one DB_HOST works for the app and the backup
+    # scripts, also with a PostgreSQL that is already there. HOST keeps the app private:
+    # only the reverse proxy on the same server reaches it.
+    network_mode: host
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    # The owner of the storage folder.
+    user: ${APP_UID:-1000}:${APP_GID:-1000}
+    mem_limit: ${APP_MEMORY:-1g}
+    pids_limit: 200
+    # Longer than the ten seconds the app gives to running requests.
+    stop_grace_period: 15s
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+    # Listed one by one, so the password of the database owner never reaches the app.
+    environment:
+      NODE_ENV: production
+      HOST: ${HOST:-127.0.0.1}
+      PORT: ${PORT:-3100}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      API_RATE_LIMIT: ${API_RATE_LIMIT:-300}
+      APP_URL: ${APP_URL:?set APP_URL in .env}
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?set APP_ENCRYPTION_KEY in .env}
+      MAIL_DRIVER: ${MAIL_DRIVER:-none}
+      MAIL_FROM: ${MAIL_FROM:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      DB_HOST: ${DB_HOST:-127.0.0.1}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:-pdb}
+      DB_SCHEMA: ${DB_SCHEMA:-family_vault}
+      DB_USER: ${DB_USER:-iprfamily_vault}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      DB_SSL: ${DB_SSL:-false}
+      STORAGE_ROOT: /data/storage
+    volumes:
+      # Docker must not create this folder: a missing one usually means a disk is not connected.
+      - type: bind
+        source: ${STORAGE_ROOT:?set STORAGE_ROOT in .env}
+        target: /data/storage
+        bind:
+          create_host_path: false
+    logging: &logging
+      driver: json-file
+      options: { max-size: 10m, max-file: '5' }
+
+  # Only with COMPOSE_PROFILES=database in .env. Leave it out to use an existing PostgreSQL 17.
+  postgres:
+    profiles: [database]
+    image: postgres:17-alpine
+    restart: unless-stopped
+    shm_size: 128m
+    stop_grace_period: 1m
+    environment:
+      POSTGRES_DB: ${DB_NAME:-pdb}
+      POSTGRES_USER: ${DB_OWNER_USER:-family_vault_owner}
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:-}
+      APP_DB_USER: ${DB_USER:-iprfamily_vault}
+      APP_DB_PASSWORD: ${DB_PASSWORD:-}
+    ports:
+      - '127.0.0.1:${DB_PORT:-5432}:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./databases/scripts/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    logging: *logging
+
+volumes:
+  postgres_data:

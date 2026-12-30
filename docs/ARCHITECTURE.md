@@ -24,10 +24,10 @@ apps/                 everything that is the system
   frontend/           pages, styles and scripts for the browser
   tests/              unit, integration, security and browser tests
   scripts/            setup and pictures
-databases/            connection, schema, patches, demo data, backups
-docs/                 documentation
+databases/            connection, schema, patches, demo data, backups and their scripts
+docs/                 documentation; docs/deployment for the server
 storage/              private files of the family, never in Git
-Dockerfile, docker-compose.yml
+Dockerfile, docker-compose.yml (development), docker-compose.prod.yml (server)
 ```
 
 `package.json`, `tsconfig.json` and the lint and format settings stay in the main folder, because `databases/` contains code that uses the same packages. Settings for tests and the build are in `apps/`. Run every command from the main folder.
@@ -41,6 +41,8 @@ Dockerfile, docker-compose.yml
 - **Two database accounts.** The app's own login cannot change the schema, so automatic migration is impossible, not just forbidden.
 - **Settings come from environment variables only** and are validated at startup.
 - **TypeScript 6.0, not 7.** `typescript-eslint` does not support 7 yet.
+- **On the server the app uses the network of the host.** One `DB_HOST` then works for the app and the scripts, also with a PostgreSQL that is already there. It listens only on `127.0.0.1`.
+- **Restoring never overwrites.** It makes a new database and folder; switching is a change in `.env`.
 - **Ports 3100 and 55417.** Other projects on the machine use the common ones.
 
 ## Differences from the recommended structure

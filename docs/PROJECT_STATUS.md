@@ -1,17 +1,19 @@
 # Project Status
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 - User verified phases: 01, 02, 03, 04, 05.
-- Built and tested, awaiting verification: **06, Document Vault**, **System Settings and Dashboard**, **07, Photo and Video Gallery**, **08, Children Management**, **09, Insurance Management**, **10, Vehicle Management**, **11, Property and Assets**, **12, Financial Management**, **13, Contacts and Emergency**, **14, Calendar and Reminders**, **15, Notes and Household Information** and **17, PWA and Mobile Optimization**, with demo data. The owner approved the premium interface on 2026-12-28 and asked for more themes, which are built.
+- Built and tested, awaiting verification: **06, Document Vault**, **System Settings and Dashboard**, **07, Photo and Video Gallery**, **08, Children Management**, **09, Insurance Management**, **10, Vehicle Management**, **11, Property and Assets**, **12, Financial Management**, **13, Contacts and Emergency**, **14, Calendar and Reminders**, **15, Notes and Household Information**, **17, PWA and Mobile Optimization** and **18, Final Security and Production Readiness**, with demo data. The owner approved the premium interface on 2026-12-28 and asked for more themes, which are built.
 - Phases advance automatically while all tests pass (owner decision, 2026-12-23).
-- Test results: 711 unit, integration and security tests and 60 browser tests pass.
-- Everything up to `feature/phase-17-pwa-mobile` is on GitHub.
+- Test results: 732 unit, integration and security tests and 60 browser tests pass.
+- Everything up to `feature/phase-17-pwa-mobile` is on GitHub. Phase 18 is on `feature/phase-18-production-readiness`, only on this computer.
+- Nothing is deployed. The move to a server was rehearsed in temporary containers: `docs/DEPLOYMENT.md`.
 - Phase 16, Global Search and AI, is postponed by the owner.
 
 ## Waiting on the owner
 
 - Try the app and verify the phases above.
+- Decide on the choices under "Before moving" in `docs/DEPLOYMENT.md`.
 
 ## Open questions
 
@@ -53,4 +55,8 @@ Last updated: 2026-12-29
 - People cannot change their own display name; an administrator can.
 - Two-step setup shows a key to type or a link to tap, not a QR code.
 - Real email needs SMTP settings. In development, messages are files in `outbox/`.
-- Backups cover the local database only, are not scheduled, and do not copy files.
+- Backups are not encrypted. On the server a timer must be set by hand, and nothing reports a failed backup.
+- Not rehearsed: a real server restart, a real Cloudflare Tunnel, a real mail server, real phones, and PostgreSQL on another computer with encryption.
+- Cloudflare's free plan accepts at most 100 MB per upload, so larger videos can only be added at home.
+- All notes are loaded at once. With thousands of notes the page gets slower.
+- The security audit was done by the developer, not by someone independent.

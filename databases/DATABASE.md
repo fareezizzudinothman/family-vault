@@ -18,7 +18,7 @@ Patches refer to `iprfamily_vault` by name, so keep `DB_USER` at that value.
 
 1. `npm run setup:env`
 2. `npm run db:up`. On an empty volume, `databases/scripts/init/01-app-role.sh` creates the app login. It creates no tables.
-3. Apply the files in `patches/pending/` in number order.
+3. `npm run db:apply -- --new` applies all patches to the empty database, after you type its name.
 
 Passwords are set when the volume is first created. Changing them in `.env` later does not change them in PostgreSQL.
 
@@ -29,7 +29,7 @@ npm run db:backup
 npm run db:apply -- 0001_core_foundation
 ```
 
-The script shows the file and asks you to type its name. Each patch is one transaction, so a failure changes nothing. Applying the same patch twice fails safely.
+The script uses the database in `.env`, shows its address and the file, and asks you to type the name of the patch. Each patch is one transaction, so a failure changes nothing. Applying the same patch twice fails safely.
 
 To undo it: `npm run db:apply -- 0001_core_foundation --rollback`. A rollback can delete data.
 
@@ -53,11 +53,16 @@ During development, Claude Code applies patches to the local database. Productio
 
 ## Backup and restore
 
-`npm run db:backup` writes a dump to `backups/`, which Git ignores. Files in `storage/` need a separate copy.
+- `npm run db:backup`: only the database, as a file in `backups/`. Quick, for use before a patch.
+- `npm run backup`: the database and all files. `npm run backup:check` restores the newest one to a temporary place, compares it and removes it again.
+- `npm run restore -- <backup folder> <new database> <new folder>`: restores next to the current data, never over it.
 
-Restore into a new database, check it, and only then decide whether to switch:
+Everything about backups, also for the server: `docs/deployment/BACKUP_AND_RECOVERY.md`. Git ignores `backups/`.
+
+A file made with `npm run db:backup` is restored by hand, into a new database:
 
 ```bash
 docker compose exec postgres createdb -U family_vault_owner pdb_restored
 docker compose exec -T postgres pg_restore --exit-on-error -U family_vault_owner -d pdb_restored < databases/backups/<file>.dump
+docker compose exec postgres psql -U family_vault_owner -d pdb_restored -c 'REVOKE ALL ON DATABASE pdb_restored FROM PUBLIC; GRANT CONNECT ON DATABASE pdb_restored TO iprfamily_vault'
 ```

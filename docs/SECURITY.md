@@ -1,5 +1,18 @@
 # Security
 
+## Final audit (Phase 18, 2026-12-30)
+
+- **Every route is checked.** A test reads the routes from the running app and fails if one is missing in the security lists. When it was added, it found seven routes that nobody had listed. All of them were already protected.
+- **Families are separate.** In a temporary copy, the administrator of one family tried every route with an address of a record, with 110 records of another family: 20,350 requests. None succeeded, and the other family's data was unchanged.
+- **Database.** Links between tables compare families where possible. The rest is checked by `npm run verify`. The app's account is not a superuser, cannot change tables, and cannot change or delete the activity log.
+- **SQL.** Every place where text is put into a query was read again: only constants from the code, never input.
+- **Packages.** `npm audit` reports nothing. One development tool was updated for a moderate problem that never reached the app.
+- **Behind Nginx.** Pretended addresses are ignored: six wrong passwords from faked addresses counted as one visitor and were blocked. Cookies are Secure with the `__Host-` prefix. Nginx keeps no private file on its disk and logs no search words.
+- **Server container.** No capabilities, read-only, not root, limited memory and processes. It never receives the password of the database owner. It shares the network of the server and listens only on `127.0.0.1`.
+- **Backups** are readable only by the user who made them, and are not encrypted. See `docs/deployment/BACKUP_AND_RECOVERY.md`.
+
+This was done by the same developer that wrote the app. Nobody independent has tested it yet.
+
 ## Settings
 
 - Only a Super Admin can change them by default, because they affect the server.
@@ -120,7 +133,7 @@
 ## Foundation (Phase 01)
 
 - Database: parameterized queries, an app login that cannot change the schema, 15-second query limit.
-- HTTP: Helmet headers, a content security policy without inline scripts, no framing, 300 API requests per minute per IP, 100 KB JSON limit.
+- HTTP: Helmet headers, a content security policy without inline scripts, no framing (`X-Frame-Options: DENY` too), 300 API requests per minute per IP, 100 KB JSON limit.
 - API responses are marked `no-store`.
 - Errors shown to users are generic and carry a request ID. Details go to the server log.
 - Logs leave out headers, bodies and query strings.

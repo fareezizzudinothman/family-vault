@@ -33,7 +33,7 @@ Set up this project for local development. Read CLAUDE.md, README.md and docs/PR
 6. Ask the owner: start fresh, or bring data from the old device? Recommend starting fresh unless real family data was entered there.
    - **Fresh:** continue with step 7.
    - **Bring data:** read the section below before starting the database.
-7. Run `npm run db:up`. Then apply every patch in `databases/patches/pending/` in order, for example `echo 0001_core_foundation | npm run db:apply -- 0001_core_foundation`. Stop at the first error.
+7. Run `npm run db:up`. Then create the tables: `echo pdb | npm run db:apply -- --new`. It refuses a database that already has tables.
 8. Run `npx playwright install --with-deps chromium`. It may need the owner's sudo password; then the owner runs it.
 9. Run `npm test` and `npm run test:e2e`. CLAUDE.md says how many tests should pass. Report failures; do not hide them.
 10. Start the app: `docker compose --profile app up -d --build --wait app`.
@@ -46,10 +46,9 @@ Set up this project for local development. Read CLAUDE.md, README.md and docs/PR
 The owner copies these privately, for example with an encrypted USB stick, and never through GitHub, email or chat:
 
 - `.env`. It must be the old one: it holds the key that two-step login needs. Put it in place before step 4, which then keeps its values.
-- The newest file from `databases/backups/`, made with `npm run db:backup` on the old device.
-- The whole `storage/` folder.
+- The newest folder `family_vault_full_…` from `databases/backups/`, made with `npm run backup` on the old device. It holds the database and all files.
 
-Restore the backup as described in `databases/DATABASE.md`: into a separate database, then check it. Do not apply the patches to a restored database that already has them. Ask the owner before switching to it, and before deleting anything.
+Build the app first (`docker compose --profile app build app`), then restore: `npm run restore -- <backup folder> pdb_restored storage-restored`. It checks everything and says which two settings in `.env` switch to it. Do not apply patches to it. Ask the owner before switching, and before deleting anything.
 
 **Email (optional)**
 

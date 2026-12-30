@@ -224,6 +224,62 @@ const ROUTES: [method: 'get' | 'post' | 'patch' | 'put' | 'delete', path: string
   ['post', `/api/documents/${SOME_ID}/restore`],
 ];
 
+/** Every role may use these unless an administrator takes it away. */
+const READABLE: typeof ROUTES = [
+  ['get', '/api/members'],
+  ['get', '/api/members/tree'],
+  ['get', `/api/members/${SOME_ID}`],
+  ['get', `/api/members/${SOME_ID}/photo`],
+  ['get', '/api/gallery'],
+  ['get', `/api/gallery/${SOME_ID}`],
+  ['get', `/api/gallery/${SOME_ID}/original`],
+  ['get', `/api/gallery/${SOME_ID}/preview`],
+  ['get', `/api/gallery/${SOME_ID}/thumbnail`],
+  ['get', '/api/gallery/albums'],
+  ['get', `/api/gallery/albums/${SOME_ID}`],
+  ['get', '/api/calendar'],
+  ['get', '/api/calendar/events'],
+  ['get', `/api/calendar/events/${SOME_ID}`],
+  ['put', `/api/gallery/${SOME_ID}/favourite`],
+  ['delete', `/api/gallery/${SOME_ID}/favourite`],
+  ['get', '/api/notes'],
+  ['get', `/api/notes/${SOME_ID}`],
+  ['put', `/api/notes/${SOME_ID}/favourite`],
+];
+
+/** Everyone with an account may use these. The answer depends on what the person may see. */
+const LOGIN_ONLY: typeof ROUTES = [
+  ['get', '/api/reminders'],
+  ['put', '/api/reminders/settings'],
+  ['post', '/api/reminders/hide'],
+  ['post', '/api/reminders/show-all'],
+  ['get', '/api/dashboard'],
+  ['get', '/api/auth/sessions'],
+  ['delete', `/api/auth/sessions/${SOME_ID}`],
+  ['post', '/api/auth/password/change'],
+  ['post', '/api/auth/mfa/setup'],
+  ['post', '/api/auth/mfa/confirm'],
+  ['post', '/api/auth/mfa/disable'],
+];
+
+/** Works without a login, on purpose. Keep this list as short as possible. */
+const PUBLIC: typeof ROUTES = [
+  ['get', '/api/health/live'],
+  ['get', '/api/health/ready'],
+  ['get', '/api/settings/public'],
+  ['get', '/api/settings/logo'],
+  ['get', '/api/auth/session'],
+  ['post', '/api/auth/login'],
+  ['post', '/api/auth/login/mfa'],
+  ['post', '/api/auth/logout'],
+  ['post', '/api/auth/password/forgot'],
+  ['post', '/api/auth/password/reset'],
+  ['post', '/api/invitations/lookup'],
+  ['post', '/api/invitations/accept'],
+  ['get', '/sw.js'],
+  ['get', '/version.json'],
+];
+
 describe('every protected route', () => {
   it.each(ROUTES)('%s %s needs a login and a permission', async (method, path) => {
     expect((await request(f.test.app)[method](path)).status).toBe(401);
@@ -232,37 +288,70 @@ describe('every protected route', () => {
   });
 });
 
-describe('routes every role may read by default', () => {
-  it.each([
-    '/api/members',
-    '/api/members/tree',
-    `/api/members/${SOME_ID}`,
-    `/api/members/${SOME_ID}/photo`,
-    '/api/gallery',
-    `/api/gallery/${SOME_ID}`,
-    `/api/gallery/${SOME_ID}/original`,
-    `/api/gallery/${SOME_ID}/preview`,
-    `/api/gallery/${SOME_ID}/thumbnail`,
-    '/api/gallery/albums',
-    `/api/gallery/albums/${SOME_ID}`,
-    '/api/calendar',
-    '/api/calendar/events',
-    `/api/calendar/events/${SOME_ID}`,
-  ])('%s needs a login and the view permission', async (path) => {
-    expect((await request(f.test.app).get(path)).status).toBe(401);
+describe('routes every role may use by default', () => {
+  it.each(READABLE)('%s %s needs a login and the view permission', async (method, path) => {
+    expect((await request(f.test.app)[method](path)).status).toBe(401);
     const child = await f.person('child', {
-      deny: ['members.view', 'gallery.view', 'calendar.view'],
+      deny: ['members.view', 'gallery.view', 'calendar.view', 'notes.view'],
     });
-    expect((await child.as.get(path)).status).toBe(403);
+    expect((await child.as[method](path)).status).toBe(403);
   });
 
-  it.each([
-    ['get', '/api/reminders'],
-    ['put', '/api/reminders/settings'],
-    ['post', '/api/reminders/hide'],
-    ['post', '/api/reminders/show-all'],
-  ] as const)('%s %s needs a login', async (method, path) => {
+  it.each(LOGIN_ONLY)('%s %s needs a login', async (method, path) => {
     expect((await request(f.test.app)[method](path)).status).toBe(401);
+  });
+});
+
+interface Layer {
+  match: (path: string) => false | { path: string };
+  route?: { path: string; methods: Record<string, boolean> };
+  handle: { stack?: Layer[] };
+}
+
+describe('the lists above', () => {
+  /** All routes that the app really has, found by looking into Express. */
+  const routesIn = (stack: Layer[]): { layer: Layer; method: string }[] =>
+    stack.flatMap((layer) =>
+      layer.route
+        ? Object.keys(layer.route.methods).map((method) => ({ layer, method }))
+        : routesIn(layer.handle.stack ?? []),
+    );
+  /** The route that answers this address, found in the same order as Express does. */
+  const answering = (stack: Layer[], method: string, path: string): Layer | undefined => {
+    for (const layer of stack) {
+      const match = layer.match(path);
+      if (!match) continue;
+      if (layer.route) {
+        if (layer.route.methods[method]) return layer;
+      } else if (layer.handle.stack) {
+        const rest = path.slice(match.path.length) || '/';
+        const found = answering(layer.handle.stack, method, rest);
+        if (found) return found;
+      }
+    }
+    return undefined;
+  };
+
+  it('contain every route of the app, so none can be forgotten', () => {
+    const { stack } = f.test.app.router as unknown as { stack: Layer[] };
+    const covered = new Set<string>();
+    const known = new Map<Layer, number>();
+    const all = routesIn(stack);
+    all.forEach(({ layer }) => known.set(layer, known.get(layer) ?? known.size));
+    const unknown: string[] = [];
+    for (const [method, path] of [...ROUTES, ...READABLE, ...LOGIN_ONLY, ...PUBLIC]) {
+      const layer = answering(stack, method, path);
+      if (layer) covered.add(`${known.get(layer)} ${method}`);
+      else unknown.push(`${method} ${path}`);
+    }
+    expect(all.length).toBeGreaterThan(200);
+    expect(unknown).toEqual([]);
+    const forgotten = all
+      .filter(({ layer, method }) => !covered.has(`${known.get(layer)} ${method}`))
+      .map(({ layer, method }) => `${method} ${layer.route!.path}`);
+    // The Emergency page answers these two itself, before the shared ones, to log each visit.
+    // One more entry here is a route that is missing in the lists.
+    expect(forgotten).toEqual(['get /', 'get /:id']);
   });
 });
 

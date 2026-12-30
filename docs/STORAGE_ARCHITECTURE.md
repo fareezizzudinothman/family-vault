@@ -26,7 +26,7 @@ The app refuses to start if the storage root overlaps the public `apps/frontend/
 - `moveFile()` and `undoMove()`: move an upload to its folder, or back when saving fails.
 - Documents are stored in `documents/`. The folder follows the category at the time of upload; later category changes do not move files.
 - Versions are separate files. Trash is a mark in the database; files stay in place until someone deletes the document for good.
-- If the server stops in the moment between moving a file and saving its record, the file stays without a record. Nothing removes such files automatically.
+- If the server stops in the moment between moving a file and saving its record, the file stays without a record. `npm run verify` lists such files; nothing removes them automatically.
 
 ## Built in Phase 07
 
@@ -34,16 +34,18 @@ The app refuses to start if the storage root overlaps the public `apps/frontend/
 - Videos: the original in `media/videos/`. The browser draws the thumbnail, because the server cannot decode videos.
 - `getFile()` can read part of a file, which video players need.
 
-## Not built yet
+## Built in Phase 18
 
-- A check that compares files with their records (Phase 18).
+- `npm run verify` compares every file with its record: missing, damaged (size and SHA-256) and unused files. It only reads. Code: `apps/backend/src/modules/integrity/`.
+- Unused files are reported but never deleted.
+- Backups contain the storage folder, without `temp/`.
 
 ## Where the folder is
 
 The default is `storage/` in the project folder. The app cannot change it (owner decision, 2026-12-28; a setting for this existed before).
 
-- In the container: the left side of `./storage:/data/storage` in `docker-compose.yml`. `/data/storage` is only its name inside the container.
-- With `npm run dev`: `STORAGE_ROOT` in `.env`.
+- `STORAGE_ROOT` in `.env`, for the container, `npm run dev` and backups. Inside the container the folder is called `/data/storage`.
+- On the server: a full path such as `/opt/family-vault/storage`.
 
 To use another folder, stop the app, copy everything in `storage/` there, change the setting, start the app and check that files open. Keep the old folder until then.
 

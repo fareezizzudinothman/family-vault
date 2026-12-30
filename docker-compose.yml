@@ -82,7 +82,7 @@ services:
     ports:
       - '127.0.0.1:${PORT:-3100}:3100'
     volumes:
-      - ./storage:/data/storage
+      - ${STORAGE_ROOT:-./storage}:/data/storage
 
 volumes:
   postgres_data:
