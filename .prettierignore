@@ -1,9 +1,0 @@
-node_modules
-dist
-coverage
-storage
-outbox
-test-results
-playwright-report
-package-lock.json
-CLAUDE.md

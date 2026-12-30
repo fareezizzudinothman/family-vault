@@ -11,5 +11,3 @@ Code: `apps/frontend/src/js/components/upload/`.
 - It also has the camera button on phones: skill `camera-upload`.
 - `uploadProgress()` gives a bar: `step(index, total, message)` and `end(message)`.
 - It only helps choosing. The server decides which files are accepted: see the `upload-document` and `upload-media` skills.
-
-Tests: `npm run test:e2e -- gallery documents`.

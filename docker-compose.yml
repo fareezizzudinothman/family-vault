@@ -1,51 +1,29 @@
-# Local development only. Production deployment is documented separately.
+# This computer. The server uses docker-compose.prod.yml.
 name: family-vault
 
 services:
   postgres:
     image: postgres:17-alpine
     restart: unless-stopped
+    # Accounts and passwords. Created by `npm run setup`.
+    env_file: ./databases/connection/database.conf
     environment:
-      POSTGRES_DB: ${DB_NAME:-pdb}
-      POSTGRES_USER: ${DB_OWNER_USER:-family_vault_owner}
-      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?run npm run setup:env first}
-      APP_DB_USER: ${DB_USER:-iprfamily_vault}
-      APP_DB_PASSWORD: ${DB_PASSWORD:?run npm run setup:env first}
+      POSTGRES_DB: pdb
+      # Only for the app.
+      APP_ENCRYPTION_KEY: ''
+      SMTP_PASSWORD: ''
     ports:
-      - '127.0.0.1:${DB_PORT:-55417}:5432'
+      - '127.0.0.1:55417:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
       # Runs once, only when the data volume is empty. Creates the app login, no tables.
-      - ./databases/scripts/init:/docker-entrypoint-initdb.d:ro
+      - ./apps/scripts/create-app-user.sh:/docker-entrypoint-initdb.d/create-app-user.sh:ro
     healthcheck:
       # -h forces TCP: the temporary server used during first-time setup is socket-only.
       test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 2s
       timeout: 5s
       retries: 30
-
-  # Automated tests only. Lives in memory, so it is fast and forgets everything when stopped.
-  postgres-test:
-    profiles: [test]
-    image: postgres:17-alpine
-    # Unsafe for real data, fine here: nothing needs to survive a crash.
-    command: ['-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off']
-    environment:
-      POSTGRES_DB: ${DB_NAME:-pdb}
-      POSTGRES_USER: ${DB_OWNER_USER:-family_vault_owner}
-      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?run npm run setup:env first}
-      APP_DB_USER: ${DB_USER:-iprfamily_vault}
-      APP_DB_PASSWORD: ${DB_PASSWORD:?run npm run setup:env first}
-    ports:
-      - '127.0.0.1:${TEST_DB_PORT:-55419}:5432'
-    tmpfs: ['/var/lib/postgresql/data']
-    volumes:
-      - ./databases/scripts/init:/docker-entrypoint-initdb.d:ro
-    healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
-      interval: 1s
-      timeout: 5s
-      retries: 60
 
   # Optional: run the app in a container too, with `docker compose --profile app up`.
   app:
@@ -63,26 +41,22 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+    env_file: ./databases/connection/database.conf
     environment:
+      # The app never receives the password of the database owner.
+      POSTGRES_PASSWORD: ''
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: 3100
-      APP_URL: ${APP_URL:-http://localhost:3100}
-      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?run npm run setup:env first}
       # The development outbox does not work in production mode.
       MAIL_DRIVER: none
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_NAME: ${DB_NAME:-pdb}
-      DB_SCHEMA: ${DB_SCHEMA:-family_vault}
-      DB_USER: ${DB_USER:-iprfamily_vault}
-      DB_PASSWORD: ${DB_PASSWORD:?run npm run setup:env first}
       STORAGE_ROOT: /data/storage
-      MAX_FILE_SIZE: ${MAX_FILE_SIZE:-52428800}
     ports:
-      - '127.0.0.1:${PORT:-3100}:3100'
+      - '127.0.0.1:3100:3100'
     volumes:
-      - ${STORAGE_ROOT:-./storage}:/data/storage
+      - ./storage:/data/storage
 
 volumes:
   postgres_data:

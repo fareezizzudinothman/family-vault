@@ -5,7 +5,7 @@ description: Change or debug Family Vault family member profiles, including phon
 
 # Family members
 
-Code: `apps/backend/src/modules/members/`, `apps/frontend/src/pages/members.page.js`. API: `docs/api/members.md`. Table: `family_members`.
+Code: `apps/backend/src/modules/members/`, `apps/frontend/src/pages/members.page.js`. Table: `family_members`.
 
 A member is a person in the family. A user is a login. A member may be linked to one user, but does not need one.
 
@@ -20,6 +20,4 @@ A member is a person in the family. A user is a login. A member may be linked to
 
 ## Add a field
 
-SQL patch (see `database-patch`), then `memberSchema`, the three queries in `members.repository.ts`, `detailFields` and `facts` in `members.page.js`, and a test.
-
-Tests: `npm test -- integration/members.test.ts`.
+SQL patch (see `database-patch`), then `memberSchema`, the three queries in `members.repository.ts`, and `detailFields` and `facts` in `members.page.js`.

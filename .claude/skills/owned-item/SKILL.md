@@ -11,5 +11,3 @@ Shared by property, assets, savings, loans, commitments, contacts, emergency inf
 - `apps/backend/src/modules/records/owned-items.routes.ts`: `ownedItemRoutes(items, schema, { view, manage })`.
 - `apps/frontend/src/js/services/items.service.js`: `itemService(address)`.
 - `apps/frontend/src/js/components/owned-item/owned-item.js`: `editPage()` for the form in steps, `itemParts()` for the buttons, records, photos and documents of a page, and fields such as `amount()` and `day()`.
-
-Tests: `npm test -- property finances`.

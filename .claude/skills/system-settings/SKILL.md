@@ -11,6 +11,4 @@ Code: `apps/backend/src/modules/settings/`, `apps/frontend/src/pages/settings.pa
 - To add a setting: extend `settingsSchema` and `defaultSettings`, then the page. No patch is needed; saved rows without it use the default.
 - `publicSettings()` is readable without a login. Never put anything private there.
 - Needs `settings.manage`, which only a Super Admin has by default.
-- Passwords, SMTP and database settings stay in `.env`.
-
-Tests: `npm test -- integration/settings.test.ts`, `npm run test:e2e -- settings`.
+- Passwords, SMTP and database settings stay in `databases/connection/database.conf`.

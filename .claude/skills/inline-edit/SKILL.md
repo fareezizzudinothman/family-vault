@@ -10,5 +10,3 @@ description: Let people change a short text where it stands in Family Vault, suc
 - `onSave(text)` saves and draws the page again. An error it throws is shown below the field.
 - The API expects all fields of a record with its version, so send the others unchanged (`saveCaption` in `gallery.page.js`).
 - For more than one field use a drawer.
-
-Test: `npm run test:e2e -- gallery`.

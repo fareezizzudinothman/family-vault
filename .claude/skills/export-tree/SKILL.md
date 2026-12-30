@@ -12,5 +12,3 @@ Code: `apps/frontend/src/js/utils/export-image.js`. Everything happens in the br
 - Pictures must be data URLs. A saved SVG cannot load anything from the server.
 - `data-width` and `data-height` on the SVG give its size without zoom.
 - Exports are limited to 8000 pixels per side, because browsers fail on larger canvases.
-
-Tests: `npm test -- unit/family-tree.test.ts -t PDF`, `npm run test:e2e -- tree`.

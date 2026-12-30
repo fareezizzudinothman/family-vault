@@ -11,5 +11,3 @@ Code: `apps/backend/src/modules/invitations/`, `apps/frontend/src/pages/invite.p
 - The link is shown to the inviter once, so it can be shared without email.
 - A link stops working if it was withdrawn, or the inviter was deactivated or can no longer give that role.
 - An email address can have only one account in the whole installation.
-
-Tests: `npm test -- integration/invitations.test.ts`.

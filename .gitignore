@@ -1,16 +1,12 @@
 node_modules/
 dist/
-coverage/
-test-results/
-playwright-report/
 *.log
 .DS_Store
 
-# Secrets
+# Secrets: the settings file with the passwords
+*.conf
 .env
 .env.*
-!.env.example
-!.env.production.example
 *.pem
 *.key
 
@@ -21,8 +17,7 @@ outbox/
 storage/*
 !storage/.gitkeep
 /storage-*/
-databases/backups/*
-!databases/backups/.gitkeep
+databases/backups/
 
 # Other files that could hold secrets or family data
 *.dump
@@ -33,7 +28,7 @@ databases/backups/*
 *.tar
 *.tar.gz
 *.tgz
-# Database exports in the main folder. Patches in databases/ are not affected.
+# Database exports in the main folder
 /*.sql
 /apps/storage/
 secrets*.json

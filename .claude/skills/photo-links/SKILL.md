@@ -13,5 +13,3 @@ Rules:
 - Whoever cannot see a private photo or document is not told about it, and saving their choice does not remove it. So always pass what `list()` returned to `replace()`.
 - Photos in the trash are not shown.
 - Photos added from the panel are visible to the whole family.
-
-Tests: "neither reveals nor removes" in `apps/tests/integration/property.test.ts`, and the same for documents in the insurance and vehicle tests.

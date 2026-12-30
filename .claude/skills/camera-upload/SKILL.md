@@ -11,5 +11,3 @@ Code: `cameraButton()` in `apps/frontend/src/js/components/upload/upload.js`.
 - The photo is put into the normal field and a `change` event follows, so the form needs nothing else. With `multiple` it is added to the others, otherwise it replaces the file.
 - It asks for JPEG, so iPhones do not send HEIC.
 - Shown only with `pointer: coarse`. Computers open a file window instead of a camera.
-
-Tests: `npm run test:e2e -- app.spec`.

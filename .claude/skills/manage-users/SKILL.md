@@ -5,7 +5,7 @@ description: Change or debug Family Vault accounts, roles, activation and the Ac
 
 # Manage users
 
-Code: `apps/backend/src/modules/users/`, `apps/frontend/src/pages/people.page.js`. API: `docs/api/users.md`.
+Code: `apps/backend/src/modules/users/`, `apps/frontend/src/pages/people.page.js`.
 
 - First account: `npm run user:create`. Everyone else joins through the `invite-member` function.
 - Accounts are deactivated, never deleted.
@@ -17,5 +17,3 @@ Code: `apps/backend/src/modules/users/`, `apps/frontend/src/pages/people.page.js
 - A family always keeps one active Super Admin.
 - Every query includes `family_id`. An ID from another family gives 404, not 403.
 - Record every change with `recordAudit` in the same transaction.
-
-Tests: `npm test -- integration/users.test.ts apps/tests/security/authorization.test.ts`.

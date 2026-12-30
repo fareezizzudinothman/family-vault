@@ -12,4 +12,3 @@ description: Change or debug adding photos and videos in Family Vault, including
 - Video thumbnails come from the browser (`apps/frontend/src/js/utils/video-poster.js`). A browser that cannot play the video makes none.
 - HEIC is refused because sharp cannot decode it.
 - Limits: `maxFileSizeMb` for photos, `maxVideoSizeMb` for videos, in Settings.
-- `apps/tests/fixtures/clip.webm` is a generated two-second clip.

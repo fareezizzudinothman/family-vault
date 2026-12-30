@@ -10,5 +10,3 @@ Code: `CommitmentsService` in `apps/backend/src/modules/finances/`, `KINDS.commi
 - `dueOn` comes from the newest payment, even when that has no next date, or else from the commitment. Nothing is due after `endsOn`.
 - The page fills in the next date with `addMonths()`, which keeps to the last day of short months.
 - Amounts are spread over months with `MONTHS_BETWEEN`.
-
-Tests: `npm test -- finances loans`, `npm run test:e2e -- finances`.

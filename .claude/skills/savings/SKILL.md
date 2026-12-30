@@ -11,5 +11,3 @@ Code: `SavingsService` in `apps/backend/src/modules/finances/`, `KINDS.savings` 
 - The newest balance by date counts, or else what was paid in.
 - Only the last 4 digits of an account number can be saved: checked by the API and by the database.
 - A new field goes in a patch, the schema, `SAVING_COLUMNS`, the `SAVINGS` query, `savingSchema` and the form.
-
-Tests: `npm test -- finances`.

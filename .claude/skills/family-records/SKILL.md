@@ -13,4 +13,4 @@ Shared by children, insurance, vehicles, property and finances. If the thing its
 - `apps/backend/src/utils/fields.ts`: checks for text, dates, amounts and phone numbers.
 - `apps/frontend/src/js/components/record-list.js`: `recordSection()` shows a list with add, change and delete.
 
-To add a kind: a patch for its table, a `RecordType` in the module's `*.schemas.ts`, a description in the page, a sample in its integration test and three routes in `apps/tests/security/authorization.test.ts`.
+To add a kind: a patch for its table, a `RecordType` in the module's `*.schemas.ts`, and a description in the page.

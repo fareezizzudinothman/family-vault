@@ -14,9 +14,5 @@ A person's permissions are the defaults of their role plus individual exceptions
 1. Add `'module.action': 'Plain description'` to `PERMISSIONS`. The Accounts page shows it automatically.
 2. Add it to the right roles in `ROLE_DEFAULTS`. Leave it out when unsure.
 3. Put `requirePermission('module.action')` on every route that needs it.
-4. Add each new route to `ROUTES` in `apps/tests/security/authorization.test.ts`.
+4. Try each new route without a login, without the permission, and as another family. All three must be refused.
 5. Hide links in `apps/frontend/src/js/main.js`. That is convenience only; the server decides.
-
-Tests: `npm test -- unit/permissions.test.ts apps/tests/security/authorization.test.ts`.
-
-`apps/tests/security/authorization.test.ts` reads every route from the running app. A new route must be added to one of its lists (`ROUTES`, `READABLE`, `LOGIN_ONLY` or `PUBLIC`), or the test fails. Keep `PUBLIC` as short as possible.

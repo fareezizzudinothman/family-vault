@@ -16,5 +16,3 @@ description: Check or extend the Family Vault health endpoints and System status
 3. Read the app's log for `Database health check failed`, `Database patches are missing` or `Storage health check failed`.
 
 ## Test
-
-`npm test -- integration/health.test.ts` (start `npm run test:db` first).

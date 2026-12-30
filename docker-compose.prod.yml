@@ -1,11 +1,12 @@
-# The server at home. With COMPOSE_FILE=docker-compose.prod.yml in .env, every plain
-# `docker compose` command on the server uses this file. Guide: docs/DEPLOYMENT.md.
+# The server at home. All settings are in databases/connection/database.conf, see README.md.
+# First in every terminal: export COMPOSE_ENV_FILES=databases/connection/database.conf
+# Then every plain `docker compose` command uses this file.
 # Another name than in docker-compose.yml, so that both never replace each other's containers.
 name: family-vault-server
 
 services:
   app:
-    image: family-vault:${APP_VERSION:?set APP_VERSION in .env}
+    image: family-vault:${APP_VERSION:?set APP_VERSION in databases/connection/database.conf}
     build:
       context: .
     restart: unless-stopped
@@ -35,8 +36,8 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
       TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
       API_RATE_LIMIT: ${API_RATE_LIMIT:-300}
-      APP_URL: ${APP_URL:?set APP_URL in .env}
-      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?set APP_ENCRYPTION_KEY in .env}
+      APP_URL: ${APP_URL:?set APP_URL in databases/connection/database.conf}
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?set APP_ENCRYPTION_KEY in databases/connection/database.conf}
       MAIL_DRIVER: ${MAIL_DRIVER:-none}
       MAIL_FROM: ${MAIL_FROM:-}
       SMTP_HOST: ${SMTP_HOST:-}
@@ -49,13 +50,13 @@ services:
       DB_NAME: ${DB_NAME:-pdb}
       DB_SCHEMA: ${DB_SCHEMA:-family_vault}
       DB_USER: ${DB_USER:-iprfamily_vault}
-      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in databases/connection/database.conf}
       DB_SSL: ${DB_SSL:-false}
       STORAGE_ROOT: /data/storage
     volumes:
       # Docker must not create this folder: a missing one usually means a disk is not connected.
       - type: bind
-        source: ${STORAGE_ROOT:?set STORAGE_ROOT in .env}
+        source: ${STORAGE_ROOT:?set STORAGE_ROOT in databases/connection/database.conf}
         target: /data/storage
         bind:
           create_host_path: false
@@ -63,7 +64,7 @@ services:
       driver: json-file
       options: { max-size: 10m, max-file: '5' }
 
-  # Only with COMPOSE_PROFILES=database in .env. Leave it out to use an existing PostgreSQL 17.
+  # Only with COMPOSE_PROFILES=database in the settings. Leave it out to use an existing PostgreSQL 17.
   postgres:
     profiles: [database]
     image: postgres:17-alpine
@@ -72,15 +73,15 @@ services:
     stop_grace_period: 1m
     environment:
       POSTGRES_DB: ${DB_NAME:-pdb}
-      POSTGRES_USER: ${DB_OWNER_USER:-family_vault_owner}
-      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:-}
-      APP_DB_USER: ${DB_USER:-iprfamily_vault}
-      APP_DB_PASSWORD: ${DB_PASSWORD:-}
+      POSTGRES_USER: ${POSTGRES_USER:-family_vault_owner}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      DB_USER: ${DB_USER:-iprfamily_vault}
+      DB_PASSWORD: ${DB_PASSWORD:-}
     ports:
       - '127.0.0.1:${DB_PORT:-5432}:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./databases/scripts/init:/docker-entrypoint-initdb.d:ro
+      - ./apps/scripts/create-app-user.sh:/docker-entrypoint-initdb.d/create-app-user.sh:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d postgres']
       interval: 5s

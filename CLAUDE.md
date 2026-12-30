@@ -1674,21 +1674,15 @@ Last updated: 2026-12-30
 
 ## Current State
 
-- Current phase: PHASE 18 (built and tested), the last one. PHASE 16 is postponed by the owner. Next: verification, then the owner moves the app to the server with `docs/DEPLOYMENT.md`.
+- All phases except 16 are built. PHASE 16 is postponed by the owner. Next: verification, then the owner moves the app to the server with the skill `server-setup`.
 - User verified phases: 01, 02, 03, 04, 05.
-- Built and tested, awaiting verification: 06, System Settings and Dashboard, 07, 08, 09, 10, 11, 12, 13, 14, 15, 17, 18.
-- Owner to do: try the app at http://localhost:3100. The demo login comes from `npm run demo:add`.
-- Outstanding issues: none. Never start, stop or rebuild containers while browser tests run: Chrome then cancels requests (`ERR_NETWORK_CHANGED`) and random tests fail. Limitations are in docs/PROJECT_STATUS.md.
+- Built, awaiting verification: 06, System Settings and Dashboard, 07, 08, 09, 10, 11, 12, 13, 14, 15, 17, 18.
+- There are no automated tests in the project since 2026-12-30. The last run, on the same code, passed: 732 server tests and 60 browser tests. After a change run `npm run check` and try the change in the app, also as someone without the permission. The tests are in the Git history: `git show c1bb0d2:apps/tests/...`.
+- Outstanding issues: none.
 
 ## Continuing on Another Computer
 
-The owner is moving to another laptop. On a new computer, before other work:
-
-1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-18-production-readiness`, and each phase branches from the one before.
-2. `.env`, the database and `storage/` are not in Git. If `.env` is missing, run `npm run setup:env`. Never ask for or write down the old passwords.
-3. On a new, empty database, apply all patches with `npm run db:apply -- --new`. "Applied to the local database" in the changelog means the old laptop.
-4. Run `npm test` and `npm run test:e2e`. Expected: 732 server tests and 60 browser tests pass.
-5. Start the app with `docker compose --profile app up -d --build --wait app`, then `npm run demo:add`.
+Follow README.md, "Try it yourself". The passwords are only in `databases/connection/database.conf`: never show, commit or ask for them. The database, `storage/` and the backups in `~/family-vault-backups` are not in Git either.
 
 ## Owner Decisions
 
@@ -1696,18 +1690,20 @@ These came after the master information and take priority over it where they dif
 
 - 2026-12-23: Start the next phase automatically when all tests of the current phase pass and there is no problem. This replaces the stop-and-wait rule in sections 15 to 17. A phase finished this way is marked `[x]`, not `[V]`, until the owner verifies it. Stop and ask when a test fails, a decision is needed, or something could affect existing data.
 - 2026-12-23: For every function built, add a skill named after it in `.claude/skills/<name>/SKILL.md`. Update the skill when the function changes.
-- 2026-12-23: Database `pdb`, schema `family_vault`, application user `iprfamily_vault`. The password is temporary and only in `.env`.
+- 2026-12-23: Database `pdb`, schema `family_vault`, application user `iprfamily_vault`. The password is temporary and only in `databases/connection/database.conf`.
 - 2026-12-23: Build System Settings and the Dashboard between Phase 06 and 07. Leave the app container running after development, so the owner can see it.
-- 2026-12-23: Keep made-up demo data for trying the app (`npm run demo:add`), and add samples for each new module. The interface should be lively and animated.
-- 2026-12-23: Claude Code may apply SQL patches to the local development database itself. Production is patched separately and manually during migration, so patches stay in `pending/` until then. The app itself still never runs patches.
+- 2026-12-23: The interface should be lively and animated. (The commands for demo data were removed on 2026-12-30.)
+- 2026-12-23: Claude Code may apply SQL patches to the local development database itself. Production is changed separately and manually. The app itself still never runs patches.
 - 2026-12-24: The owner asked to push the project to GitHub, to move development to another device. Keep sensitive files and the owner's email address out of it. Later pushes still need a request.
-- 2026-12-28: Interface components are in `apps/frontend/src/js/components/<name>/`: listed in `docs/ui-ux/DESIGN_SYSTEM.md`. Use them for new pages.
-- 2026-12-28: The owner rejected the metro map design as childish. The interface is a calm, professional product: warm white, charcoal, deep navy, emerald as second accent. No metaphors, cartoons, large headings or many colours. Each module has a layout that suits its content. Rules and components: `docs/ui-ux/DESIGN_SYSTEM.md`. Backend, database and data stay as they are for design work.
+- 2026-12-28: Interface components are in `apps/frontend/src/js/components/<name>/`: listed in the skill `design-system`. Use them for new pages.
+- 2026-12-28: The owner rejected the metro map design as childish. The interface is a calm, professional product: warm white, charcoal, deep navy, emerald as second accent. No metaphors, cartoons, large headings or many colours. Each module has a layout that suits its content. Rules and components: skill `design-system`. Backend, database and data stay as they are for design work.
 - 2026-12-28: The storage folder is `storage/` in the project. The setting to move it from the app was removed; this replaces "Storage path management" in section 7. Do not add it again.
 - 2026-12-28: The owner approved the premium interface and asked for more themes at the top right. Never write fixed colours in components, so every theme works.
 - 2026-12-28: The owner asked for an information button with a guideline for every function. Every page has a guide behind the Guide button; add or update it with every new or changed page (skill `guide`).
-- 2026-12-29: Backend, frontend, tests and scripts are in `apps/`; `databases/` and the Docker files stay in the main folder. This replaces the structure in section 5. `docs/` and `storage/` also stay. Details: `docs/ARCHITECTURE.md`. Keep unused files out of the project.
+- 2026-12-29: Backend, frontend and scripts are in `apps/`; `databases/` and the Docker files stay in the main folder. This replaces the structure in section 5. Keep unused files out of the project.
 - 2026-12-29: Phase 16, Global Search and AI, is not needed for now. Skip it until the owner asks for it.
+- 2026-12-30: Keep only files that the app and the database use. The owner had tests, `docs/`, coverage and everything in `databases/` except the connection removed. This replaces sections 13 and 18 and the documentation in section 16. Do not add them again without being asked. The tables are in `apps/scripts/create-tables.sql`.
+- 2026-12-30: There is no `.env`. All settings and passwords are in `databases/connection/database.conf`, which Git ignores because the repository is public.
 - Unchanged: no deploying.
 
 ## Phase Status
@@ -1736,8 +1732,9 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 ## Progress Log
 
-Newest first.
+Newest first. Files named in older entries may no longer exist; they are in the Git history.
 
+- 2026-12-30: Project cleaned up, asked for by the owner, on branch `feature/clean-structure` (from `feature/phase-18-production-readiness`). No change in the database or in what the app does. Backups moved to `~/family-vault-backups`.
 - 2026-12-30: Scanned for malware, secrets and vulnerabilities, asked for by the owner: nothing harmful found. The app image no longer contains npm and gets the newest system fixes. `feature/phase-18-production-readiness` pushed to GitHub, asked for by the owner.
 - 2026-12-30: Phase 18 built and tested on branch `feature/phase-18-production-readiness` (from `feature/phase-17-pwa-mobile`). No database patch. New: full backup, tested restore, check of files against records, setup and guides for the server. Everything was rehearsed in temporary containers; nothing was deployed.
 - 2026-12-30: The app container starts again by itself with Docker. Pushed to GitHub with Phase 17, asked for by the owner.

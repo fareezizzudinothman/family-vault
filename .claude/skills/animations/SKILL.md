@@ -14,5 +14,3 @@ Code: `apps/frontend/src/js/components/animations/animations.css`, `js/component
 - The security policy blocks `style` attributes. Set styles through `node.style`.
 
 - Animated lines need `pathLength: 1` on the path, so `draw` works for any length.
-
-Test: "nothing moves on request" in `apps/tests/e2e/insurance.spec.ts`.

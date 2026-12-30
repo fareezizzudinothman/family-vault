@@ -11,5 +11,3 @@ Code: `apps/frontend/src/js/components/drawer/`. `openDrawer({ title, content })
 - Escape and the close button close it. Pressing outside does nothing, so typed text is not lost.
 - Close it before drawing the page again.
 - Long forms belong on their own page or in a `wizard`.
-
-Tests: `npm run test:e2e -- insurance children`.

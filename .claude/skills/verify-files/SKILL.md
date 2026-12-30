@@ -12,4 +12,4 @@ description: Compare all stored files of Family Vault with their database record
 
 Code: `apps/backend/src/modules/integrity/integrity.service.ts`, used by `apps/backend/src/cli/verify.ts`.
 
-A new column that names a file must be added to `FILES` there. `integrity.test.ts` fails when a column ending in `_key` is not in its list, so keep that ending. Links between family tables that do not compare `family_id` are found by themselves.
+A new column that names a file must be added to `FILES` there. End the name of such a column in `_key`. Links between family tables that do not compare `family_id` are found by themselves.

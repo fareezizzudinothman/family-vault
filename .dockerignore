@@ -2,7 +2,9 @@
 !package.json
 !package-lock.json
 !tsconfig.json
-!apps/tsconfig.build.json
 !apps/backend
 !databases/connection
 !apps/frontend
+# Passwords and local files never go into the image.
+databases/connection/*.conf
+**/.env*

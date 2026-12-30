@@ -11,5 +11,3 @@ Code: `kinship` and `bloodName` in `apps/frontend/src/js/utils/tree-graph.js`.
 - Order of preference: blood relative, own spouse, relative's spouse, spouse's relative.
 - Without a gender, neutral words are used.
 - Half and step relatives are not told apart, because the data does not record them.
-
-Tests: `npm test -- unit/family-tree.test.ts -t kinship`.

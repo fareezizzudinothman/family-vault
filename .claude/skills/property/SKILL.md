@@ -5,7 +5,7 @@ description: Change or debug properties, owners and shares, rent, housing loans,
 
 # Property
 
-Code: `apps/backend/src/modules/property/`, `apps/frontend/src/pages/property.page.js`, `components/property-card/`. API: `docs/api/property.md`. How values and totals are worked out: `docs/modules/property.md`.
+Code: `apps/backend/src/modules/property/`, `apps/frontend/src/pages/property.page.js`, `components/property-card/`.
 
 - Properties and assets are built on `OwnedItems` (skill `owned-item`), with their own parts in `PropertyService` or `AssetService`.
 - A new column goes in a database patch, the schema, `PROPERTY_COLUMNS` (numbers also in `NUMBERS`) and a step of the form.
@@ -13,5 +13,3 @@ Code: `apps/backend/src/modules/property/`, `apps/frontend/src/pages/property.pa
 - Someone without `insurance.view` never sees the linked policy, and saving must not remove it.
 - Values, loans, rent and bills are also counted under Finances (skill `finances`).
 - The loan card is shared with vehicles: `components/loan-card/`.
-
-Tests: `npm test -- integration/property.test.ts`, `npm run test:e2e -- property`.

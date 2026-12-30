@@ -13,5 +13,3 @@ Navy is in `apps/frontend/src/css/tokens.css`, the others in `themes.css`. Logic
 - The choice is in the browser's storage under `theme`. `theme-start.js` applies it before the page is drawn, so it does not flash.
 - "Automatic" follows the Appearance setting of the administrator, and then the device.
 - A component that looks the same in every theme has a fixed colour in its CSS: use a token.
-
-Tests: `npm run test:e2e -- theme`.

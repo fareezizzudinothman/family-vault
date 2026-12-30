@@ -16,5 +16,3 @@ description: Change or debug the Family Vault family tree chart, including layou
 - Archived people stay in the tree only while they connect others.
 - `findProblems` reports doubtful dates; it does not refuse them.
 - SVG attributes hold light colours, which exports use. The stylesheet replaces them on screen. A new element needs both.
-
-Tests: `npm test -- unit/family-tree.test.ts`, `npm run test:e2e -- tree`. Look at a screenshot after layout changes; tests cannot judge readability.

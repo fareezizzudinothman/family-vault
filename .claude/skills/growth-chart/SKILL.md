@@ -11,5 +11,3 @@ description: Change or debug growth measurements and line charts in Family Vault
 - It appears from two points on. Birth measurements are the first point. Without a date of birth there is no chart.
 - Axis in months until the age of two, then in years.
 - Ages: `apps/frontend/src/js/utils/age.js`.
-
-Tests: `npm test -- unit/age.test.ts`.

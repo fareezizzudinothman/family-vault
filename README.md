@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="docs/images/hero.webp" alt="Family Vault on a computer and a phone, with the family's figures, dates and photos" width="100%">
+<img src=".github/images/hero.webp" alt="Family Vault on a computer and a phone, with the family's figures, dates and photos" width="100%">
 
 <h3>The people, papers, photos and policies of one family.<br>Private, organised, and on your own server.</h3>
 
-[Look around](#look-around) &nbsp;·&nbsp; [Privacy](#private-by-design) &nbsp;·&nbsp; [Try it](#try-it-yourself) &nbsp;·&nbsp; [Roadmap](#roadmap) &nbsp;·&nbsp; [Documentation](#documentation)
+[Look around](#look-around) &nbsp;·&nbsp; [Privacy](#private-by-design) &nbsp;·&nbsp; [Try it](#try-it-yourself) &nbsp;·&nbsp; [Roadmap](#roadmap)
 
 </div>
 
@@ -22,79 +22,79 @@ The start page shows what needs attention next, from an expiring licence to a va
 
 A profile for everyone, with contacts, closest relatives and a timeline of their life.
 
-<img src="docs/images/family.webp" alt="A family member's profile with a timeline, and the list of family members on a phone" width="100%">
+<img src=".github/images/family.webp" alt="A family member's profile with a timeline, and the list of family members on a phone" width="100%">
 
 ### Family tree
 
 Several generations with photos. Point at someone to see their ancestors and descendants, drag to look around, and save the tree as an image or PDF.
 
-<img src="docs/images/tree.webp" alt="The family tree with photos" width="100%">
+<img src=".github/images/tree.webp" alt="The family tree with photos" width="100%">
 
 ### Documents
 
 Certificates, passports and contracts, sorted by category. Search, tags, versions, expiry dates, previews, and a trash to restore from.
 
-<img src="docs/images/documents.webp" alt="The document list with its categories" width="100%">
+<img src=".github/images/documents.webp" alt="The document list with its categories" width="100%">
 
 ### Photos and videos
 
 A timeline by month, albums, favourites and a slideshow. Albums can be shared with the family or kept private.
 
-<img src="docs/images/photos.webp" alt="The photo timeline, and a single photo on a phone" width="100%">
+<img src=".github/images/photos.webp" alt="The photo timeline, and a single photo on a phone" width="100%">
 
 ### Children
 
 Growth charts, vaccinations, school records, and the first steps and first words you want to remember.
 
-<img src="docs/images/children.webp" alt="Growth charts of a child, and milestones on a phone" width="100%">
+<img src=".github/images/children.webp" alt="Growth charts of a child, and milestones on a phone" width="100%">
 
 ### Insurance
 
 All policies, who they cover, what they cost, and when to renew them. Claims and payments stay with the policy.
 
-<img src="docs/images/insurance.webp" alt="Insurance totals and cover per person, and a policy on a phone" width="100%">
+<img src=".github/images/insurance.webp" alt="Insurance totals and cover per person, and a policy on a phone" width="100%">
 
 ### Vehicles
 
 Road tax, insurance and the next service of every car, with its repairs, costs and loan.
 
-<img src="docs/images/vehicles.webp" alt="A vehicle with its service history and costs, and the list of vehicles on a phone" width="100%">
+<img src=".github/images/vehicles.webp" alt="A vehicle with its service history and costs, and the list of vehicles on a phone" width="100%">
 
 ### Property
 
 Homes and land with their owners, value, loan, rent, bills and maintenance.
 
-<img src="docs/images/property.webp" alt="A house with its value, bills and loan, and the list of properties on a phone" width="100%">
+<img src=".github/images/property.webp" alt="A house with its value, bills and loan, and the list of properties on a phone" width="100%">
 
 ### Inventory and subscriptions
 
 What is in the home, what it cost and when its warranty ends, and what every subscription costs in a year.
 
-<img src="docs/images/inventory.webp" alt="The things in a home with their value and warranty, and subscriptions on a phone" width="100%">
+<img src=".github/images/inventory.webp" alt="The things in a home with their value and warranty, and subscriptions on a phone" width="100%">
 
 ### Finances
 
 Net worth, loans and monthly costs on one page. Property, vehicles and insurance are counted by themselves.
 
-<img src="docs/images/finances.webp" alt="What a family owns, owes and pays every month, and the balance of savings on a phone" width="100%">
+<img src=".github/images/finances.webp" alt="What a family owns, owes and pays every month, and the balance of savings on a phone" width="100%">
 
 ### Contacts and emergencies
 
 Everyone the family may need to call, and one page per person with allergies, medicines and who to reach. Each visit to an emergency page is logged.
 
-<img src="docs/images/emergency.webp" alt="Emergency information of a person, and the contacts on a phone" width="100%">
+<img src=".github/images/emergency.webp" alt="Emergency information of a person, and the contacts on a phone" width="100%">
 
 ### Calendar and reminders
 
 Events, birthdays, renewals and payments in one calendar. The bell shows what to think of now, and reminder emails never contain names or details.
 
-<img src="docs/images/calendar.webp" alt="A month in the calendar, and the reminders on a phone" width="100%">
+<img src=".github/images/calendar.webp" alt="A month in the calendar, and the reminders on a phone" width="100%">
 
 ### Notes
 
 Shopping lists, recipes and plans, shared with the family or only for you.
 
-<img src="docs/images/notes.webp" alt="Notes of a family, and a checklist on a phone" width="100%">
+<img src=".github/images/notes.webp" alt="Notes of a family, and a checklist on a phone" width="100%">
 
 ### Like an app
 
@@ -104,13 +104,13 @@ Install it on a phone or computer, with its own symbol. Take photos of documents
 
 Six colour themes, each in light and dark, behind the Theme button at the top right. Everyone chooses their own.
 
-<img src="docs/images/themes.webp" alt="Two pages in the Forest and Plum themes" width="100%">
+<img src=".github/images/themes.webp" alt="Two pages in the Forest and Plum themes" width="100%">
 
 ### Day and night
 
 Light and dark, on a computer, tablet or phone. If your device asks for less motion, nothing moves.
 
-<img src="docs/images/dark.webp" alt="The start page in dark mode" width="100%">
+<img src=".github/images/dark.webp" alt="The start page in dark mode" width="100%">
 
 ## Private by design
 
@@ -122,63 +122,58 @@ Light and dark, on a computer, tablet or phone. If your device asks for less mot
 | **Extra protection where it matters** | Health records and identity, medical, financial and legal documents need their own permission.                  |
 | **A record of activity**              | Administrators can see logins and changes.                                                                      |
 
-More in [Security](docs/SECURITY.md).
-
 ## Try it yourself
 
 You need Node.js 24 or newer, Docker with Compose, and OpenSSL.
 
 ```bash
-git clone --branch feature/phase-18-production-readiness https://github.com/fareezizzudinothman/family-vault.git
+git clone --branch feature/clean-structure https://github.com/fareezizzudinothman/family-vault.git
 cd family-vault
-```
-
-```bash
 npm install
-npm run setup:env    # creates .env with random passwords; never overwrites
+npm run setup        # makes the settings file with new passwords; never overwrites
 npm run db:up        # starts PostgreSQL 17 on 127.0.0.1:55417
-npm run db:apply -- --new  # creates the tables; asks for the name of the database: pdb
+npm run db:setup     # creates the tables; asks for the name of the database: pdb
 npm run user:create  # your own login; invite others from the Accounts page
-npm run dev          # http://localhost:3100
+docker compose --profile app up -d --build --wait
 ```
 
-Database tables are never created automatically: `db:apply` is a manual step. See [databases/DATABASE.md](databases/DATABASE.md).
+Then open http://localhost:3100. For development, `npm run dev` runs the app without a container.
 
-After updating the code, run `npm run setup:env` again. It adds new settings and keeps existing values.
-
-To run the app in a container instead of `npm run dev`: `docker compose --profile app up -d --build --wait`.
-
-To look around with a made-up family, run `npm run demo:add` in a second terminal while the app is running. It prints a login.
+**Passwords** are only in `databases/connection/database.conf` on your computer. Git ignores this file: never add it. Keep a copy in a password manager.
 
 <details>
-<summary><b>More: another computer, demo data and all commands</b></summary>
+<summary><b>More: folders, commands, another computer, a server</b></summary>
 
 <br>
 
-### Continue on another computer
+### Folders
 
-The code is at https://github.com/fareezizzudinothman/family-vault. Follow [prompt.md](prompt.md): it can be given to Claude Code, and also lists every step.
-
-Git does not contain `.env`, the database, the files in `storage/` or the backups. Starting fresh needs none of them. To keep real data, copy them privately; `prompt.md` says how.
-
-### Demo data
-
-With the app running, `npm run demo:add` creates a made-up family and prints its login. `npm run demo:remove` deletes it again, and nothing else.
+| Folder                  | What is inside                                          |
+| ----------------------- | ------------------------------------------------------- |
+| `apps/backend/`         | The server                                              |
+| `apps/frontend/`        | The pages                                               |
+| `apps/scripts/`         | Setup, tables of the database, backup and restore       |
+| `databases/connection/` | Connection to PostgreSQL, and the private settings file |
+| `storage/`              | Documents and photos of the family. Never in Git        |
+| `.claude/`, `CLAUDE.md` | Instructions for Claude Code                            |
 
 ### Commands
 
-- `npm test`: unit, integration and security tests, on an in-memory test database it starts itself
-- `npm run test:coverage`: the same, failing below 80% coverage
-- `npm run test:e2e`: browser tests (first time: `npx playwright install chromium`)
-- `npm run typecheck`, `npm run lint`, `npm run format:check`: code checks
-- `npm run db:apply -- <patch>`: manually apply one SQL patch to the local database
-- `npm run backup`: save the database and all files; `npm run backup:check` proves that the newest one can be restored
+- `npm run backup`: save the database and all files in `~/family-vault-backups`; `npm run backup:check` proves that the newest one can be restored
 - `npm run restore -- <backup> <new database> <new folder>`: restore next to the current data, never over it
-- `npm run db:backup`: only the database, quick, before a patch
 - `npm run verify`: compare all stored files with their records; changes nothing
-- `npm run user:create`, `npm run user:recover`: manage logins on the server
+- `npm run user:recover`: help someone who cannot log in
+- `npm run db:apply -- <file.sql>`: change the tables; the app never does this by itself
+- `npm run check`: check the code; `npm run format`: tidy it
 - `npm run db:down`: stop the database, keeping its data
-- `npm run screenshots -- <folder>`: picture every page with made-up data; `apps/scripts/readme-images.ts` turns them into the pictures above
+
+### Continue on another computer
+
+Follow the steps above for an empty start. To keep the data, first copy `database.conf` and the newest backup privately, never through GitHub. Put the file in `databases/connection/`, leave out `db:setup` and `user:create`, and use `npm run restore`. It prints how to switch to the restored data.
+
+### On a server
+
+`docker-compose.prod.yml` is for the server. All steps, with Nginx and Cloudflare Tunnel, are in [the server guide](.claude/skills/server-setup/SKILL.md).
 
 </details>
 
@@ -207,27 +202,6 @@ Family Vault is still being built and is **not ready for production yet**.
 | Phone and tablet layouts       |                                                 |
 | Installing it as an app        |                                                 |
 
-Details: [roadmap](docs/ROADMAP.md) and [project status](docs/PROJECT_STATUS.md).
-
 ## Built with
 
-TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step. Tested with Vitest, Supertest and Playwright: 732 server tests and 60 browser tests.
-
-## Documentation
-
-<details>
-<summary><b>All documents</b></summary>
-
-<br>
-
-- [Project status](docs/PROJECT_STATUS.md) and [roadmap](docs/ROADMAP.md)
-- [Architecture](docs/ARCHITECTURE.md) and [coding conventions](docs/CODING_CONVENTIONS.md)
-- [Database](databases/DATABASE.md) and [database changelog](databases/DATABASE_CHANGELOG.md)
-- [Storage](docs/STORAGE_ARCHITECTURE.md), [security](docs/SECURITY.md), [testing](docs/TESTING_STRATEGY.md), [moving to a server](docs/DEPLOYMENT.md), [backup and recovery](docs/deployment/BACKUP_AND_RECOVERY.md)
-- Modules: [authentication](docs/modules/authentication.md), [user management](docs/modules/user-management.md), [family members](docs/modules/family-members.md), [family tree](docs/modules/family-tree.md), [documents](docs/modules/documents.md), [photos and videos](docs/modules/gallery.md), [children](docs/modules/children.md), [insurance](docs/modules/insurance.md), [vehicles](docs/modules/vehicles.md), [property and assets](docs/modules/property.md), [finances](docs/modules/finances.md), [contacts](docs/modules/contacts.md), [emergency information](docs/modules/emergency.md), [calendar](docs/modules/calendar.md), [reminders](docs/modules/reminders.md), [the app on phones](docs/modules/app.md), [notes](docs/modules/notes.md), [inventory](docs/modules/inventory.md), [subscriptions](docs/modules/subscriptions.md), [look and feel](docs/modules/look-and-feel.md), [settings and start page](docs/modules/settings.md)
-- API: [health](docs/api/health.md), [authentication](docs/api/auth.md), [users](docs/api/users.md), [members](docs/api/members.md), [documents](docs/api/documents.md), [gallery](docs/api/gallery.md), [children](docs/api/children.md), [insurance](docs/api/insurance.md), [vehicles](docs/api/vehicles.md), [property and assets](docs/api/property.md), [finances](docs/api/finances.md), [contacts](docs/api/contacts.md), [emergency](docs/api/emergency.md), [calendar](docs/api/calendar.md), [reminders](docs/api/reminders.md), [notes](docs/api/notes.md), [subscriptions](docs/api/subscriptions.md), [settings](docs/api/settings.md)
-- `.claude/skills/`: one skill per function, used by Claude Code
-- [CLAUDE.md](CLAUDE.md): the owner's master instructions
-- [Design system](docs/ui-ux/DESIGN_SYSTEM.md)
-
-</details>
+TypeScript, Node.js 24, Express 5 and PostgreSQL 17, with parameterised SQL and no ORM. The interface is plain HTML, CSS and JavaScript, without a framework or build step.

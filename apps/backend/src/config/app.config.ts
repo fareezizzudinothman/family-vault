@@ -31,7 +31,7 @@ export interface AppConfig {
 }
 
 const flag = z.enum(['true', 'false']).default('false');
-// `NAME=` in .env means "not set".
+// `NAME=` in the settings file means "not set".
 const optional = z
   .string()
   .optional()

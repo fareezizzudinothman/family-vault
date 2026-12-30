@@ -11,5 +11,3 @@ Code: `apps/frontend/src/js/core/network.js`, `showOffline()` and `start()` in `
 - Only the offline page is opened again by itself. A form is never redrawn, so nothing typed is lost.
 - `started` is false until the server has said who is logged in. Then the offline page is shown and not the login form.
 - Messages use `notice(key, text, actions)` from the toast component (skill `toast`).
-
-Tests: `npm run test:e2e -- app.spec status`.

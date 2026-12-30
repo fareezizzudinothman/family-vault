@@ -11,5 +11,3 @@ Code: `apps/frontend/src/js/components/calendar/`.
 - `gridRange(month)` gives the first and last day shown, so ask the server for that range.
 - On phones the grid only has marks. Always show an `agenda` as well: it also holds the links for screen readers.
 - Weeks start on Monday. Entries take the colour of their section with `tone`.
-
-Tests: `npm run test:e2e -- calendar`.

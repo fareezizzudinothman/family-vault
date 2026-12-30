@@ -12,4 +12,4 @@ Code: `apps/frontend/src/js/components/wizard/`. `wizard(form, steps)` divides a
 - A field refused by the server opens its step, through the `field-error` event of `form()`.
 - Use it for adding. For changing, one page with all fields is quicker.
 
-Used for a new insurance policy. Tests: `npm run test:e2e -- insurance`.
+Used for a new insurance policy.

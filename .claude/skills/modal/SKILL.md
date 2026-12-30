@@ -11,5 +11,3 @@ Code: `apps/frontend/src/js/components/modal/`.
 - `openModal({ title, content, actions })` is for other questions. Escape answers nothing.
 - ESLint refuses `window.confirm` and `window.alert`. Use this, or `toast` for messages.
 - It lives inside `#main`, so leaving the page or being logged out removes it.
-
-In browser tests: `await answer(page, 'Delete')` from `apps/tests/e2e/navigation.ts`.

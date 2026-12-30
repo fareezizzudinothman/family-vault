@@ -12,5 +12,3 @@ Code: `totp.ts`, and `beginMfaSetup`, `confirmMfaSetup`, `completeMfa`, `disable
 - Lost phone: use a recovery code, or `npm run user:recover -- --disable-mfa` on the server.
 - Secrets are encrypted with `APP_ENCRYPTION_KEY`. If that changes, codes stop working and each person must set it up again.
 - It turns on in the same transaction that saves the recovery codes. Keep it that way.
-
-Tests: `npm test -- integration/auth-mfa.test.ts apps/tests/unit/auth-crypto.test.ts`.

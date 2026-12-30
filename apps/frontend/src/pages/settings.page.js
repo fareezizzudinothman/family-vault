@@ -272,7 +272,11 @@ function databaseSection(database) {
   return card(
     'Database',
     list,
-    el('p', { class: 'muted' }, 'Change these in the .env file on the server.'),
+    el(
+      'p',
+      { class: 'muted' },
+      'Change these in databases/connection/database.conf on the server.',
+    ),
     el('button', { type: 'button', class: 'secondary', onclick: test }, 'Test connection'),
     result,
   );

@@ -11,5 +11,3 @@ Code: `apps/frontend/src/js/components/toast/`.
 - `notice(key, text, [[label, action]])` stays until `closeNotice(key)`: for the app itself, such as a lost connection.
 - Errors about a field belong in the form, not here.
 - It is shown above drawers and is read out by screen readers.
-
-In browser tests: `newestToast(page)` from `apps/tests/e2e/navigation.ts`.

@@ -11,5 +11,3 @@ Code: `apps/backend/src/modules/members/photo.ts`, `setPhoto` in `members.servic
 - Saves a 512 x 512 WebP. Drawing it again removes hidden data such as GPS coordinates. Keep that.
 - Order: save the new file, update the database, then remove the old file. If the database fails, the new file is removed.
 - Photos are served only through `/api/members/:id/photo`, after a permission check.
-
-Tests: `npm test -- integration/members.test.ts -t photos`.

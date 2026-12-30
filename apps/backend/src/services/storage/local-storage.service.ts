@@ -70,11 +70,7 @@ export class LocalStorageService {
    * Saves a file under a new random name and returns its key. The file is completed in
    * `temp` first, so a crash never leaves a half-written file under a real key.
    */
-  async saveFile(
-    directory: StorageDirectory,
-    extension: string,
-    data: Buffer,
-  ): Promise<string> {
+  async saveFile(directory: StorageDirectory, extension: string, data: Buffer): Promise<string> {
     if (!/^[a-z0-9]{1,8}$/.test(extension)) throw new Error('Invalid file extension');
     const name = `${randomUUID()}.${extension}`;
     const key = `${directory}/${name}`;
@@ -116,7 +112,11 @@ export class LocalStorageService {
       },
     });
     try {
-      await pipeline(source, meter, createWriteStream(target, { flags: 'wx', mode: 0o640, flush: true }));
+      await pipeline(
+        source,
+        meter,
+        createWriteStream(target, { flags: 'wx', mode: 0o640, flush: true }),
+      );
     } catch (error) {
       await rm(target, { force: true });
       throw error;

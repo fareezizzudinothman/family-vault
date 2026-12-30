@@ -1,10 +1,16 @@
 {
   "compilerOptions": {
     "target": "ES2024",
-    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "types": ["node"],
+    "types": [
+      "node"
+    ],
     "allowJs": true,
     "strict": true,
     "noUncheckedIndexedAccess": true,
@@ -16,7 +22,12 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "rootDir": ".",
+    "outDir": "dist",
+    "sourceMap": true
   },
-  "include": ["apps/backend", "apps/tests", "apps/scripts", "apps/*.config.ts", "databases"]
+  "include": [
+    "apps/backend/src",
+    "databases/connection"
+  ]
 }

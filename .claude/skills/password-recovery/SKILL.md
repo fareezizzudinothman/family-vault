@@ -9,8 +9,6 @@ Code: `requestPasswordReset`, `resetPassword`, `changePassword` in `apps/backend
 
 - Without email: the owner runs `npm run user:recover` on the server. Add `-- --disable-mfa` for a lost phone.
 - In development, messages are files in `outbox/`.
-- Real email: `MAIL_DRIVER=smtp`, `MAIL_FROM`, `SMTP_*` and `APP_URL` in `.env`.
+- Real email: `MAIL_DRIVER=smtp`, `MAIL_FROM`, `SMTP_*` and `APP_URL` in `databases/connection/database.conf`.
 - Links work once, for 30 minutes, at most 3 per account per hour. A fourth request is silently ignored.
 - The response never says whether an account exists.
-
-Tests: `npm test -- integration/auth-password.test.ts apps/tests/integration/mailer.test.ts`.

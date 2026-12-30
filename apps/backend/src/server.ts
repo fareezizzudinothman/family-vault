@@ -17,7 +17,9 @@ function loadConfigOrExit(): AppConfig {
   try {
     return loadAppConfig(process.env);
   } catch (error) {
-    process.stderr.write(`${(error as Error).message}\nSee .env.example.\n`);
+    process.stderr.write(
+      `${(error as Error).message}\nSee databases/connection/database.conf, made by: npm run setup\n`,
+    );
     process.exit(1);
   }
 }
@@ -54,7 +56,7 @@ if (database.status === 'down') {
 } else {
   const missing = await findMissingPatches(pool);
   if (missing.length > 0) {
-    logger.error({ missing }, 'Database patches must be applied manually: see DATABASE.md');
+    logger.error({ missing }, 'Database tables are missing: see README.md');
   }
 }
 

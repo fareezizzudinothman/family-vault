@@ -10,5 +10,3 @@ description: Show things with a date to act on in Family Vault, such as expiry, 
 - Red is late, amber is within 30 days. `dueGroups` divides into Overdue, Next 30 days and Later.
 - Used on the start page (`collectDue()`) and for the important dates of a child.
 - Sort by date before passing them.
-
-Tests: `npm test -- unit/start-page.test.ts`.

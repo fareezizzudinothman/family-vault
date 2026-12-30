@@ -11,5 +11,3 @@ Code: `addRelationship` in `apps/backend/src/modules/members/members.service.ts`
 - Derived, never stored: child, sibling. Siblings share at least one parent.
 - Refused: a link to oneself, a duplicate, a loop in the ancestors, a parent who is not older than the child, a spouse who is an ancestor.
 - Changes lock the family, so two simultaneous changes cannot form a loop.
-
-Tests: `npm test -- integration/members.test.ts -t relationships`.
