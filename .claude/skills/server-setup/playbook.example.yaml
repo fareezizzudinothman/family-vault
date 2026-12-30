@@ -1,0 +1,46 @@
+# Example of /playbooks/playbook-family-vault-app.yaml on the Ansible server.
+# cd.yml passes app_image and app_version. Change "webserver" to the name in your inventory.
+- name: Update Family Vault
+  hosts: webserver
+  gather_facts: false
+  vars:
+    # The folder on the web server with docker-compose.prod.yml and the settings file.
+    project: /opt/family-vault/app
+    app_image: ghcr.io/fareezizzudinothman/family-vault
+    app_version: latest
+    compose_env:
+      COMPOSE_ENV_FILES: databases/connection/database.conf
+      APP_IMAGE: '{{ app_image }}'
+      APP_VERSION: '{{ app_version }}'
+  tasks:
+    # Saves the database and all files first, so there is always a way back.
+    - name: Make a backup
+      ansible.builtin.command:
+        cmd: bash apps/scripts/backup.sh --keep 14
+        chdir: '{{ project }}'
+      environment: '{{ compose_env }}'
+      changed_when: true
+
+    - name: Download the new image
+      ansible.builtin.command:
+        cmd: docker compose pull app
+        chdir: '{{ project }}'
+      environment: '{{ compose_env }}'
+      changed_when: true
+
+    # Replaces the old container and waits until the new one is healthy.
+    - name: Start the new version
+      ansible.builtin.command:
+        cmd: docker compose up -d --no-build --wait app
+        chdir: '{{ project }}'
+      environment: '{{ compose_env }}'
+      changed_when: true
+
+    # Fails if the database, its tables or the storage folder are not in order.
+    - name: Verify that the app is ready
+      ansible.builtin.uri:
+        url: http://127.0.0.1:3100/api/health/ready
+      register: health
+      until: health.status == 200
+      retries: 12
+      delay: 5

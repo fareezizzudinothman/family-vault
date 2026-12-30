@@ -1704,7 +1704,8 @@ These came after the master information and take priority over it where they dif
 - 2026-12-29: Phase 16, Global Search and AI, is not needed for now. Skip it until the owner asks for it.
 - 2026-12-30: Keep only files that the app and the database use. The owner had tests, `docs/`, coverage and everything in `databases/` except the connection removed. This replaces sections 13 and 18 and the documentation in section 16. Do not add them again without being asked. The tables are in `apps/scripts/create-tables.sql`.
 - 2026-12-30: There is no `.env`. All settings and passwords are in `databases/connection/database.conf`, which Git ignores because the repository is public.
-- Unchanged: no deploying.
+- 2026-12-30: The owner works with pull requests to `main`. CI checks them, and after merging CD builds the image and lets Ansible deploy it (skill `server-setup`). Only the owner merges and turns deploying on.
+- Unchanged: Claude Code does not deploy.
 
 ## Phase Status
 
@@ -1734,6 +1735,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first. Files named in older entries may no longer exist; they are in the Git history.
 
+- 2026-12-30: `ci.yml` and `cd.yml` added, asked for by the owner, on branch `feature/ci-cd` (from `main`).
 - 2026-12-30: Branch `main` made from `feature/clean-structure`, pushed, and set as the default on GitHub, asked for by the owner.
 - 2026-12-30: Project cleaned up, asked for by the owner, on branch `feature/clean-structure` (from `feature/phase-18-production-readiness`). No change in the database or in what the app does. Backups moved to `~/family-vault-backups`.
 - 2026-12-30: Scanned for malware, secrets and vulnerabilities, asked for by the owner: nothing harmful found. The app image no longer contains npm and gets the newest system fixes. `feature/phase-18-production-readiness` pushed to GitHub, asked for by the owner.

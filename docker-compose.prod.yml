@@ -6,7 +6,8 @@ name: family-vault-server
 
 services:
   app:
-    image: family-vault:${APP_VERSION:?set APP_VERSION in databases/connection/database.conf}
+    # Built by cd.yml on GitHub. APP_VERSION is the number of a commit, or latest.
+    image: ${APP_IMAGE:-ghcr.io/fareezizzudinothman/family-vault}:${APP_VERSION:-latest}
     build:
       context: .
     restart: unless-stopped

@@ -19,14 +19,14 @@ nano databases/connection/database.conf    # APP_URL, APP_UID and APP_GID (id -u
 export COMPOSE_ENV_FILES=databases/connection/database.conf   # in every new terminal
 docker compose up -d --wait postgres       # not with an existing PostgreSQL, see below
 bash apps/scripts/apply-sql.sh --new       # all tables
-docker compose build --pull --no-cache app
-docker compose up -d --wait app
+docker compose pull app                    # the image from GHCR
+docker compose up -d --no-build --wait app
 curl http://127.0.0.1:3100/api/health/ready
 docker compose run --rm app node dist/apps/backend/src/cli/user.js create
 ```
 
 - The owner keeps a copy of `database.conf` in a password manager. It is not in the backups.
-- To take data along: leave out the line for the tables and the first login, copy a full backup privately, set `APP_ENCRYPTION_KEY` to the old value, build the app, then `bash apps/scripts/restore.sh <backup> pdb /opt/family-vault/storage`.
+- To take data along: leave out the line for the tables and the first login, copy a full backup privately, set `APP_ENCRYPTION_KEY` to the old value, pull the image, then `bash apps/scripts/restore.sh <backup> pdb /opt/family-vault/storage`.
 - The app needs HTTPS. Without it nobody can log in, except on `localhost`.
 - Set up the nightly backup: skill `database-backup`.
 
@@ -53,20 +53,17 @@ The passwords are `POSTGRES_PASSWORD` (owner) and `DB_PASSWORD` (app) from the s
 - Cloudflare can technically read the traffic, and its free plan allows 100 MB per upload. A VPN such as WireGuard or Tailscale avoids both.
 - Check afterwards: Accounts, Activity shows the real address of the visitor, not `127.0.0.1`.
 
-## New version
+## New version: CI and CD
 
-```bash
-bash apps/scripts/backup.sh && git pull && bash apps/scripts/setup.sh production
-nano databases/connection/database.conf    # APP_VERSION as in package.json
-docker compose build --pull --no-cache app
-bash apps/scripts/apply-sql.sh <file>      # only if the version brings a database change
-docker compose up -d --wait app
-```
-
-To go back: the old `APP_VERSION`, then the last line again.
+- `.github/workflows/ci.yml` checks every pull request to `main`, and `main` again after merging. It starts the app with an empty database and uses it.
+- `.github/workflows/cd.yml` starts after a successful CI on `main`. It stores the image in GHCR as `latest` and with the number of the commit. With the variable `DEPLOY_ENABLED=true` it connects through Tailscale to the Ansible server and runs `/playbooks/playbook-family-vault-app.yaml`. The needed secrets are listed at the top of the file. Example of the playbook: `playbook.example.yaml` in this folder.
+- The logs on GitHub are public. The output of Ansible stays in `~/family-vault-deploy.log` on the Ansible server.
+- Changes of tables are never part of CD. The owner runs `bash apps/scripts/apply-sql.sh <file>` on the server before merging a version that needs one.
+- The playbook does not update the files in `/opt/family-vault/app`. After a change of `docker-compose.prod.yml` or `apps/scripts/`: `git pull` there.
+- To go back: run the playbook with `-e app_version=<number of an older commit>`.
+- Actions are pinned to the number of a commit. When raising one, change the number and the version behind it.
 
 ## Changing the files
 
 - A new setting goes in `apps/scripts/settings.example`, `settings.server.example`, and `docker-compose.prod.yml`, where they are listed one by one. `docker-compose.yml` passes all of them on. The app must never receive `POSTGRES_PASSWORD`.
-- Raise `APP_VERSION` in `settings.server.example` with the version in `package.json`.
 - Rehearse in a copy in the scratch folder with another `COMPOSE_PROJECT_NAME`, ports and folders. Remove everything afterwards.

@@ -1,3 +1,4 @@
+# shellcheck shell=bash disable=SC2034 # the values are used by the scripts that load this file
 # Shared by the backup and restore scripts. Not started on its own.
 # Works for a PostgreSQL container and for a server elsewhere: the tools run in a
 # short-lived container that uses the network of this computer.
