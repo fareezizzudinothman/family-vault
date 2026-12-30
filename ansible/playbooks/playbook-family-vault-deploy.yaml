@@ -1,0 +1,260 @@
+# Installs or updates Family Vault on the web server. cd.yml runs it on the Ansible server.
+#
+# The web server must be in the group "webserver" of your inventory, for example:
+#   [webserver]
+#   web1 ansible_host=<address> ansible_user=<user with sudo>
+#
+# cd.yml fills in app_version and app_url. Everything under "vars" can be changed in the
+# inventory (group_vars/webserver.yml), without changing this public file.
+# Never write a password in this file.
+
+# PLAY 1: without this check, Ansible reports success when it finds no server at all.
+- name: Check the inventory
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Check that there is a web server in the inventory
+      ansible.builtin.assert:
+        that: groups['webserver'] | default([]) | length > 0
+        fail_msg: 'The group "webserver" is missing or empty in the inventory.'
+
+# PLAY 2: everything here happens on the web server.
+- name: Deploy Family Vault
+  hosts: webserver
+  become: true # with sudo, needed to install Docker and to write in /opt
+  gather_facts: false # done below, after the connection is verified
+  any_errors_fatal: true
+  vars:
+    # Which image to run. app_version is the number of a commit, or latest.
+    app_image: ghcr.io/fareezizzudinothman/family-vault
+    app_version: latest
+
+    # Folders on the web server.
+    project_dir: /opt/family-vault/app
+    storage_dir: /opt/family-vault/storage
+    backup_dir: /opt/family-vault/backups
+    # The user that owns these folders and runs the app: see `id -u` and `id -g`.
+    app_uid: 1000
+    app_gid: 1000
+
+    # Used only when the connection file is made for the first time.
+    app_url: '' # the address people type, such as https://vault.example.com
+    app_port: 3100
+    # database: starts a PostgreSQL container for the app. Empty: uses your own PostgreSQL.
+    database_profile: database
+    db_host: 127.0.0.1
+    db_port: 5432
+    db_name: pdb
+    db_schema: family_vault
+    db_user: iprfamily_vault
+    db_ssl: 'false'
+
+    # Names inside the project folder.
+    settings_file: databases/connection/database.conf
+    compose_file: docker-compose.prod.yml
+    # This repository on the Ansible server.
+    repository: '{{ playbook_dir }}/../..'
+
+  tasks:
+    # ---------- 1. Connection ----------
+
+    # Logs in with SSH and tries again for one minute if the server does not answer.
+    - name: Connect to the web server
+      ansible.builtin.wait_for_connection:
+        timeout: 60
+
+    # Reads the system of the server. Also proves that Python and sudo work there.
+    - name: Verify the connection and read the system
+      ansible.builtin.setup:
+
+    # ---------- 2. Docker ----------
+
+    - name: Look for Docker on the web server
+      ansible.builtin.command: docker --version
+      register: docker_found
+      changed_when: false
+      failed_when: false
+
+    - name: Look for Docker Compose on the web server
+      ansible.builtin.command: docker compose version
+      register: compose_found
+      changed_when: false
+      failed_when: false
+
+    # The role replaces other Docker packages. That could stop your other containers, so it
+    # never runs on a server that already has Docker.
+    - name: Stop if Docker is there without Docker Compose
+      ansible.builtin.assert:
+        that: docker_found.rc != 0 or compose_found.rc == 0
+        fail_msg: Docker is installed, but not Docker Compose. Install the Compose plugin yourself first.
+
+    # The Ansible Galaxy role of geerlingguy. Skipped if Docker is already there.
+    - name: Install Docker and Docker Compose
+      ansible.builtin.include_role:
+        name: geerlingguy.docker
+      when: docker_found.rc != 0
+
+    # ---------- 3. Files, made only if they do not exist ----------
+
+    - name: Look for the database connection file
+      ansible.builtin.stat:
+        path: '{{ project_dir }}/{{ settings_file }}'
+        get_checksum: false
+      register: settings
+
+    - name: Look for the Docker Compose file
+      ansible.builtin.stat:
+        path: '{{ project_dir }}/{{ compose_file }}'
+      register: compose
+
+    - name: Check that the address of the app is known
+      ansible.builtin.assert:
+        that: app_url is match('https?://')
+        fail_msg: Set app_url, such as https://vault.example.com. It is needed for the first installation.
+      when: not settings.stat.exists
+
+    - name: Create the project folders
+      ansible.builtin.file:
+        path: '{{ project_dir }}/{{ item }}'
+        state: directory
+        owner: '{{ app_uid }}'
+        group: '{{ app_gid }}'
+        mode: '0750'
+      loop: ['', databases, databases/connection, apps, apps/scripts]
+
+    # Only at the first installation. If the storage folder is missing later, a disk is probably
+    # not connected. Then the app must not start with an empty folder.
+    - name: Create the folders for the family files and the backups
+      ansible.builtin.file:
+        path: '{{ item }}'
+        state: directory
+        owner: '{{ app_uid }}'
+        group: '{{ app_gid }}'
+        mode: '0700'
+      loop: ['{{ storage_dir }}', '{{ backup_dir }}']
+      when: not settings.stat.exists
+
+    # Scripts for the first tables, backup and restore. These are part of the program and hold
+    # no settings, so they are always updated.
+    - name: Copy the scripts
+      ansible.builtin.copy:
+        src: '{{ repository }}/apps/scripts/'
+        dest: '{{ project_dir }}/apps/scripts/'
+        owner: '{{ app_uid }}'
+        group: '{{ app_gid }}'
+        mode: '0644'
+
+    # Takes the example with all settings and fills in the values listed here. The passwords
+    # are random and made now. An existing file is never opened or changed.
+    - name: Create the database connection file
+      ansible.builtin.template:
+        src: database.conf.j2
+        dest: '{{ project_dir }}/{{ settings_file }}'
+        force: false
+        owner: '{{ app_uid }}'
+        group: '{{ app_gid }}'
+        mode: '0600'
+      vars:
+        filled:
+          COMPOSE_PROFILES: '{{ database_profile }}'
+          APP_UID: '{{ app_uid }}'
+          APP_GID: '{{ app_gid }}'
+          APP_URL: '{{ app_url }}'
+          PORT: '{{ app_port }}'
+          APP_ENCRYPTION_KEY: "{{ lookup('ansible.builtin.password', '/dev/null', length=64, chars=['abcdef', 'digits']) }}"
+          DB_HOST: '{{ db_host }}'
+          DB_PORT: '{{ db_port }}'
+          DB_NAME: '{{ db_name }}'
+          DB_SCHEMA: '{{ db_schema }}'
+          DB_USER: '{{ db_user }}'
+          DB_PASSWORD: "{{ lookup('ansible.builtin.password', '/dev/null', length=48, chars=['abcdef', 'digits']) }}"
+          DB_SSL: '{{ db_ssl }}'
+          POSTGRES_PASSWORD: "{{ lookup('ansible.builtin.password', '/dev/null', length=48, chars=['abcdef', 'digits']) }}"
+          STORAGE_ROOT: '{{ storage_dir }}'
+          BACKUP_DIR: '{{ backup_dir }}'
+      no_log: true # never shows the passwords
+      when: not settings.stat.exists
+
+    # The content is docker-compose.prod.yml from the main folder of the project.
+    - name: Create the Docker Compose file
+      ansible.builtin.copy:
+        src: '{{ repository }}/docker-compose.prod.yml'
+        dest: '{{ project_dir }}/{{ compose_file }}'
+        force: false
+        owner: '{{ app_uid }}'
+        group: '{{ app_gid }}'
+        mode: '0644'
+      when: not compose.stat.exists
+
+    # With your own PostgreSQL, the random password in the new file cannot be right yet.
+    - name: Stop until the password of your own PostgreSQL is filled in
+      ansible.builtin.fail:
+        msg: >-
+          The connection file was made. Now write the real DB_PASSWORD and POSTGRES_PASSWORD in
+          {{ project_dir }}/{{ settings_file }} on the web server, and run the deployment again.
+      when: not settings.stat.exists and database_profile != 'database'
+
+    # ---------- 4. Image and container ----------
+
+    # A private image needs once on the web server: sudo docker login ghcr.io
+    - name: Download the image from GHCR
+      ansible.builtin.command:
+        cmd: 'docker pull {{ app_image }}:{{ app_version }}'
+      register: pull
+      changed_when: "'Downloaded newer image' in pull.stdout"
+      retries: 3
+      delay: 10
+      until: pull.rc == 0
+
+    # Creates the container, or replaces the old one, and waits until it is healthy. The image
+    # is ready, so nothing is built here. PostgreSQL starts first if it is part of this setup.
+    - name: Start the container
+      community.docker.docker_compose_v2:
+        project_src: '{{ project_dir }}'
+        files: ['{{ compose_file }}']
+        env_files: ['{{ settings_file }}']
+        services: [app]
+        build: never
+        pull: missing
+        wait: true
+        wait_timeout: 180
+      environment: &compose_env
+        APP_IMAGE: '{{ app_image }}'
+        APP_VERSION: '{{ app_version }}'
+
+    # ---------- 5. Verify ----------
+
+    # Asks Docker for the state and the image of the container that runs now.
+    - name: Verify that the container is healthy
+      ansible.builtin.shell:
+        cmd: >-
+          docker inspect --format '{% raw %}{{.State.Health.Status}} {{.Config.Image}}{% endraw %}'
+          "$(docker compose --env-file {{ settings_file }} -f {{ compose_file }} ps --quiet app)"
+        chdir: '{{ project_dir }}'
+      environment: *compose_env
+      register: container
+      changed_when: false
+      retries: 12
+      delay: 5
+      until: container.stdout == 'healthy ' ~ app_image ~ ':' ~ app_version
+
+    # Healthy means that the app runs. Ready means that it can also use its database, tables
+    # and storage folder.
+    - name: Ask the app if it is ready
+      ansible.builtin.uri:
+        url: 'http://127.0.0.1:{{ app_port }}/api/health/ready'
+        status_code: [200, 503]
+      register: ready
+      retries: 6
+      delay: 5
+      until: ready.status == 200 or (ready.json.data.checks.database | default('')) == 'setup_needed'
+
+    # Tables are never created or changed by a deployment. You do that yourself, see the message.
+    - name: Verify that the tables exist
+      ansible.builtin.assert:
+        that: ready.status == 200
+        success_msg: Family Vault {{ app_version }} is running and ready.
+        fail_msg: >-
+          The container is healthy, but tables are missing in the database. For a new, empty
+          database, run once on the web server: cd {{ project_dir }} && bash apps/scripts/apply-sql.sh --new

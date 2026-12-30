@@ -65,6 +65,14 @@ jobs:
       - name: Check the shell scripts
         run: shellcheck --external-sources --severity=warning apps/scripts/*.sh
 
+      # Reads the Ansible playbook for mistakes. It does not run and connects to nothing.
+      - name: Check the Ansible playbook
+        working-directory: ansible/playbooks
+        run: |
+          pipx install ansible-core==2.21.2
+          ansible-galaxy collection install -r requirements.yml -p collections
+          ansible-playbook -i 'localhost,' playbook-family-vault-deploy.yaml --syntax-check
+
       # Stops if a package that the app uses has a known serious security problem.
       - name: Check packages for known vulnerabilities
         run: npm audit --omit=dev --audit-level=high

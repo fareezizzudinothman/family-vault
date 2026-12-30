@@ -1,0 +1,10 @@
+# What the playbook needs from Ansible Galaxy. cd.yml installs it on the Ansible server,
+# only inside /opt/family-vault-deploy, so your other playbooks keep their own versions.
+roles:
+  # Installs Docker on the web server.
+  - name: geerlingguy.docker
+    version: 8.0.1
+collections:
+  # Starts the containers with Docker Compose. The role above only installs Docker.
+  - name: community.docker
+    version: 5.2.1

@@ -9,21 +9,17 @@ Claude Code never connects to the server, deploys, or changes its Nginx or Postg
 
 ## First installation
 
+The deployment does it: `ansible/playbooks/playbook-family-vault-deploy.yaml` installs Docker if it is missing, makes the folders in `/opt/family-vault`, `database.conf` with random passwords and `docker-compose.prod.yml`, and starts the app. Existing ones of these two files are never changed. The first run ends with a message that the tables are missing. Then the owner, once on the web server:
+
 ```bash
-sudo mkdir -p /opt/family-vault && sudo chown "$USER" /opt/family-vault
-git clone --branch <branch> https://github.com/fareezizzudinothman/family-vault.git /opt/family-vault/app
-mkdir -m 750 /opt/family-vault/storage; mkdir -m 700 /opt/family-vault/backups
 cd /opt/family-vault/app
-bash apps/scripts/setup.sh production      # makes databases/connection/database.conf with passwords
-nano databases/connection/database.conf    # APP_URL, APP_UID and APP_GID (id -u, id -g), STORAGE_ROOT, BACKUP_DIR
 export COMPOSE_ENV_FILES=databases/connection/database.conf   # in every new terminal
-docker compose up -d --wait postgres       # not with an existing PostgreSQL, see below
 bash apps/scripts/apply-sql.sh --new       # all tables
-docker compose pull app                    # the image from GHCR
-docker compose up -d --no-build --wait app
 curl http://127.0.0.1:3100/api/health/ready
 docker compose run --rm app node dist/apps/backend/src/cli/user.js create
 ```
+
+Afterwards run the failed job again on GitHub.
 
 - The owner keeps a copy of `database.conf` in a password manager. It is not in the backups.
 - To take data along: leave out the line for the tables and the first login, copy a full backup privately, set `APP_ENCRYPTION_KEY` to the old value, pull the image, then `bash apps/scripts/restore.sh <backup> pdb /opt/family-vault/storage`.
@@ -32,7 +28,7 @@ docker compose run --rm app node dist/apps/backend/src/cli/user.js create
 
 ## Existing PostgreSQL 17
 
-Set `COMPOSE_PROFILES=` empty, `DB_HOST` and `DB_PORT`. The owner runs once as administrator:
+Before the first deployment, set `database_profile: ''`, `db_host` and `db_port` in `group_vars/webserver.yml` of the inventory. The playbook makes the file, then stops until the real passwords are in it. The owner runs once as administrator:
 
 ```sql
 CREATE ROLE family_vault_owner LOGIN CREATEDB;
@@ -56,11 +52,14 @@ The passwords are `POSTGRES_PASSWORD` (owner) and `DB_PASSWORD` (app) from the s
 ## New version: CI and CD
 
 - `.github/workflows/ci.yml` checks every pull request to `main`, and `main` again after merging. It starts the app with an empty database and uses it.
-- `.github/workflows/cd.yml` starts after a successful CI on `main`. It stores the image in GHCR as `latest` and with the number of the commit. With the variable `DEPLOY_ENABLED=true` it connects through Tailscale to the Ansible server and runs `/playbooks/playbook-family-vault-app.yaml`. The needed secrets are listed at the top of the file. Example of the playbook: `playbook.example.yaml` in this folder.
+- `.github/workflows/cd.yml` starts after a successful CI on `main`. It stores the image in GHCR as `latest` and with the number of the commit. With the variable `DEPLOY_ENABLED=true` it connects through Tailscale to the Ansible server, downloads `ansible/` and `apps/scripts/` of the tested commit to `/opt/family-vault-deploy`, and runs the playbook. The needed secrets and the preparation are listed at the top of the file.
+- `geerlingguy.docker` only installs Docker, and never on a server that already has it, because it replaces packages and could stop other containers. `community.docker` starts the app.
+- The repository is public: no server names, addresses or passwords in `ansible/`. They belong in the inventory on the Ansible server.
 - The logs on GitHub are public. The output of Ansible stays in `~/family-vault-deploy.log` on the Ansible server.
 - Changes of tables are never part of CD. The owner runs `bash apps/scripts/apply-sql.sh <file>` on the server before merging a version that needs one.
-- The playbook does not update the files in `/opt/family-vault/app`. After a change of `docker-compose.prod.yml` or `apps/scripts/`: `git pull` there.
-- To go back: run the playbook with `-e app_version=<number of an older commit>`.
+- The playbook updates `apps/scripts/` on the web server, but not an existing `docker-compose.prod.yml` or `database.conf`. After a change of those: change them by hand, or delete the Compose file so that the next deployment makes it again.
+- The playbook makes no backup before an update. The nightly backup is the way back.
+- To go back: on the Ansible server, in `/opt/family-vault-deploy/ansible/playbooks`, run the playbook with `-e app_version=<number of an older commit>`.
 - Actions are pinned to the number of a commit. When raising one, change the number and the version behind it.
 
 ## Changing the files

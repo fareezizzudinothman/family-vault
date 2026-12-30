@@ -4,11 +4,17 @@
 # If CI fails, or for a pull request that is not merged yet, nothing here runs.
 #
 #   1. publish: builds the Docker image and stores it in GHCR, the image storage of GitHub.
-#   2. deploy:  connects to the Ansible server through Tailscale, runs the playbook, and checks
-#               that the app works. Ansible then updates the web server.
+#   2. deploy:  connects to the Ansible server through Tailscale, downloads the ansible folder of
+#               this project to /opt there, and runs the playbook, which updates the web server.
+#               Then checks that the app works.
+#
+# Once on the Ansible server, so that this user may write there:
+#   sudo mkdir /opt/family-vault-deploy && sudo chown <ANSIBLE_USER> /opt/family-vault-deploy
+# It also needs Git, Ansible (ansible-core 2.17 or newer), and SSH access to the web server.
 #
 # Settings on GitHub: Settings > Secrets and variables > Actions.
 #   Variable  DEPLOY_ENABLED        true turns deploying on. Without it, only step 1 runs.
+#   Variable  ANSIBLE_INVENTORY     inventory on the Ansible server. Without it: /etc/ansible/hosts
 #   Secret    TS_OAUTH_CLIENT_ID    Tailscale OAuth client, with the scope auth_keys and tag:ci
 #   Secret    TS_OAUTH_SECRET       its secret
 #   Secret    ANSIBLE_HOST          Tailscale name or address of the Ansible server
@@ -90,7 +96,10 @@ jobs:
     permissions:
       contents: read
     env:
-      PLAYBOOK: /playbooks/playbook-family-vault-app.yaml
+      # Where the files of this project go on the Ansible server.
+      FOLDER: /opt/family-vault-deploy
+      PLAYBOOK: playbook-family-vault-deploy.yaml
+      INVENTORY: ${{ vars.ANSIBLE_INVENTORY || '/etc/ansible/hosts' }}
       # This file stays on the Ansible server. The repository is public, so everyone can read
       # the logs on GitHub. The output of Ansible can contain names and addresses of servers.
       LOG: family-vault-deploy.log
@@ -148,20 +157,51 @@ jobs:
             ServerAliveInterval 30
           CONFIG
 
+      # Downloads the ansible folder from GitHub to /opt on the Ansible server, in exactly the
+      # version that CI has tested. Also apps/scripts and the files of the main folder, because
+      # the playbook copies the scripts and docker-compose.prod.yml to the web server.
+      # The first time it makes the copy; later it only gets what changed.
+      - name: Download the playbooks to the Ansible server
+        run: |
+          # shellcheck disable=SC2087 # the values must be filled in here, not on the server
+          ssh ansible bash -s <<REMOTE || { echo "::error::The download failed. See ~/$LOG on the Ansible server."; exit 1; }
+          exec > ~/$LOG 2>&1
+          set -e
+          cd '$FOLDER'
+          test -d .git || git clone --filter=blob:none --no-checkout '${{ github.server_url }}/${{ github.repository }}.git' .
+          git sparse-checkout set ansible apps/scripts
+          git fetch origin '$VERSION'
+          git checkout --force --detach '$VERSION'
+          REMOTE
+
+      # Installs what the playbook needs from Ansible Galaxy: the role geerlingguy.docker, which
+      # installs Docker, and the collection community.docker, which starts the containers.
+      # They go next to the playbook, so your other playbooks are not affected.
+      - name: Install the Ansible Galaxy packages
+        run: |
+          # shellcheck disable=SC2029 # the values must be filled in here, not on the server
+          ssh ansible "cd '$FOLDER/ansible/playbooks' && { ansible-galaxy role install --force -r requirements.yml -p roles && ansible-galaxy collection install -r requirements.yml -p collections; } >> ~/$LOG 2>&1" ||
+            { echo "::error::Ansible Galaxy failed. See ~/$LOG on the Ansible server."; exit 1; }
+
       # Reads the playbook without changing anything. Finds mistakes before the deployment.
       - name: Check the playbook
         run: |
           # shellcheck disable=SC2029 # the values must be filled in here, not on the server
-          ssh ansible "cd '$(dirname "$PLAYBOOK")' && ansible-playbook '$PLAYBOOK' --syntax-check > ~/$LOG 2>&1" ||
+          ssh ansible "cd '$FOLDER/ansible/playbooks' && ansible-playbook -i '$INVENTORY' '$PLAYBOOK' --syntax-check >> ~/$LOG 2>&1" ||
             { echo "::error::The playbook has a mistake. See ~/$LOG on the Ansible server."; exit 1; }
 
-      # The real deployment. The playbook can use two variables:
+      # The real deployment. Ansible connects to the web server, makes the connection file and the
+      # Docker Compose file if they do not exist, downloads the image from GHCR, starts the
+      # container, and verifies that it is healthy. It gets three values:
       #   app_image    ghcr.io/<owner>/family-vault
       #   app_version  the number of the commit, which is the tag of the image
+      #   app_url      the address of the app, only used when the connection file is made
       - name: Run the playbook
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
         run: |
           # shellcheck disable=SC2029 # the values must be filled in here, not on the server
-          ssh ansible "cd '$(dirname "$PLAYBOOK")' && ansible-playbook '$PLAYBOOK' -e 'app_image=$IMAGE' -e 'app_version=$VERSION' > ~/$LOG 2>&1" ||
+          ssh ansible "cd '$FOLDER/ansible/playbooks' && ansible-playbook -i '$INVENTORY' '$PLAYBOOK' -e 'app_image=$IMAGE' -e 'app_version=$VERSION' -e 'app_url=${APP_URL%/}' >> ~/$LOG 2>&1" ||
             { echo "::error::The deployment failed. See ~/$LOG on the Ansible server."; exit 1; }
 
       # Opens the app from the Ansible server. It must say that the app, the database and the

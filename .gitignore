@@ -1,5 +1,8 @@
 node_modules/
 dist/
+# Downloaded from Ansible Galaxy
+ansible/playbooks/roles/
+ansible/playbooks/collections/
 *.log
 .DS_Store
 
