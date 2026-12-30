@@ -1682,7 +1682,7 @@ Last updated: 2026-12-30
 
 ## Continuing on Another Computer
 
-Follow README.md, "Try it yourself". The passwords are only in `databases/connection/database.conf`: never show, commit or ask for them. The database, `storage/` and the backups in `~/family-vault-backups` are not in Git either.
+Follow README.md, "Try it yourself". The newest version is on the branch `main`, the default on GitHub. New work gets its own branch from `main`. The passwords are only in `databases/connection/database.conf`: never show, commit or ask for them. The database, `storage/` and the backups in `~/family-vault-backups` are not in Git either.
 
 ## Owner Decisions
 
@@ -1734,6 +1734,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first. Files named in older entries may no longer exist; they are in the Git history.
 
+- 2026-12-30: Branch `main` made from `feature/clean-structure`, pushed, and set as the default on GitHub, asked for by the owner.
 - 2026-12-30: Project cleaned up, asked for by the owner, on branch `feature/clean-structure` (from `feature/phase-18-production-readiness`). No change in the database or in what the app does. Backups moved to `~/family-vault-backups`.
 - 2026-12-30: Scanned for malware, secrets and vulnerabilities, asked for by the owner: nothing harmful found. The app image no longer contains npm and gets the newest system fixes. `feature/phase-18-production-readiness` pushed to GitHub, asked for by the owner.
 - 2026-12-30: Phase 18 built and tested on branch `feature/phase-18-production-readiness` (from `feature/phase-17-pwa-mobile`). No database patch. New: full backup, tested restore, check of files against records, setup and guides for the server. Everything was rehearsed in temporary containers; nothing was deployed.

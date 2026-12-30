@@ -127,7 +127,7 @@ Light and dark, on a computer, tablet or phone. If your device asks for less mot
 You need Node.js 24 or newer, Docker with Compose, and OpenSSL.
 
 ```bash
-git clone --branch feature/clean-structure https://github.com/fareezizzudinothman/family-vault.git
+git clone https://github.com/fareezizzudinothman/family-vault.git
 cd family-vault
 npm install
 npm run setup        # makes the settings file with new passwords; never overwrites
