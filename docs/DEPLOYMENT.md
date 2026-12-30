@@ -68,7 +68,7 @@ bash databases/scripts/apply-patch.sh --new
 ### 4. App
 
 ```bash
-docker compose build app
+docker compose build --pull --no-cache app
 docker compose up -d --wait app
 curl http://127.0.0.1:3100/api/health/ready
 ```
@@ -113,7 +113,7 @@ git pull
 git log -1 --format=%h                    # note it, to be able to go back
 bash apps/scripts/setup-env.sh production # adds new settings, changes none
 nano .env                                 # APP_VERSION as in package.json
-docker compose build app
+docker compose build --pull --no-cache app
 bash databases/scripts/apply-patch.sh <name>   # each new patch in the changelog, one at a time
 docker compose up -d --wait app
 ```

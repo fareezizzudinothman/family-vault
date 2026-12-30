@@ -1684,7 +1684,7 @@ Last updated: 2026-12-30
 
 The owner is moving to another laptop. On a new computer, before other work:
 
-1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-18-production-readiness` (until it is pushed: `feature/phase-17-pwa-mobile`), and each phase branches from the one before.
+1. Follow `prompt.md`. The code is on GitHub (`fareezizzudinothman/family-vault`). There is no `main` branch; the newest work is on `feature/phase-18-production-readiness`, and each phase branches from the one before.
 2. `.env`, the database and `storage/` are not in Git. If `.env` is missing, run `npm run setup:env`. Never ask for or write down the old passwords.
 3. On a new, empty database, apply all patches with `npm run db:apply -- --new`. "Applied to the local database" in the changelog means the old laptop.
 4. Run `npm test` and `npm run test:e2e`. Expected: 732 server tests and 60 browser tests pass.
@@ -1738,6 +1738,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first.
 
+- 2026-12-30: Scanned for malware, secrets and vulnerabilities, asked for by the owner: nothing harmful found. The app image no longer contains npm and gets the newest system fixes. `feature/phase-18-production-readiness` pushed to GitHub, asked for by the owner.
 - 2026-12-30: Phase 18 built and tested on branch `feature/phase-18-production-readiness` (from `feature/phase-17-pwa-mobile`). No database patch. New: full backup, tested restore, check of files against records, setup and guides for the server. Everything was rehearsed in temporary containers; nothing was deployed.
 - 2026-12-30: The app container starts again by itself with Docker. Pushed to GitHub with Phase 17, asked for by the owner.
 - 2026-12-29: `feature/phase-17-pwa-mobile` pushed to GitHub, asked for by the owner.

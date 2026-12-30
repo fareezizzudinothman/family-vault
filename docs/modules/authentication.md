@@ -12,7 +12,7 @@ npm run user:recover                    # new password without email
 npm run user:recover -- --disable-mfa   # also for a lost phone
 ```
 
-In the container: `docker compose exec app node dist/backend/src/cli/user.js create`.
+In the container: `docker compose exec app node dist/apps/backend/src/cli/user.js create`.
 
 Passwords need 12 to 128 characters, at least 5 different ones, and must not contain the name part of the email.
 

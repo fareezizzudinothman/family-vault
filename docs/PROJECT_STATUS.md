@@ -6,7 +6,7 @@ Last updated: 2026-12-30
 - Built and tested, awaiting verification: **06, Document Vault**, **System Settings and Dashboard**, **07, Photo and Video Gallery**, **08, Children Management**, **09, Insurance Management**, **10, Vehicle Management**, **11, Property and Assets**, **12, Financial Management**, **13, Contacts and Emergency**, **14, Calendar and Reminders**, **15, Notes and Household Information**, **17, PWA and Mobile Optimization** and **18, Final Security and Production Readiness**, with demo data. The owner approved the premium interface on 2026-12-28 and asked for more themes, which are built.
 - Phases advance automatically while all tests pass (owner decision, 2026-12-23).
 - Test results: 732 unit, integration and security tests and 60 browser tests pass.
-- Everything up to `feature/phase-17-pwa-mobile` is on GitHub. Phase 18 is on `feature/phase-18-production-readiness`, only on this computer.
+- Everything up to `feature/phase-18-production-readiness` is on GitHub.
 - Nothing is deployed. The move to a server was rehearsed in temporary containers: `docs/DEPLOYMENT.md`.
 - Phase 16, Global Search and AI, is postponed by the owner.
 
