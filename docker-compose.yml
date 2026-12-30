@@ -54,6 +54,8 @@ services:
       context: .
       # Only while building: on WSL, looking up names can fail in the network of the builder.
       network: host
+    # Starts again with Docker, for example after WSL was closed.
+    restart: unless-stopped
     init: true
     read_only: true
     cap_drop: [ALL]
