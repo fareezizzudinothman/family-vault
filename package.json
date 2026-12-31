@@ -1,6 +1,6 @@
 {
   "name": "family-vault",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "description": "Private family information management platform",
   "private": true,
   "type": "module",
@@ -18,10 +18,6 @@
     "db:down": "docker compose stop postgres",
     "db:setup": "bash apps/scripts/apply-sql.sh --new",
     "db:apply": "bash apps/scripts/apply-sql.sh",
-    "db:backup": "bash apps/scripts/backup.sh --database-only",
-    "backup": "bash apps/scripts/backup.sh",
-    "backup:check": "bash apps/scripts/restore.sh --check",
-    "restore": "bash apps/scripts/restore.sh",
     "verify": "tsx --env-file-if-exists=databases/connection/database.conf apps/backend/src/cli/verify.ts",
     "check": "tsc --noEmit && eslint -c apps/eslint.config.js apps databases && prettier --check apps databases",
     "format": "prettier --write apps databases"

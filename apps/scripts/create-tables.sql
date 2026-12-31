@@ -1,5 +1,5 @@
 -- All tables of Family Vault, for a new, empty database: npm run db:setup
--- The parts are the former patches 0001 to 0015, in order. Never run by the app itself.
+-- The parts are the patches 0001 to 0016, in order. Never run by the app itself.
 -- Do not change this file for a database that exists. Write a new SQL file for the change,
 -- run it with npm run db:apply, and add the same text at the end here.
 
@@ -1847,5 +1847,24 @@ GRANT SELECT, INSERT, DELETE
 
 INSERT INTO schema_patches (patch_name, description)
 VALUES ('0015_notes_household', 'Notes, subscriptions, and condition and maintenance of assets');
+
+COMMIT;
+
+-- Patch:        0016_username
+-- Purpose:      Let people log in with a username. Existing accounts have none until the person
+--               chooses one under My account; logging in with the email address keeps working.
+-- Affects:      adds the empty column username to users. Changes and deletes no data.
+-- Depends on:   0002_authentication (users)
+
+BEGIN;
+SET LOCAL search_path = family_vault;
+
+-- Without "@", so a username can never be the email address of someone else.
+ALTER TABLE users
+  ADD COLUMN username text CHECK (username ~ '^[a-z0-9][a-z0-9._-]{2,29}$'),
+  ADD CONSTRAINT users_username_key UNIQUE (username);
+
+INSERT INTO schema_patches (patch_name, description)
+VALUES ('0016_username', 'Username for logging in');
 
 COMMIT;

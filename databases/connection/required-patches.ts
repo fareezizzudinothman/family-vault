@@ -17,6 +17,7 @@ export const REQUIRED_PATCHES = [
   '0013_contacts_emergency',
   '0014_calendar_reminders',
   '0015_notes_household',
+  '0016_username',
 ] as const;
 
 /** Returns the required patches that are missing. Only reads; never changes the schema. */

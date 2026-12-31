@@ -152,15 +152,13 @@ Then open http://localhost:3100. For development, `npm run dev` runs the app wit
 | ----------------------- | ------------------------------------------------------- |
 | `apps/backend/`         | The server                                              |
 | `apps/frontend/`        | The pages                                               |
-| `apps/scripts/`         | Setup, tables of the database, backup and restore       |
+| `apps/scripts/`         | Setup, and the tables of the database                   |
 | `databases/connection/` | Connection to PostgreSQL, and the private settings file |
 | `storage/`              | Documents and photos of the family. Never in Git        |
 | `.claude/`, `CLAUDE.md` | Instructions for Claude Code                            |
 
 ### Commands
 
-- `npm run backup`: save the database and all files in `~/family-vault-backups`; `npm run backup:check` proves that the newest one can be restored
-- `npm run restore -- <backup> <new database> <new folder>`: restore next to the current data, never over it
 - `npm run verify`: compare all stored files with their records; changes nothing
 - `npm run user:recover`: help someone who cannot log in
 - `npm run db:apply -- <file.sql>`: change the tables; the app never does this by itself
@@ -169,7 +167,7 @@ Then open http://localhost:3100. For development, `npm run dev` runs the app wit
 
 ### Continue on another computer
 
-Follow the steps above for an empty start. To keep the data, first copy `database.conf` and the newest backup privately, never through GitHub. Put the file in `databases/connection/`, leave out `db:setup` and `user:create`, and use `npm run restore`. It prints how to switch to the restored data.
+Follow the steps above. This gives an empty start: the family data is not in Git.
 
 ### On a server
 

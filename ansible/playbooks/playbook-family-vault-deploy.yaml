@@ -5,10 +5,9 @@
 #     deployment/
 #       compose.yaml                      if it does not exist; later only the line "image" changes
 #       database/connection/db.env        only if it does not exist
-#       database/scripts/                 scripts for tables, backup and restore
+#       database/scripts/                 scripts for the database and its tables
 #       nginx/                            empty, as in the other projects
 #     storage/                            documents and photos of the family
-#     backups/
 #   /opt/webstack/infrastructure/nginx/conf.d/family-vault.conf   only if it does not exist
 #
 # Docker, PostgreSQL, Nginx and Cloudflare come from the homelab playbooks and are not changed.
@@ -120,27 +119,24 @@
 
     # Only at the first installation. If the storage folder is missing later, a disk is probably
     # not connected. Then the app must not start with an empty folder.
-    - name: Create the folders for the family files and the backups
+    - name: Create the folder for the family files
       ansible.builtin.file:
-        path: '{{ base_dir }}/{{ item.name }}'
+        path: '{{ base_dir }}/storage'
         state: directory
-        owner: '{{ item.owner }}'
-        group: '{{ item.owner }}'
+        owner: '1000' # the user of the app in compose.yaml
+        group: '1000'
         mode: '0700'
-      loop:
-        - { name: storage, owner: '1000' } # the user of the app in compose.yaml
-        - { name: backups, owner: '0' }
       when: not db_env.stat.exists
 
     # Part of the program, without settings, so they are always updated. You start them yourself.
-    - name: Copy the scripts for tables, backup and restore
+    - name: Copy the scripts for the database
       ansible.builtin.copy:
         src: '{{ playbook_dir }}/../../apps/scripts/{{ item }}'
         dest: '{{ deployment_dir }}/database/scripts/{{ item }}'
         owner: '{{ file_owner }}'
         group: '{{ file_owner }}'
         mode: '0644'
-      loop: [lib.sh, create-database.sh, create-tables.sql, apply-sql.sh, backup.sh, restore.sh]
+      loop: [lib.sh, create-database.sh, create-tables.sql, apply-sql.sh]
 
     # "force: false" means: an existing file is skipped, never changed. The password is random
     # and made here.

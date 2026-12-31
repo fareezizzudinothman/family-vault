@@ -19,7 +19,7 @@ export const listInvitations = async () => (await call('/invitations')).invitati
 export const invite = (email, role) => post('/invitations', { email, role });
 export const revokeInvitation = (id) => call(`/invitations/${id}`, { method: 'DELETE' });
 export const lookupInvitation = (token) => post('/invitations/lookup', { token });
-export const acceptInvitation = (token, displayName, password) =>
-  post('/invitations/accept', { token, displayName, password });
+export const acceptInvitation = (token, values) =>
+  post('/invitations/accept', { token, ...values });
 
 export const listActivity = (before) => call(`/audit${before ? `?before=${before}` : ''}`);

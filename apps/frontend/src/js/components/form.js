@@ -149,6 +149,28 @@ export function listEditor({ fields, items, itemName, onSave }) {
   }
 }
 
+/** For logging in: a username or an email address. */
+export const loginField = {
+  name: 'login',
+  label: 'Username or email',
+  autocomplete: 'username',
+  autocapitalize: 'none',
+  spellcheck: 'false',
+  maxlength: '254',
+};
+
+/** For choosing a username. */
+export const usernameField = {
+  name: 'username',
+  label: 'Username',
+  hint: '3 to 30 letters, numbers, dots, - or _. You log in with it.',
+  autocomplete: 'username',
+  autocapitalize: 'none',
+  spellcheck: 'false',
+  minlength: '3',
+  maxlength: '30',
+};
+
 export const newPasswordField = () => ({
   type: 'password',
   autocomplete: 'new-password',

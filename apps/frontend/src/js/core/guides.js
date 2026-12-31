@@ -1349,6 +1349,10 @@ export const GUIDES = [
         'A message appears when one is ready. Save your work, then press "Update now".',
       ),
       text(
+        'Username',
+        'Choose a short name to log in with and press "Save username". Your email address keeps working too.',
+      ),
+      text(
         'Change your password',
         'Enter the current and the new password, then press "Change password". Your other devices are logged out.',
       ),
@@ -1370,6 +1374,7 @@ export const GUIDES = [
     paths: ['/login'],
     title: 'Log in',
     topics: [
+      text('Username or email', 'Both work. You choose or change your username under My account.'),
       text(
         'No account yet?',
         'Ask your family administrator for an invitation. You cannot register by yourself.',
@@ -1395,7 +1400,7 @@ export const GUIDES = [
       steps(
         'Choose a new password',
         null,
-        'Enter your email address and press "Send link".',
+        'Enter your username or email address and press "Send link".',
         'Open the link in the email within 30 minutes.',
         'Enter a new password and press "Save password". You are logged out on all devices.',
       ),

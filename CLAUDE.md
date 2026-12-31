@@ -1674,7 +1674,7 @@ Last updated: 2026-12-31
 
 ## Current State
 
-- All phases except 16 are built. PHASE 16 is postponed by the owner. The app runs on the owner's server since 2026-12-31 (skill `server-setup`): every merge to `main` deploys to it. Next: nightly backup on the server, and verification.
+- All phases except 16 are built. PHASE 16 is postponed by the owner. The app runs on the owner's server since 2026-12-31 (skill `server-setup`): every merge to `main` deploys to it. Next: on the server, run `apps/scripts/0016_username.sql` before merging `feature/username-login`. Then verification.
 - User verified phases: 01, 02, 03, 04, 05.
 - Built, awaiting verification: 06, System Settings and Dashboard, 07, 08, 09, 10, 11, 12, 13, 14, 15, 17, 18.
 - There are no automated tests in the project since 2026-12-30. The last run, on the same code, passed: 732 server tests and 60 browser tests. After a change run `npm run check` and try the change in the app, also as someone without the permission. The tests are in the Git history: `git show c1bb0d2:apps/tests/...`.
@@ -1682,7 +1682,7 @@ Last updated: 2026-12-31
 
 ## Continuing on Another Computer
 
-Follow README.md, "Try it yourself". The newest version is on the branch `main`, the default on GitHub. New work gets its own branch from `main`. The passwords are only in `databases/connection/database.conf`: never show, commit or ask for them. The database, `storage/` and the backups in `~/family-vault-backups` are not in Git either.
+Follow README.md, "Try it yourself". The newest version is on the branch `main`, the default on GitHub. New work gets its own branch from `main`. The passwords are only in `databases/connection/database.conf`: never show, commit or ask for them. The database and `storage/` are not in Git either.
 
 ## Owner Decisions
 
@@ -1707,6 +1707,8 @@ These came after the master information and take priority over it where they dif
 - 2026-12-30: The owner works with pull requests to `main`. CI checks them, and after merging CD builds the image and lets Ansible deploy it (skill `server-setup`). Only the owner merges and turns deploying on.
 - 2026-12-30: The playbook is in `ansible/playbooks/` in this project. CD downloads it to the Ansible server. It makes the settings and the Compose file only if they do not exist, later changes only the image in the Compose file, and never touches tables.
 - 2026-12-31: The server follows the owner's homelab: `/opt/webstack/projects/family-vault/deployment` with the shared PostgreSQL and Nginx, like the project expenses-trackers. `pdb` can be shared with other projects, so never change rights on the whole database.
+- 2026-12-31: No backups. The owner had the backup and restore scripts removed; this replaces the parts about backup in the master information. Do not add them again without being asked. Old backups in `~/family-vault-backups` were kept.
+- 2026-12-31: People log in with a username. The email address keeps working too, so nobody is locked out.
 - Unchanged: Claude Code does not deploy.
 
 ## Phase Status
@@ -1737,6 +1739,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first. Files named in older entries may no longer exist; they are in the Git history.
 
+- 2026-12-31: Login with a username, version 0.20.0, and backup removed, both asked for by the owner, on branch `feature/username-login` (from `main`). New patch: `0016_username`, applied to the local database, not yet on the server. The old version also works with the changed database, so the patch comes first.
 - 2026-12-31: Pull request 2 merged by the owner. CI passes on GitHub, and CD deployed version 0.19.0 for the first time. The owner created the database on the server. CI builds with `docker build`, because GitHub does not allow the host network of `docker-compose.yml`, and tests the backup with `sudo`, like on the server.
 - 2026-12-31: `compose.yaml`, folders, owners and image names now have the same form as expenses-trackers on the server, asked for by the owner.
 - 2026-12-31: Playbook and CD changed to the layout of the server, asked for by the owner. Everything except Ansible itself was rehearsed in temporary containers.

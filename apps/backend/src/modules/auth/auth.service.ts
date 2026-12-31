@@ -33,6 +33,11 @@ export type LoginResult =
 
 const normalizeRecoveryCode = (code: string) => code.toUpperCase().replace(/[^A-Z2-7]/g, '');
 
+export const usernameInUse = () => {
+  const message = 'This username is already taken. Choose another one.';
+  return new AppError(409, 'USERNAME_IN_USE', message, { username: message });
+};
+
 export class AuthService {
   constructor(
     private readonly pool: pg.Pool,
@@ -41,14 +46,16 @@ export class AuthService {
     private readonly logger: Logger,
   ) {}
 
-  async login(email: string, password: string, client: ClientInfo): Promise<LoginResult> {
-    const finish = await beginAttempt(this.pool, email, client.ip);
-    const user = await repository.findUserByEmail(this.pool, email);
+  /** `login` is a username or an email address. */
+  async login(login: string, password: string, client: ClientInfo): Promise<LoginResult> {
+    const user = await repository.findUserByLogin(this.pool, login);
+    // Counted per account, so switching between username and email gives no extra guesses.
+    const finish = await beginAttempt(this.pool, user?.email ?? login, client.ip);
     const matches = await verifyPassword(user?.passwordHash, password);
     // One message for every cause, so it does not reveal which accounts exist.
     if (!user || !matches || !user.isActive) {
       if (user) await this.auditFailedLogin(user, client);
-      throw new AppError(401, 'INVALID_LOGIN', 'The email or password is not correct.');
+      throw new AppError(401, 'INVALID_LOGIN', 'The username, email or password is not correct.');
     }
 
     if (needsRehash(user.passwordHash)) {
@@ -127,8 +134,8 @@ export class AuthService {
   }
 
   /** Never reports whether the account exists. */
-  async requestPasswordReset(email: string): Promise<void> {
-    const user = await repository.findUserByEmail(this.pool, email);
+  async requestPasswordReset(login: string): Promise<void> {
+    const user = await repository.findUserByLogin(this.pool, login);
     if (!user?.isActive) return;
     if (!this.mailer.enabled) {
       this.logger.warn({ userId: user.id }, 'Password reset requested, but email is not set up');
@@ -164,7 +171,7 @@ export class AuthService {
     const user = await repository.findUserByResetToken(this.pool, tokenHash);
     if (!user) throw invalid;
     // Checked before the token is used up, so a weak password can be corrected.
-    assertAcceptablePassword(password, user.email, 'password', this.config.passwordMin);
+    assertAcceptablePassword(password, user, 'password', this.config.passwordMin);
 
     const passwordHash = await hashPassword(password);
     await withTransaction(this.pool, async (db) => {
@@ -176,6 +183,13 @@ export class AuthService {
     this.notifyPasswordChanged(user);
   }
 
+  async changeUsername(auth: AuthContext, username: string, client: ClientInfo): Promise<void> {
+    await withTransaction(this.pool, async (db) => {
+      if (!(await repository.setUsername(db, auth.user.id, username))) throw usernameInUse();
+      await this.audit(db, auth.user, 'auth.username_changed', client);
+    });
+  }
+
   async changePassword(
     auth: AuthContext,
     current: string,
@@ -183,7 +197,7 @@ export class AuthService {
     client: ClientInfo,
   ): Promise<void> {
     const user = await this.confirmPassword(auth, current, client, 'currentPassword');
-    assertAcceptablePassword(next, user.email, 'newPassword', this.config.passwordMin);
+    assertAcceptablePassword(next, user, 'newPassword', this.config.passwordMin);
     const passwordHash = await hashPassword(next);
     await withTransaction(this.pool, async (db) => {
       await repository.setPasswordHash(db, user.id, passwordHash);

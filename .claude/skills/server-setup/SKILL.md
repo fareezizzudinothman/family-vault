@@ -29,15 +29,13 @@ sudo docker exec -it family-vault-app node dist/apps/backend/src/cli/user.js cre
 6. Run the failed job again on GitHub.
 
 - A private image needs `sudo docker login ghcr.io` on the web server.
-- The owner keeps a copy of `db.env` in a password manager. It is not in the backups.
+- The owner keeps a copy of `db.env` in a password manager.
 - The app needs HTTPS, which Cloudflare gives. Without it nobody can log in.
 - The app gets everything in `db.env`, so never put the administrator of PostgreSQL there. The scripts work as `postgres` inside the container `postgres-db`, without a password.
-- To take data along: skip the tables and the account, copy a full backup privately, set `APP_ENCRYPTION_KEY` in `db.env` to the old value, then restore to `pdb` and a new folder with `sudo bash database/scripts/restore.sh`.
-- Set up the nightly backup: skill `database-backup`.
 
 ## Shared database
 
-`pdb` can also hold other projects, each in its own schema. Never change rights on the whole database or drop it. Backups contain only the schema `family_vault`.
+`pdb` can also hold other projects, each in its own schema. Never change rights on the whole database or drop it.
 
 ## Nginx and Cloudflare Tunnel
 
@@ -54,7 +52,7 @@ sudo docker exec -it family-vault-app node dist/apps/backend/src/cli/user.js cre
 - The logs on GitHub are public. The output of Ansible stays in `~/family-vault-deploy.log` on the Ansible server.
 - Changes of tables are never part of CD. The owner runs `sudo bash database/scripts/apply-sql.sh <file>` on the server before merging a version that needs one.
 - The playbook copies the needed files of `apps/scripts/` to `deployment/database/scripts/` every time, but not the other files. After a change of those: change them by hand, or delete `compose.yaml` or the Nginx file so that the next deployment makes it again. Never delete `db.env`: a new password would not match the database.
-- The playbook makes no backup before an update. The nightly backup is the way back.
+- There are no backups: the owner does not want them. Tell the owner before a change that deletes data.
 - To go back: on the Ansible server, in `/opt/family-vault-deploy/ansible/playbooks`, run the playbook as in `cd.yml`, with `-e app_version=sha-<number of an older commit>`.
 - Actions are pinned to the number of a commit. When raising one, change the number and the version behind it.
 

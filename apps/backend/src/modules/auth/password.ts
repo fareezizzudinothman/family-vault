@@ -31,7 +31,7 @@ export async function verifyPassword(hash: string | undefined, password: string)
 /** `field` is the form field that should show the message. */
 export function assertAcceptablePassword(
   password: string,
-  email: string,
+  account: { email: string; username: string | null },
   field: string,
   min = PASSWORD_MIN,
 ): void {
@@ -41,8 +41,9 @@ export function assertAcceptablePassword(
   if (password.length < min) fail(`Use at least ${min} characters.`);
   if (password.length > PASSWORD_MAX) fail(`Use at most ${PASSWORD_MAX} characters.`);
   if (new Set(password).size < MIN_DIFFERENT_CHARACTERS) fail('Use more different characters.');
-  const name = email.split('@')[0] ?? '';
-  if (name.length >= 3 && password.toLowerCase().includes(name)) {
-    fail('Do not use your email address in your password.');
+  for (const name of [account.email.split('@')[0], account.username]) {
+    if (name && name.length >= 3 && password.toLowerCase().includes(name)) {
+      fail('Do not use your username or email address in your password.');
+    }
   }
 }

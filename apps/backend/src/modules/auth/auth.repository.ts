@@ -13,7 +13,7 @@ import type {
 type Db = pg.Pool | pg.PoolClient;
 
 const USER_COLUMNS = `
-  u.id, u.email, u.display_name AS "displayName", u.password_hash AS "passwordHash",
+  u.id, u.email, u.username, u.display_name AS "displayName", u.password_hash AS "passwordHash",
   u.is_active AS "isActive", u.family_id AS "familyId", u.role,
   (SELECT f.name FROM families f WHERE f.id = u.family_id) AS "familyName",
   (SELECT coalesce(jsonb_object_agg(p.permission, p.allowed), '{}')
@@ -24,6 +24,7 @@ const USER_COLUMNS = `
 export const toPublicUser = (user: UserRecord): PublicUser => ({
   id: user.id,
   email: user.email,
+  username: user.username,
   displayName: user.displayName,
   mfaEnabled: user.mfaEnabled,
   familyId: user.familyId,
@@ -34,10 +35,12 @@ export const toPublicUser = (user: UserRecord): PublicUser => ({
 
 // Users
 
+/** Returns nothing if the email address or the username is already in use. */
 export async function insertUser(
   db: Db,
   user: {
     email: string;
+    username: string;
     displayName: string;
     passwordHash: string;
     familyId: string;
@@ -45,10 +48,10 @@ export async function insertUser(
   },
 ): Promise<string | undefined> {
   const { rows } = await db.query<{ id: string }>(
-    `INSERT INTO users (email, display_name, password_hash, family_id, role)
-     VALUES ($1, $2, $3, $4, $5)
-     ON CONFLICT (email) DO NOTHING RETURNING id`,
-    [user.email, user.displayName, user.passwordHash, user.familyId, user.role],
+    `INSERT INTO users (email, username, display_name, password_hash, family_id, role)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     ON CONFLICT DO NOTHING RETURNING id`,
+    [user.email, user.username, user.displayName, user.passwordHash, user.familyId, user.role],
   );
   return rows[0]?.id;
 }
@@ -59,6 +62,26 @@ export async function findUserByEmail(db: Db, email: string): Promise<UserRecord
     [email],
   );
   return rows[0];
+}
+
+/** `login` is a username or an email address. Only an email address contains "@". */
+export async function findUserByLogin(db: Db, login: string): Promise<UserRecord | undefined> {
+  const { rows } = await db.query<UserRecord>(
+    `SELECT ${USER_COLUMNS} FROM users u WHERE u.email = $1 OR u.username = $1`,
+    [login],
+  );
+  return rows[0];
+}
+
+/** False if someone else has this username. */
+export async function setUsername(db: Db, userId: string, username: string): Promise<boolean> {
+  try {
+    await db.query('UPDATE users SET username = $2 WHERE id = $1', [userId, username]);
+    return true;
+  } catch (error) {
+    if ((error as pg.DatabaseError).constraint === 'users_username_key') return false;
+    throw error;
+  }
 }
 
 export async function findUserById(db: Db, id: string): Promise<UserRecord | undefined> {

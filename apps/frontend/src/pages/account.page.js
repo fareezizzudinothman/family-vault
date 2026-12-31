@@ -2,9 +2,10 @@ import { pageHeader } from '../js/components/page-header/page-header.js';
 import { avatar } from './members.page.js';
 import { toast } from '../js/components/toast/toast.js';
 import { card } from '../js/components/cards/cards.js';
-import { form, newPasswordField } from '../js/components/form.js';
+import { form, newPasswordField, usernameField } from '../js/components/form.js';
 import {
   changePassword,
+  changeUsername,
   confirmMfaSetup,
   disableMfa,
   endSession,
@@ -33,7 +34,7 @@ export function renderAccountPage(container, { user, onUserChange }) {
     el(
       'div',
       { class: 'split' },
-      el('div', {}, passwordSection(), devicesSection()),
+      el('div', {}, usernameSection(user, onUserChange), passwordSection(), devicesSection()),
       el('div', {}, mfaSection(user, onUserChange), appSection()),
     ),
   );
@@ -105,6 +106,27 @@ function devicesSection() {
 
   refresh();
   return card('Logged-in devices', message, list);
+}
+
+function usernameSection(user, onUserChange) {
+  return card(
+    'Username',
+    el(
+      'p',
+      {},
+      user.username
+        ? 'Log in with this name or with your email address.'
+        : 'You have none yet, so you log in with your email address. Choose one to log in faster.',
+    ),
+    form({
+      submitLabel: 'Save username',
+      fields: [{ ...usernameField, value: user.username }],
+      onSubmit: async ({ username }) => {
+        onUserChange({ ...user, username: await changeUsername(username) });
+        toast('Username saved.');
+      },
+    }),
+  );
 }
 
 function passwordSection() {

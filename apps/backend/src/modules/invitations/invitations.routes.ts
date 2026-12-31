@@ -10,6 +10,7 @@ const token = z.string().min(1).max(100);
 const createSchema = z.object({ email: emailSchema, role: z.enum(ROLES) });
 const acceptSchema = z.object({
   token,
+  username: newUserSchema.shape.username,
   displayName: newUserSchema.shape.displayName,
   password: passwordSchema.shape.password,
 });

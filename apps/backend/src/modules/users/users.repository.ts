@@ -6,6 +6,7 @@ type Db = pg.Pool | pg.PoolClient;
 export interface ManagedUser {
   id: string;
   email: string;
+  username: string | null;
   displayName: string;
   role: Role;
   isActive: boolean;
@@ -16,7 +17,7 @@ export interface ManagedUser {
 }
 
 const COLUMNS = `
-  u.id, u.email, u.display_name AS "displayName", u.role, u.is_active AS "isActive",
+  u.id, u.email, u.username, u.display_name AS "displayName", u.role, u.is_active AS "isActive",
   EXISTS (SELECT 1 FROM user_totp t WHERE t.user_id = u.id AND t.confirmed_at IS NOT NULL)
     AS "mfaEnabled",
   (SELECT coalesce(jsonb_object_agg(p.permission, p.allowed), '{}')

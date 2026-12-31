@@ -1,5 +1,5 @@
 import { gate } from '../js/components/gate/gate.js';
-import { form, newPasswordField } from '../js/components/form.js';
+import { form, loginField, newPasswordField } from '../js/components/form.js';
 import { requestReset, resetPassword } from '../js/services/auth.service.js';
 import { el } from '../js/utils/dom.js';
 
@@ -13,16 +13,16 @@ export function renderForgotPage(container) {
       el('p', { class: 'lead' }, 'We will email you a link to choose a new one.'),
       form({
         submitLabel: 'Send link',
-        fields: [{ name: 'email', label: 'Email', type: 'email', autocomplete: 'username' }],
-        onSubmit: async ({ email }) => {
-          await requestReset(email);
+        fields: [loginField],
+        onSubmit: async ({ login }) => {
+          await requestReset(login);
           container.replaceChildren(
             gate(
               el('h1', {}, 'Check your email'),
               el(
                 'p',
                 { class: 'lead', role: 'status' },
-                'If that address has an account, a link is on its way. It works for 30 minutes.',
+                'If that account exists, a link is on its way. It works for 30 minutes.',
               ),
               backToLogin(),
             ),
