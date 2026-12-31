@@ -2,11 +2,12 @@
 # with the inventory of the homelab. What it makes on the web server:
 #
 #   /opt/webstack/projects/family-vault/
-#     deployment/compose.yaml                       only if it does not exist
-#     deployment/database/connection/db.env         only if it does not exist
-#     deployment/database/connection/owner.env      only if it does not exist
-#     deployment/apps/scripts/                      scripts for tables, backup and restore
-#     storage/                                      documents and photos of the family
+#     deployment/
+#       compose.yaml                      if it does not exist; later only the line "image" changes
+#       database/connection/db.env        only if it does not exist
+#       database/scripts/                 scripts for tables, backup and restore
+#       nginx/                            empty, as in the other projects
+#     storage/                            documents and photos of the family
 #     backups/
 #   /opt/webstack/infrastructure/nginx/conf.d/family-vault.conf   only if it does not exist
 #
@@ -32,13 +33,14 @@
   gather_facts: false
   any_errors_fatal: true
   vars:
-    # Which image to run. app_version is the number of a commit, or latest.
+    # Which image to run. app_version is sha-<number of a commit>, or latest.
     app_image: ghcr.io/fareezizzudinothman/family-vault
     app_version: latest
     app_url: '' # the address people type. cd.yml fills it in.
 
     base_dir: /opt/webstack/projects/family-vault
     deployment_dir: '{{ base_dir }}/deployment'
+    file_owner: ubuntu # owns the folders database and nginx, as in the other projects
     nginx_conf: /opt/webstack/infrastructure/nginx/conf.d/family-vault.conf
 
     # What is shared with the other projects.
@@ -103,18 +105,18 @@
 
     - name: Create the project folders
       ansible.builtin.file:
-        path: '{{ item }}'
+        path: '{{ item.path }}'
         state: directory
-        owner: root
-        group: root
+        owner: '{{ item.owner }}'
+        group: '{{ item.owner }}'
         mode: '0755'
       loop:
-        - '{{ base_dir }}'
-        - '{{ deployment_dir }}'
-        - '{{ deployment_dir }}/database'
-        - '{{ deployment_dir }}/database/connection'
-        - '{{ deployment_dir }}/apps'
-        - '{{ deployment_dir }}/apps/scripts'
+        - { path: '{{ base_dir }}', owner: root }
+        - { path: '{{ deployment_dir }}', owner: root }
+        - { path: '{{ deployment_dir }}/database', owner: '{{ file_owner }}' }
+        - { path: '{{ deployment_dir }}/database/connection', owner: '{{ file_owner }}' }
+        - { path: '{{ deployment_dir }}/database/scripts', owner: '{{ file_owner }}' }
+        - { path: '{{ deployment_dir }}/nginx', owner: '{{ file_owner }}' }
 
     # Only at the first installation. If the storage folder is missing later, a disk is probably
     # not connected. Then the app must not start with an empty folder.
@@ -134,27 +136,26 @@
     - name: Copy the scripts for tables, backup and restore
       ansible.builtin.copy:
         src: '{{ playbook_dir }}/../../apps/scripts/{{ item }}'
-        dest: '{{ deployment_dir }}/apps/scripts/{{ item }}'
-        owner: root
-        group: root
+        dest: '{{ deployment_dir }}/database/scripts/{{ item }}'
+        owner: '{{ file_owner }}'
+        group: '{{ file_owner }}'
         mode: '0644'
       loop: [lib.sh, create-database.sh, create-tables.sql, apply-sql.sh, backup.sh, restore.sh]
 
-    # "force: false" means: an existing file is skipped, never changed. The passwords are random
-    # and made here. owner.env comes first: db.env marks a finished first installation.
-    - name: Create the database connection files
+    # "force: false" means: an existing file is skipped, never changed. The password is random
+    # and made here.
+    - name: Create the database connection file
       ansible.builtin.template:
-        src: '{{ item }}.j2'
-        dest: '{{ deployment_dir }}/database/connection/{{ item }}'
+        src: db.env.j2
+        dest: '{{ deployment_dir }}/database/connection/db.env'
         force: false
-        owner: root
-        group: root
+        owner: '{{ file_owner }}'
+        group: '{{ file_owner }}'
         mode: '0600'
-      loop: [owner.env, db.env]
       vars:
         new_password: "{{ lookup('ansible.builtin.password', '/dev/null', length=48, chars=['abcdef', 'digits']) }}"
         new_key: "{{ lookup('ansible.builtin.password', '/dev/null', length=64, chars=['abcdef', 'digits']) }}"
-      no_log: true # never shows the passwords
+      no_log: true # never shows the password
 
     - name: Create the Docker Compose file
       ansible.builtin.copy:
@@ -177,6 +178,14 @@
       delay: 10
       until: pull.rc == 0
 
+    # The number of the version is in compose.yaml, so it is easy to see what runs, and
+    # "docker compose up -d" by hand starts the same version. Nothing else in the file changes.
+    - name: Write the new version in the Docker Compose file
+      ansible.builtin.replace:
+        path: '{{ deployment_dir }}/compose.yaml'
+        regexp: '^(\s+image:\s+){{ app_image | regex_escape }}:\S+$'
+        replace: '\g<1>{{ app_image }}:{{ app_version }}'
+
     # Creates the container, or replaces the old one, and waits until it is healthy.
     - name: Start the container
       community.docker.docker_compose_v2:
@@ -185,9 +194,6 @@
         pull: never # the image was downloaded above
         wait: true
         wait_timeout: 180
-      environment:
-        APP_IMAGE: '{{ app_image }}'
-        APP_VERSION: '{{ app_version }}'
 
     # Asks Docker for the state and the image of the container that runs now.
     - name: Verify that the container is healthy
@@ -261,4 +267,4 @@
         fail_msg: >-
           The container is healthy, but the app is not ready: {{ ready.stdout }}
           At the first installation, run once on the web server: cd {{ deployment_dir }} &&
-          sudo bash apps/scripts/create-database.sh && sudo bash apps/scripts/apply-sql.sh --new
+          sudo bash database/scripts/create-database.sh && sudo bash database/scripts/apply-sql.sh --new

@@ -6,7 +6,6 @@ dist/
 # Secrets: the settings file with the passwords
 *.conf
 db.env
-owner.env
 .env
 .env.*
 *.pem

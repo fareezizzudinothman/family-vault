@@ -1,44 +1,74 @@
-# Family Vault on the web server. The playbook makes this file only if it does not exist,
-# so your own changes stay. The app has no port: only the shared Nginx reaches it.
+# Family Vault on the web server, in the same form as the other projects. The playbook makes this
+# file if it does not exist. After that it only changes the line "image" for a new version.
 name: family-vault
 
 services:
+
+  # Pages and API are in one container, so there is no separate frontend and backend.
   app:
-    # The playbook fills in APP_VERSION, the number of a commit. By hand: the newest version.
-    image: ${APP_IMAGE:-ghcr.io/fareezizzudinothman/family-vault}:${APP_VERSION:-latest}
+    image: ghcr.io/fareezizzudinothman/family-vault:latest
     container_name: family-vault-app
     restart: unless-stopped
-    init: true
-    # The app can only write in its storage folder, and has no special rights.
-    read_only: true
-    cap_drop: [ALL]
-    security_opt: ['no-new-privileges:true']
-    user: '1000:1000' # the owner of the storage folder
-    mem_limit: 1g
-    pids_limit: 200
-    # Longer than the ten seconds the app gives to running requests.
-    stop_grace_period: 15s
-    env_file: ./database/connection/db.env
+
+    env_file:
+      - ./database/connection/db.env
+
     environment:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: 3100
       STORAGE_ROOT: /data/storage
-    networks: [proxy_network, database_network]
+
+    # Documents and photos of the family. Docker must not create this folder: a missing one
+    # usually means that a disk is not connected.
     volumes:
-      # Docker must not create this folder: a missing one usually means a disk is not connected.
       - type: bind
         source: ../storage
         target: /data/storage
         bind:
           create_host_path: false
+
+    # No port is open: Nginx reaches the app through proxy_network.
+    networks:
+      - proxy_network
+      - database_network
+
+    # The app can only write in its storage folder, and has no special rights.
+    user: "1000:1000"
+    read_only: true
+    init: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    pids_limit: 200
+    # Longer than the ten seconds the app gives to running requests.
+    stop_grace_period: 15s
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3100/api/health/live').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
     logging:
       driver: json-file
-      options: { max-size: 10m, max-file: '3' }
+      options:
+        max-size: "10m"
+        max-file: "3"
 
-# Both are shared with the other projects and exist already.
 networks:
+
   proxy_network:
     external: true
+    name: proxy_network
+
   database_network:
     external: true
+    name: database_network

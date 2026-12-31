@@ -3,10 +3,12 @@
 #   npm run backup                    database and files, for keeping
 #   npm run backup -- --keep 14       also deletes full backups older than the newest 14
 #   npm run db:backup                 database only, quick, before changing tables
-# On a server without Node.js: bash apps/scripts/backup.sh [--database-only] [--keep N]
+# On the server, in the folder deployment: sudo bash database/scripts/backup.sh [--database-only] [--keep N]
 set -euo pipefail
-cd "$(dirname "$0")/../.."
-source apps/scripts/lib.sh
+scripts="$(cd "$(dirname "$0")" && pwd)"
+cd "$scripts/../.."
+# shellcheck source=apps/scripts/lib.sh
+source "$scripts/lib.sh"
 umask 077
 
 keep=""
@@ -44,7 +46,7 @@ if [[ -n "$only_database" ]]; then
   exit 0
 fi
 
-files="$(setting STORAGE_ROOT ./storage)"
+files="$FILES"
 [[ -d "$files" ]] || fail "The folder with the files does not exist: $files"
 needed="$(du -sk "$files" | cut -f1)"
 free="$(df -Pk "$BACKUPS" | awk 'NR == 2 { print $4 }')"

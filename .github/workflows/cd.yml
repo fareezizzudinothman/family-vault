@@ -21,7 +21,6 @@
 #   Secret *  ANSIBLE_SSH_PRIVATE_KEY  private SSH key for the Ansible server
 #   Secret *  ANSIBLE_VAULT_PASSWORD   opens the encrypted vault.yml that belongs to the inventory
 #   Secret    ANSIBLE_HOST             Tailscale address of the Ansible server
-#   Secret    ANSIBLE_USER             user for SSH on the Ansible server, such as ubuntu
 #   Secret    ANSIBLE_KNOWN_HOSTS      output of: ssh-keyscan -t ed25519 <ANSIBLE_HOST>
 #   Secret    APP_URL                  address of the app, such as https://vault.example.com
 name: CD
@@ -44,6 +43,8 @@ env:
   # The version of the code that CI has tested.
   VERSION: ${{ github.event.workflow_run.head_sha }}
   IMAGE: ghcr.io/${{ github.repository }}
+  # The name of this version in GHCR and on the server, as in the other projects.
+  TAG: sha-${{ github.event.workflow_run.head_sha }}
 
 jobs:
   # JOB 1: builds the image and stores it in GHCR.
@@ -68,13 +69,13 @@ jobs:
           persist-credentials: false
 
       # Builds the image with the newest security fixes of the system. It has two names:
-      # the number of the commit, to find or go back to this version, and "latest".
+      # sha- with the number of the commit, to go back to this version, and "latest".
       - name: Build the image
         run: |
           docker build --pull \
             --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
             --label "org.opencontainers.image.revision=$VERSION" \
-            --tag "$IMAGE:$VERSION" --tag "$IMAGE:latest" .
+            --tag "$IMAGE:$TAG" --tag "$IMAGE:latest" .
 
       # GITHUB_TOKEN is made by GitHub for this run and stops working afterwards.
       - name: Log in to GHCR
@@ -85,7 +86,7 @@ jobs:
       # Uploads both names of the image.
       - name: Store the image in GHCR
         run: |
-          docker push "$IMAGE:$VERSION"
+          docker push "$IMAGE:$TAG"
           docker push "$IMAGE:latest"
 
   # JOB 2: lets Ansible install the new image on the web server.
@@ -112,14 +113,13 @@ jobs:
           TS_OAUTH_CLIENT_ID: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           TS_OAUTH_SECRET: ${{ secrets.TS_OAUTH_SECRET }}
           ANSIBLE_HOST: ${{ secrets.ANSIBLE_HOST }}
-          ANSIBLE_USER: ${{ secrets.ANSIBLE_USER }}
           ANSIBLE_SSH_PRIVATE_KEY: ${{ secrets.ANSIBLE_SSH_PRIVATE_KEY }}
           ANSIBLE_VAULT_PASSWORD: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
           ANSIBLE_KNOWN_HOSTS: ${{ secrets.ANSIBLE_KNOWN_HOSTS }}
           APP_URL: ${{ secrets.APP_URL }}
         run: |
           missing=0
-          for name in TS_OAUTH_CLIENT_ID TS_OAUTH_SECRET ANSIBLE_HOST ANSIBLE_USER ANSIBLE_SSH_PRIVATE_KEY ANSIBLE_VAULT_PASSWORD ANSIBLE_KNOWN_HOSTS APP_URL; do
+          for name in TS_OAUTH_CLIENT_ID TS_OAUTH_SECRET ANSIBLE_HOST ANSIBLE_SSH_PRIVATE_KEY ANSIBLE_VAULT_PASSWORD ANSIBLE_KNOWN_HOSTS APP_URL; do
             if [ -z "${!name}" ]; then echo "::error::The secret $name is not set"; missing=1; fi
           done
           exit "$missing"
@@ -140,7 +140,7 @@ jobs:
       - name: Prepare SSH
         env:
           HOST: ${{ secrets.ANSIBLE_HOST }}
-          SSH_USER: ${{ secrets.ANSIBLE_USER }}
+          SSH_USER: ubuntu
           KEY: ${{ secrets.ANSIBLE_SSH_PRIVATE_KEY }}
           KNOWN_HOSTS: ${{ secrets.ANSIBLE_KNOWN_HOSTS }}
         run: |
@@ -196,7 +196,7 @@ jobs:
       # yet, downloads the image from GHCR, starts the container, and verifies that it is healthy.
       # The password of the vault goes straight into Ansible and is never saved on the server.
       #   app_image    ghcr.io/<owner>/family-vault
-      #   app_version  the number of the commit, which is the tag of the image
+      #   app_version  sha- with the number of the commit, which is the tag of the image
       #   app_url      the address of the app, only used when the files are made
       - name: Run the playbook
         env:
@@ -204,7 +204,7 @@ jobs:
           VAULT_PASSWORD: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
         run: |
           # shellcheck disable=SC2029 # the values must be filled in here, not on the server
-          printf '%s\n' "$VAULT_PASSWORD" | ssh ansible "cd '$FOLDER/ansible/playbooks' && ANSIBLE_CONFIG='$HOMELAB/ansible.cfg' ansible-playbook -i '$HOMELAB/inventory.ini' --vault-password-file /bin/cat '$PLAYBOOK' -e 'app_image=$IMAGE' -e 'app_version=$VERSION' -e 'app_url=${APP_URL%/}' >> ~/$LOG 2>&1" ||
+          printf '%s\n' "$VAULT_PASSWORD" | ssh ansible "cd '$FOLDER/ansible/playbooks' && ANSIBLE_CONFIG='$HOMELAB/ansible.cfg' ansible-playbook -i '$HOMELAB/inventory.ini' --vault-password-file /bin/cat '$PLAYBOOK' -e 'app_image=$IMAGE' -e 'app_version=$TAG' -e 'app_url=${APP_URL%/}' >> ~/$LOG 2>&1" ||
             { echo "::error::The deployment failed. See ~/$LOG on the Ansible server."; exit 1; }
 
       # Opens the app from the Ansible server. It must say that the app, the database and the
@@ -216,7 +216,7 @@ jobs:
           # shellcheck disable=SC2029 # the values must be filled in here, not on the server
           ssh ansible "curl --fail --silent --show-error --max-time 10 --retry 12 --retry-delay 5 --retry-all-errors --output /dev/null '${APP_URL%/}/api/health/ready' >> ~/$LOG 2>&1" ||
             { echo "::error::The app is not ready. See ~/$LOG on the Ansible server."; exit 1; }
-          echo "Version $VERSION is running."
+          echo "Version $TAG is running."
 
       # Removes the SSH key, also when a step before failed.
       - name: Clean up

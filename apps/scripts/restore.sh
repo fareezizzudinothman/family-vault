@@ -3,10 +3,12 @@
 #   npm run backup:check                                  tests the newest backup
 #   npm run backup:check -- <backup folder>               tests this one
 #   npm run restore -- <backup folder> <new database> <new folder for the files>
-# On a server without Node.js: bash apps/scripts/restore.sh ...
+# On the server, in the folder deployment: sudo bash database/scripts/restore.sh ...
 set -euo pipefail
-cd "$(dirname "$0")/../.."
-source apps/scripts/lib.sh
+scripts="$(cd "$(dirname "$0")" && pwd)"
+cd "$scripts/../.."
+# shellcheck source=apps/scripts/lib.sh
+source "$scripts/lib.sh"
 umask 077
 
 check=""
@@ -77,5 +79,5 @@ if [[ -n "$check" ]]; then
 else
   echo "Restored. The app still uses the old data. To switch, stop the app and then:"
   echo "  In $SETTINGS set DB_NAME=$database"
-  echo "  Files: rename $(setting STORAGE_ROOT storage), then give $absolute that name"
+  echo "  Files: rename $(cd "$FILES" && pwd), then give $absolute that name"
 fi

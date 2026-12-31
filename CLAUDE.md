@@ -1705,7 +1705,7 @@ These came after the master information and take priority over it where they dif
 - 2026-12-30: Keep only files that the app and the database use. The owner had tests, `docs/`, coverage and everything in `databases/` except the connection removed. This replaces sections 13 and 18 and the documentation in section 16. Do not add them again without being asked. The tables are in `apps/scripts/create-tables.sql`.
 - 2026-12-30: There is no `.env`. All settings and passwords are in `databases/connection/database.conf`, which Git ignores because the repository is public.
 - 2026-12-30: The owner works with pull requests to `main`. CI checks them, and after merging CD builds the image and lets Ansible deploy it (skill `server-setup`). Only the owner merges and turns deploying on.
-- 2026-12-30: The playbook is in `ansible/playbooks/` in this project. CD downloads it to the Ansible server. It makes the settings and the Compose file only if they do not exist, and never touches tables.
+- 2026-12-30: The playbook is in `ansible/playbooks/` in this project. CD downloads it to the Ansible server. It makes the settings and the Compose file only if they do not exist, later changes only the image in the Compose file, and never touches tables.
 - 2026-12-31: The server follows the owner's homelab: `/opt/webstack/projects/family-vault/deployment` with the shared PostgreSQL and Nginx, like the project expenses-trackers. `pdb` can be shared with other projects, so never change rights on the whole database.
 - Unchanged: Claude Code does not deploy.
 
@@ -1737,6 +1737,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first. Files named in older entries may no longer exist; they are in the Git history.
 
+- 2026-12-31: `compose.yaml`, folders, owners and image names now have the same form as expenses-trackers on the server, asked for by the owner.
 - 2026-12-31: Playbook and CD changed to the layout of the server, asked for by the owner. Everything except Ansible itself was rehearsed in temporary containers.
 - 2026-12-30: Ansible playbook for the deployment added, asked for by the owner, on branch `feature/ci-cd`. Its syntax is checked; it has not run yet.
 - 2026-12-30: `ci.yml` and `cd.yml` added, asked for by the owner, on branch `feature/ci-cd` (from `main`).

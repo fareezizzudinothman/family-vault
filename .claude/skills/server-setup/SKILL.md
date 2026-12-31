@@ -9,7 +9,7 @@ Claude Code never connects to the server, deploys, or changes its Nginx or Postg
 
 The server follows the owner's homelab: everything in `/opt/webstack`, one folder per project, with one shared PostgreSQL (`postgres-db`), Nginx (`nginx-proxy`) and Cloudflare Tunnel, made by the playbooks of the separate project `ansible-homelab`. Docker networks: `proxy_network` and `database_network`.
 
-`ansible/playbooks/playbook-family-vault-deploy.yaml` makes `/opt/webstack/projects/family-vault/` (list of files at its top) and `family-vault.conf` in the shared Nginx. An existing `compose.yaml`, `db.env`, `owner.env` or Nginx file is never changed. Sources: `ansible/playbooks/files/` and `templates/`.
+`ansible/playbooks/playbook-family-vault-deploy.yaml` makes `/opt/webstack/projects/family-vault/` (list of files at its top) and `family-vault.conf` in the shared Nginx. It follows the form of the project expenses-trackers. An existing `db.env` or Nginx file is never changed; in an existing `compose.yaml` only the line `image` is. Sources: `ansible/playbooks/files/` and `templates/`.
 
 ## First installation
 
@@ -21,18 +21,18 @@ The server follows the owner's homelab: everything in `/opt/webstack`, one folde
 
 ```bash
 cd /opt/webstack/projects/family-vault/deployment
-sudo bash apps/scripts/create-database.sh   # logins, and the database if it does not exist
-sudo bash apps/scripts/apply-sql.sh --new   # all tables
+sudo bash database/scripts/create-database.sh   # login, and the database if it does not exist
+sudo bash database/scripts/apply-sql.sh --new   # all tables
 sudo docker exec -it family-vault-app node dist/apps/backend/src/cli/user.js create
 ```
 
 6. Run the failed job again on GitHub.
 
 - A private image needs `sudo docker login ghcr.io` on the web server.
-- The owner keeps a copy of `db.env` and `owner.env` in a password manager. They are not in the backups.
+- The owner keeps a copy of `db.env` in a password manager. It is not in the backups.
 - The app needs HTTPS, which Cloudflare gives. Without it nobody can log in.
-- `db.env` goes to the app. `owner.env` holds the login that may change tables: never give it to the app.
-- To take data along: skip the tables and the account, copy a full backup privately, set `APP_ENCRYPTION_KEY` in `db.env` to the old value, then restore to `pdb` and a new folder with `sudo bash apps/scripts/restore.sh`.
+- The app gets everything in `db.env`, so never put the administrator of PostgreSQL there. The scripts work as `postgres` inside the container `postgres-db`, without a password.
+- To take data along: skip the tables and the account, copy a full backup privately, set `APP_ENCRYPTION_KEY` in `db.env` to the old value, then restore to `pdb` and a new folder with `sudo bash database/scripts/restore.sh`.
 - Set up the nightly backup: skill `database-backup`.
 
 ## Shared database
@@ -48,14 +48,14 @@ sudo docker exec -it family-vault-app node dist/apps/backend/src/cli/user.js cre
 ## New version: CI and CD
 
 - `.github/workflows/ci.yml` checks every pull request to `main`, and `main` again after merging. It starts the app with an empty database and uses it.
-- `.github/workflows/cd.yml` starts after a successful CI on `main`. It stores the image in GHCR as `latest` and with the number of the commit. With the variable `DEPLOY_ENABLED=true` it connects through Tailscale to the Ansible server, downloads `ansible/` and `apps/scripts/` of the tested commit to `/opt/family-vault-deploy`, and runs the playbook. The needed secrets and the preparation are listed at the top of the file.
+- `.github/workflows/cd.yml` starts after a successful CI on `main`. It stores the image in GHCR as `latest` and `sha-<number of the commit>`. With the variable `DEPLOY_ENABLED=true` it connects through Tailscale to the Ansible server, downloads `ansible/` and `apps/scripts/` of the tested commit to `/opt/family-vault-deploy`, and runs the playbook. The needed secrets and the preparation are listed at the top of the file.
 - It uses the inventory and `ansible.cfg` in `/opt/ansible-homelab`, and the vault password because `group_vars` belongs to the inventory. Docker is installed by the homelab with `geerlingguy.docker`.
 - The repository is public: no server names, addresses or passwords in `ansible/`. They belong in the homelab or in the secrets.
 - The logs on GitHub are public. The output of Ansible stays in `~/family-vault-deploy.log` on the Ansible server.
-- Changes of tables are never part of CD. The owner runs `sudo bash apps/scripts/apply-sql.sh <file>` on the server before merging a version that needs one.
-- The playbook updates `apps/scripts/` on the web server, but not the other files. After a change of those: change them by hand, or delete `compose.yaml` or the Nginx file so that the next deployment makes it again. Never delete `db.env` or `owner.env`: new passwords would not match the database.
+- Changes of tables are never part of CD. The owner runs `sudo bash database/scripts/apply-sql.sh <file>` on the server before merging a version that needs one.
+- The playbook copies the needed files of `apps/scripts/` to `deployment/database/scripts/` every time, but not the other files. After a change of those: change them by hand, or delete `compose.yaml` or the Nginx file so that the next deployment makes it again. Never delete `db.env`: a new password would not match the database.
 - The playbook makes no backup before an update. The nightly backup is the way back.
-- To go back: on the Ansible server, in `/opt/family-vault-deploy/ansible/playbooks`, run the playbook as in `cd.yml`, with `-e app_version=<number of an older commit>`.
+- To go back: on the Ansible server, in `/opt/family-vault-deploy/ansible/playbooks`, run the playbook as in `cd.yml`, with `-e app_version=sha-<number of an older commit>`.
 - Actions are pinned to the number of a commit. When raising one, change the number and the version behind it.
 
 ## Changing the files
