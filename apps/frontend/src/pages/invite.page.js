@@ -1,5 +1,5 @@
 import { gate } from '../js/components/gate/gate.js';
-import { form, newPasswordField } from '../js/components/form.js';
+import { form, newPasswordField, usernameField } from '../js/components/form.js';
 import { acceptInvitation, lookupInvitation } from '../js/services/people.service.js';
 import { el } from '../js/utils/dom.js';
 
@@ -13,10 +13,11 @@ export async function renderInvitePage(container, { token, onDone }) {
         submitLabel: 'Create account',
         fields: [
           { name: 'displayName', label: 'Your name', autocomplete: 'name', maxlength: '100' },
+          usernameField,
           { name: 'password', label: 'Password', ...newPasswordField() },
         ],
-        onSubmit: async ({ displayName, password }) => {
-          await acceptInvitation(token, displayName, password);
+        onSubmit: async (values) => {
+          await acceptInvitation(token, values);
           onDone();
         },
       }),

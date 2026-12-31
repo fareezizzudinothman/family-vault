@@ -7,11 +7,13 @@ description: Change or debug Family Vault login, logout, sessions, cookies or lo
 
 Code: `apps/backend/src/modules/auth/` (`auth.service.ts`, `login-throttle.ts`, `session-cookie.ts`), `apps/backend/src/middleware/authentication.ts`.
 
+People log in with their username or email (`findUserByLogin`). `users.username` is empty until chosen, under My account or when accepting an invitation, and never contains `@`.
+
 ## Rules
 
-- Same error for a wrong password, unknown email and deactivated account.
+- Same error for a wrong password, unknown username or email and deactivated account.
 - Store only token hashes. Never log tokens, passwords or email addresses.
-- Record the attempt before checking the password (`beginAttempt`), so simultaneous guesses count.
+- Record the attempt before checking the password (`beginAttempt`), so simultaneous guesses count. Count by the email of the account, so username and email share one limit.
 - Login always creates a new session token.
 
 ## Common problems

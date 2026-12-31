@@ -61,7 +61,11 @@ function personRow(person, user) {
         {},
         el('a', { href: `#/people/${person.id}` }, person.displayName),
         person.id === user.id ? ' (you)' : '',
-        el('div', { class: 'muted' }, `${person.email} · ${state}`),
+        el(
+          'div',
+          { class: 'muted' },
+          [person.username, person.email, state].filter(Boolean).join(' · '),
+        ),
       ),
     ),
     el('span', { class: 'chip' }, ROLE_NAMES[person.role]),
@@ -164,7 +168,9 @@ export async function renderPersonPage(container, { user, id }) {
       pageHeader({
         back: ['#/people', 'All accounts'],
         title: current.displayName,
-        lead: `${current.email} · ${ROLE_NAMES[current.role]}`,
+        lead: [current.username, current.email, ROLE_NAMES[current.role]]
+          .filter(Boolean)
+          .join(' · '),
         media: avatar({ id: current.id, fullName: current.displayName }, true),
       }),
       el(

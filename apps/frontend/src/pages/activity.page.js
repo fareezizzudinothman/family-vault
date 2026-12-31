@@ -9,6 +9,7 @@ const ACTIONS = {
   'auth.login': 'Logged in',
   'auth.login_failed': 'Failed login',
   'auth.logout': 'Logged out',
+  'auth.username_changed': 'Changed their username',
   'auth.password_changed': 'Changed their password',
   'auth.password_reset': 'Reset their password',
   'auth.two_step_on': 'Turned on two-step login',

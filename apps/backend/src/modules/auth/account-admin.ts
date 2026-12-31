@@ -14,22 +14,31 @@ import { assertAcceptablePassword, hashPassword } from './password.js';
  */
 export async function createAccount(
   pool: pg.Pool,
-  input: { email: string; displayName: string; password: string; familyName?: string },
+  input: {
+    email: string;
+    username: string;
+    displayName: string;
+    password: string;
+    familyName?: string;
+  },
 ): Promise<string> {
-  const { email, displayName } = validate(newUserSchema, input);
-  assertAcceptablePassword(input.password, email, 'password');
+  const { email, username, displayName } = validate(newUserSchema, input);
+  assertAcceptablePassword(input.password, { email, username }, 'password');
   const passwordHash = await hashPassword(input.password);
   const familyName = input.familyName?.trim() || 'My Family';
   return withTransaction(pool, async (db) => {
     const familyId = await insertFamily(db, familyName);
     const id = await repository.insertUser(db, {
       email,
+      username,
       displayName,
       passwordHash,
       familyId,
       role: 'super_admin',
     });
-    if (!id) throw new AppError(409, 'EMAIL_IN_USE', 'An account with this email already exists.');
+    if (!id) {
+      throw new AppError(409, 'IN_USE', 'An account with this email or username already exists.');
+    }
     await recordAudit(db, { familyId, actorId: id, action: 'family.created' });
     return id;
   });
@@ -38,11 +47,11 @@ export async function createAccount(
 /** For a forgotten password without email, or a lost phone. Logs the account out everywhere. */
 export async function recoverAccount(
   pool: pg.Pool,
-  input: { email: string; password: string; disableMfa: boolean },
+  input: { login: string; password: string; disableMfa: boolean },
 ): Promise<void> {
-  const user = await repository.findUserByEmail(pool, input.email.trim().toLowerCase());
-  if (!user) throw new AppError(404, 'NOT_FOUND', 'No account has this email.');
-  assertAcceptablePassword(input.password, user.email, 'password');
+  const user = await repository.findUserByLogin(pool, input.login.trim().toLowerCase());
+  if (!user) throw new AppError(404, 'NOT_FOUND', 'No account has this username or email.');
+  assertAcceptablePassword(input.password, user, 'password');
   const passwordHash = await hashPassword(input.password);
   await withTransaction(pool, async (db) => {
     await repository.setPasswordHash(db, user.id, passwordHash);

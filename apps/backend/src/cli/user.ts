@@ -60,16 +60,18 @@ async function main(): Promise<void> {
       const message = 'An account already exists. Log in and invite people from the Accounts page.';
       throw new AppError(409, 'EXISTS', message);
     }
-    const email = await ask('Email: ');
     if (command === 'create') {
+      const email = await ask('Email: ');
+      const username = await ask('Username, to log in with: ');
       const displayName = await ask('Name: ');
       const familyName = await ask('Family name: ');
       const password = await askNewPassword();
-      await createAccount(pool, { email, displayName, familyName, password });
+      await createAccount(pool, { email, username, displayName, familyName, password });
       process.stdout.write('Account created. You can log in now.\n');
     } else {
+      const login = await ask('Username or email: ');
       const disableMfa = option === '--disable-mfa';
-      await recoverAccount(pool, { email, password: await askNewPassword(), disableMfa });
+      await recoverAccount(pool, { login, password: await askNewPassword(), disableMfa });
       process.stdout.write('Password changed. The account was logged out everywhere.\n');
     }
   } finally {

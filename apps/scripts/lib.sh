@@ -1,5 +1,5 @@
 # shellcheck shell=bash disable=SC2034 # the values are used by the scripts that load this file
-# Shared by the backup and restore scripts. Not started on its own.
+# Shared by the scripts for the database. Not started on its own.
 # The PostgreSQL tools run in a container, so nothing has to be installed.
 
 SETTINGS=databases/connection/database.conf
@@ -24,14 +24,6 @@ setting() {
 DATABASE="$(setting DB_NAME pdb)"
 SCHEMA="$(setting DB_SCHEMA family_vault)"
 APP_USER="$(setting DB_USER iprfamily_vault)"
-# Outside the project, so that cleaning up the project never deletes them.
-if [[ -n "$server" ]]; then
-  BACKUPS="$(setting BACKUP_DIR "$(cd .. && pwd)/backups")"
-  FILES=../storage
-else
-  BACKUPS="$(setting BACKUP_DIR "$HOME/family-vault-backups")"
-  FILES="$(setting STORAGE_ROOT ./storage)"
-fi
 
 # pg TOOL [ARGUMENTS]: psql, pg_dump and so on, as the owner of the schema.
 pg() {

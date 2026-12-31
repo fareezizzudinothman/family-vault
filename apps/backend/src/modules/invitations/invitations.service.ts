@@ -7,6 +7,7 @@ import { AppError } from '../../utils/app-error.js';
 import { createToken, sha256 } from '../../utils/crypto.js';
 import { recordAudit } from '../audit/audit.repository.js';
 import { findUserByEmail, insertUser } from '../auth/auth.repository.js';
+import { usernameInUse } from '../auth/auth.service.js';
 import type { AuthContext } from '../auth/auth.types.js';
 import { assertAcceptablePassword, hashPassword } from '../auth/password.js';
 import { canManageRole, type Role } from '../users/permissions.js';
@@ -89,22 +90,34 @@ export class InvitationsService {
   }
 
   async accept(
-    input: { token: string; displayName: string; password: string },
+    input: { token: string; username: string; displayName: string; password: string },
     ip: string,
   ): Promise<void> {
     const invitation = await this.findOpen(input.token);
-    assertAcceptablePassword(input.password, invitation.email, 'password', this.config.passwordMin);
+    const { email } = invitation;
+    const { username } = input;
+    assertAcceptablePassword(
+      input.password,
+      { email, username },
+      'password',
+      this.config.passwordMin,
+    );
     const passwordHash = await hashPassword(input.password);
     await withTransaction(this.pool, async (db) => {
       if (!(await repository.markAccepted(db, invitation.id))) throw invalidLink();
       const userId = await insertUser(db, {
-        email: invitation.email,
+        email,
+        username,
         displayName: input.displayName,
         passwordHash,
         familyId: invitation.familyId,
         role: invitation.role,
       });
-      if (!userId) throw new AppError(409, 'EMAIL_IN_USE', 'This email already has an account.');
+      if (!userId) {
+        // Nothing is saved, so the link still works with another username.
+        if (!(await findUserByEmail(this.pool, email))) throw usernameInUse();
+        throw new AppError(409, 'EMAIL_IN_USE', 'This email already has an account.');
+      }
       await recordAudit(db, {
         familyId: invitation.familyId,
         actorId: userId,

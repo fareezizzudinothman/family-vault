@@ -10,4 +10,5 @@ Code: `apps/backend/src/modules/invitations/`, `apps/frontend/src/pages/invite.p
 - Links work once, for 7 days. Inviting the same email again replaces the old link.
 - The link is shown to the inviter once, so it can be shared without email.
 - A link stops working if it was withdrawn, or the inviter was deactivated or can no longer give that role.
+- The invited person chooses a username and password. A taken username leaves the link usable.
 - An email address can have only one account in the whole installation.

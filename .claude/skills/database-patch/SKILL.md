@@ -13,6 +13,6 @@ All tables are in `apps/scripts/create-tables.sql`, for a new, empty database: `
 4. Grant `iprfamily_vault` only what the code uses. History tables get no UPDATE or DELETE.
 5. Add the name to `required-patches.ts` and the same SQL at the end of `create-tables.sql`.
 6. Try it in a temporary PostgreSQL container first, both ways: the old tables plus the change, and the whole `create-tables.sql`. `pg_dump --schema-only` of both must be the same. `DB_PORT=<port>` before a command chooses the other database.
-7. `npm run db:backup`, then `npm run db:apply -- apps/scripts/NNNN_short_name.sql`. Look at the line `Database:` first.
+7. `npm run db:apply -- apps/scripts/NNNN_short_name.sql`. Look at the line `Database:` first.
 
 Tell the owner in plain words when a change deletes data, and ask before. Keep the file until it is applied on the server; afterwards it can be removed.

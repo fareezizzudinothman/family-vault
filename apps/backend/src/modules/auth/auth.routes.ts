@@ -13,8 +13,8 @@ export function authRoutes(service: AuthService, cookie: SessionCookie): Router 
   });
 
   router.post('/login', async (req, res) => {
-    const { email, password } = validate(schemas.loginSchema, req.body);
-    const result = await service.login(email, password, clientOf(req));
+    const { login, password } = validate(schemas.loginSchema, req.body);
+    const result = await service.login(login, password, clientOf(req));
     cookie.write(res, result.session);
     res.json({
       data: result.mfaRequired ? { mfaRequired: true } : { mfaRequired: false, user: result.user },
@@ -36,9 +36,9 @@ export function authRoutes(service: AuthService, cookie: SessionCookie): Router 
   });
 
   router.post('/password/forgot', (req, res) => {
-    const { email } = validate(schemas.forgotSchema, req.body);
+    const { login } = validate(schemas.forgotSchema, req.body);
     // Not awaited: the response must look and take the same whether or not the account exists.
-    service.requestPasswordReset(email).catch((error: Error) => {
+    service.requestPasswordReset(login).catch((error: Error) => {
       req.log.error({ reason: error.message }, 'Password reset email failed');
     });
     res.status(202).json({ data: { accepted: true } });
@@ -60,6 +60,12 @@ export function authRoutes(service: AuthService, cookie: SessionCookie): Router 
   router.delete('/sessions/:id', async (req, res) => {
     await service.endSession(getAuth(req), idParam(req));
     res.status(204).end();
+  });
+
+  router.put('/username', async (req, res) => {
+    const { username } = validate(schemas.changeUsernameSchema, req.body);
+    await service.changeUsername(getAuth(req), username, clientOf(req));
+    res.json({ data: { username } });
   });
 
   router.post('/password/change', async (req, res) => {

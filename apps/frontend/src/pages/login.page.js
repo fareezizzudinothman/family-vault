@@ -1,5 +1,5 @@
 import { gate } from '../js/components/gate/gate.js';
-import { form } from '../js/components/form.js';
+import { form, loginField } from '../js/components/form.js';
 import { login, loginWithCode } from '../js/services/auth.service.js';
 import { el } from '../js/utils/dom.js';
 
@@ -11,7 +11,7 @@ export function renderLoginPage(container, { onLogin, notice }) {
       form({
         submitLabel: 'Log in',
         fields: [
-          { name: 'email', label: 'Email', type: 'email', autocomplete: 'username' },
+          loginField,
           {
             name: 'password',
             label: 'Password',
@@ -19,8 +19,8 @@ export function renderLoginPage(container, { onLogin, notice }) {
             autocomplete: 'current-password',
           },
         ],
-        onSubmit: async ({ email, password }) => {
-          const result = await login(email, password);
+        onSubmit: async ({ login: name, password }) => {
+          const result = await login(name, password);
           if (result.mfaRequired) renderCodeStep(container, onLogin);
           else onLogin(result.user);
         },

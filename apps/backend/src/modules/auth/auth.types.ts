@@ -3,6 +3,8 @@ import type { Permission, PermissionOverrides, Role } from '../users/permissions
 export interface UserRecord {
   id: string;
   email: string;
+  /** Null until the person chooses one. */
+  username: string | null;
   displayName: string;
   passwordHash: string;
   familyId: string;
@@ -17,6 +19,8 @@ export interface UserRecord {
 export interface PublicUser {
   id: string;
   email: string;
+  /** Null until the person chooses one. */
+  username: string | null;
   displayName: string;
   mfaEnabled: boolean;
   familyId: string;

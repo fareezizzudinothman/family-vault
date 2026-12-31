@@ -5,7 +5,7 @@ import type { LocalStorageService } from '../../services/storage/local-storage.s
 
 /**
  * Every column that names a stored file. A new module with files adds its column here.
- * Not `uploads`: those were never saved, are deleted after a while and are not in backups.
+ * Not `uploads`: those were never saved and are deleted after a while.
  */
 const FILES = `
   SELECT storage_key AS key, size_bytes::float8 AS size, sha256 FROM document_versions

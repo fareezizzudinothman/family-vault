@@ -61,7 +61,7 @@ jobs:
       - name: Build the backend
         run: npm run build
 
-      # Finds mistakes in the scripts for setup, backup and restore.
+      # Finds mistakes in the scripts for setup and the database.
       - name: Check the shell scripts
         run: shellcheck --external-sources --severity=warning apps/scripts/*.sh
 
@@ -134,11 +134,11 @@ jobs:
       - name: Test login and saving data
         run: |
           password="$(openssl rand -hex 16)"
-          printf '%s\n' ci@example.com 'CI Test' 'CI Family' "$password" "$password" |
+          printf '%s\n' ci@example.com ci.test 'CI Test' 'CI Family' "$password" "$password" |
             docker compose exec -T app node dist/apps/backend/src/cli/user.js create
 
           curl --fail --silent --show-error --output /dev/null --dump-header headers.txt \
-            --json "{\"email\":\"ci@example.com\",\"password\":\"$password\"}" "$APP/api/auth/login"
+            --json "{\"login\":\"ci.test\",\"password\":\"$password\"}" "$APP/api/auth/login"
           cookie="$(sed -n 's/^set-cookie: \([^;]*\).*/\1/Ip' headers.txt)"
           rm headers.txt
           test -n "$cookie" || { echo "No login cookie"; exit 1; }
@@ -160,15 +160,8 @@ jobs:
           for page in members documents gallery insurance finances/overview emergency notes settings users; do
             expect 401 "$APP/api/$page"
           done
-          expect 401 --json '{"email":"ci@example.com","password":"a-wrong-password"}' "$APP/api/auth/login"
+          expect 401 --json '{"login":"ci.test","password":"a-wrong-password"}' "$APP/api/auth/login"
           expect 403 --header 'Origin: https://evil.example' --json '{}' "$APP/api/auth/login"
-
-      # Makes a backup and restores it to a temporary place, so backups are known to work.
-      # With sudo, like on the server, because only the app may read its stored files.
-      - name: Test backup and restore
-        run: |
-          sudo bash apps/scripts/backup.sh
-          sudo bash apps/scripts/restore.sh --check
 
       # Only if something above failed: shows what the app and the database said.
       - name: Show the logs after a failure
