@@ -1,4 +1,4 @@
-# This computer. The server uses docker-compose.prod.yml.
+# This computer. The server uses ansible/playbooks/files/compose.yaml.
 name: family-vault
 
 services:

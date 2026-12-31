@@ -29,7 +29,8 @@ done
 
 # Reading the table of contents proves the dump is complete enough to open.
 dump() {
-  pg pg_dump -Fc -d "$DATABASE" > "$1"
+  # Only the schema of Family Vault: other projects can be in the same database.
+  pg pg_dump -Fc -n "$SCHEMA" -d "$DATABASE" > "$1"
   pg pg_restore --list < "$1" > /dev/null
 }
 
@@ -59,7 +60,7 @@ dump "$partial/database.dump"
 # Status 1 means that something changed while reading, such as an upload. The rest is complete.
 tar -C "$files" --exclude=./temp/* -cf "$partial/files.tar" . || (($? == 1))
 {
-  echo "Family Vault $(sed -n 's/^  "version": "\(.*\)",$/\1/p' package.json)"
+  echo "Family Vault $(sed -n 's/^  "version": "\(.*\)",$/\1/p' package.json 2> /dev/null)"
   echo "Made: $(date '+%Y-%m-%d %H:%M:%S %Z')"
   echo "Database: $DATABASE"
   echo "Not included: $SETTINGS. APP_ENCRYPTION_KEY from it is needed for two-step login."

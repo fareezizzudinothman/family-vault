@@ -49,7 +49,7 @@ jobs:
       # Stops if the file with the passwords, or another private file, was added to Git by mistake.
       - name: Check that no private file is in Git
         run: |
-          found=$(git ls-files | grep -E '\.conf$|(^|/)\.env|\.(dump|pem|key)$|^storage/' | grep -v '^storage/.gitkeep$' || true)
+          found=$(git ls-files | grep -E '\.conf$|\.env$|(^|/)\.env|\.(dump|pem|key)$|^storage/' | grep -v '^storage/.gitkeep$' || true)
           if [ -n "$found" ]; then echo "Remove these files from Git:"; echo "$found"; exit 1; fi
 
       # TypeScript syntax and types, code rules (ESLint) and layout of the code (Prettier).
@@ -70,7 +70,7 @@ jobs:
         working-directory: ansible/playbooks
         run: |
           pipx install ansible-core==2.21.2
-          ansible-galaxy collection install -r requirements.yml -p collections
+          ansible-galaxy collection install -r requirements.yml
           ansible-playbook -i 'localhost,' playbook-family-vault-deploy.yaml --syntax-check
 
       # Stops if a package that the app uses has a known serious security problem.
@@ -103,8 +103,11 @@ jobs:
       - name: Check the Docker Compose files
         run: |
           docker compose --profile app config --quiet
-          APP_URL=https://vault.example STORAGE_ROOT=/tmp APP_VERSION=test APP_ENCRYPTION_KEY=test DB_PASSWORD=test \
-            docker compose -f docker-compose.prod.yml --profile database config --quiet
+          # The one of the server needs a settings file. An empty one is enough for this check.
+          mkdir -p "$RUNNER_TEMP/server/database/connection"
+          touch "$RUNNER_TEMP/server/database/connection/db.env"
+          cp ansible/playbooks/files/compose.yaml "$RUNNER_TEMP/server/"
+          docker compose -f "$RUNNER_TEMP/server/compose.yaml" config --quiet
 
       # Starts an empty PostgreSQL 17.
       - name: Start the database

@@ -51,14 +51,15 @@ fi
 
 echo "Restoring the database to $database"
 pg pg_restore --exit-on-error --no-owner --single-transaction -d "$database" < "$backup/database.dump"
-# Rights on the database itself are not part of a dump.
-pg psql -X -q -v ON_ERROR_STOP=1 -v db="$database" -v app="$APP_USER" -d "$database" <<'SQL'
+pg psql -X -q -c "SET client_min_messages = error" -c "ANALYZE" -d "$database"
+# Rights on the database itself are not part of a dump. A database that was there already can
+# belong to other projects too, so its rights stay as they are.
+if [[ -n "$created" ]]; then
+  pg psql -X -q -v ON_ERROR_STOP=1 -v db="$database" -v app="$APP_USER" -d "$database" <<'SQL'
 REVOKE ALL ON DATABASE :"db" FROM PUBLIC;
 GRANT CONNECT ON DATABASE :"db" TO :"app";
--- Without remarks about the system tables, which belong to the administrator of the server.
-SET client_min_messages = error;
-ANALYZE;
 SQL
+fi
 
 echo "Restoring the files"
 mkdir -p "$files"
@@ -76,6 +77,5 @@ if [[ -n "$check" ]]; then
 else
   echo "Restored. The app still uses the old data. To switch, stop the app and then:"
   echo "  In $SETTINGS set DB_NAME=$database"
-  echo "  Files, on the server: set STORAGE_ROOT=$absolute"
-  echo "  Files, on a computer for development: rename storage/, then rename $absolute to storage"
+  echo "  Files: rename $(setting STORAGE_ROOT storage), then give $absolute that name"
 fi

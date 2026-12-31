@@ -173,7 +173,7 @@ Follow the steps above for an empty start. To keep the data, first copy `databas
 
 ### On a server
 
-`docker-compose.prod.yml` is for the server. All steps, with Nginx and Cloudflare Tunnel, are in [the server guide](.claude/skills/server-setup/SKILL.md).
+The playbook in `ansible/playbooks/` installs the app next to a shared PostgreSQL and Nginx. All steps are in [the server guide](.claude/skills/server-setup/SKILL.md).
 
 </details>
 

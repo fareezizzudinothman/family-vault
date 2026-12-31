@@ -1,5 +1,0 @@
-{# Every line of settings.server.example, with the values that the playbook gives. #}
-{% for line in lookup('ansible.builtin.file', repository ~ '/apps/scripts/settings.server.example').splitlines() %}
-{% set name = line.split('=')[0] %}
-{{ (name ~ '=' ~ filled[name]) if name in filled else line }}
-{% endfor %}

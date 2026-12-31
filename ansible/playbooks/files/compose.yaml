@@ -1,0 +1,44 @@
+# Family Vault on the web server. The playbook makes this file only if it does not exist,
+# so your own changes stay. The app has no port: only the shared Nginx reaches it.
+name: family-vault
+
+services:
+  app:
+    # The playbook fills in APP_VERSION, the number of a commit. By hand: the newest version.
+    image: ${APP_IMAGE:-ghcr.io/fareezizzudinothman/family-vault}:${APP_VERSION:-latest}
+    container_name: family-vault-app
+    restart: unless-stopped
+    init: true
+    # The app can only write in its storage folder, and has no special rights.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    user: '1000:1000' # the owner of the storage folder
+    mem_limit: 1g
+    pids_limit: 200
+    # Longer than the ten seconds the app gives to running requests.
+    stop_grace_period: 15s
+    env_file: ./database/connection/db.env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3100
+      STORAGE_ROOT: /data/storage
+    networks: [proxy_network, database_network]
+    volumes:
+      # Docker must not create this folder: a missing one usually means a disk is not connected.
+      - type: bind
+        source: ../storage
+        target: /data/storage
+        bind:
+          create_host_path: false
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: '3' }
+
+# Both are shared with the other projects and exist already.
+networks:
+  proxy_network:
+    external: true
+  database_network:
+    external: true

@@ -1,13 +1,12 @@
 node_modules/
 dist/
-# Downloaded from Ansible Galaxy
-ansible/playbooks/roles/
-ansible/playbooks/collections/
 *.log
 .DS_Store
 
 # Secrets: the settings file with the passwords
 *.conf
+db.env
+owner.env
 .env
 .env.*
 *.pem
