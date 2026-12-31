@@ -1674,7 +1674,7 @@ Last updated: 2026-12-31
 
 ## Current State
 
-- All phases except 16 are built. PHASE 16 is postponed by the owner. Next: verification, then the owner moves the app to the server with the skill `server-setup`.
+- All phases except 16 are built. PHASE 16 is postponed by the owner. The app runs on the owner's server since 2026-12-31 (skill `server-setup`): every merge to `main` deploys to it. Next: nightly backup on the server, and verification.
 - User verified phases: 01, 02, 03, 04, 05.
 - Built, awaiting verification: 06, System Settings and Dashboard, 07, 08, 09, 10, 11, 12, 13, 14, 15, 17, 18.
 - There are no automated tests in the project since 2026-12-30. The last run, on the same code, passed: 732 server tests and 60 browser tests. After a change run `npm run check` and try the change in the app, also as someone without the permission. The tests are in the Git history: `git show c1bb0d2:apps/tests/...`.
@@ -1737,6 +1737,7 @@ Markers: `[ ]` not started, `[~]` in progress, `[x]` completed and tested, await
 
 Newest first. Files named in older entries may no longer exist; they are in the Git history.
 
+- 2026-12-31: Pull request 2 merged by the owner. CI passes on GitHub, and CD deployed version 0.19.0 for the first time. The owner created the database on the server. CI builds with `docker build`, because GitHub does not allow the host network of `docker-compose.yml`, and tests the backup with `sudo`, like on the server.
 - 2026-12-31: `compose.yaml`, folders, owners and image names now have the same form as expenses-trackers on the server, asked for by the owner.
 - 2026-12-31: Playbook and CD changed to the layout of the server, asked for by the owner. Everything except Ansible itself was rehearsed in temporary containers.
 - 2026-12-30: Ansible playbook for the deployment added, asked for by the owner, on branch `feature/ci-cd`. Its syntax is checked; it has not run yet.
