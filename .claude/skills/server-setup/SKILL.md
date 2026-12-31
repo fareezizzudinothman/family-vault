@@ -1,72 +1,64 @@
 ---
 name: server-setup
-description: Explain or change how Family Vault runs on the owner's server, including docker-compose.prod.yml, its settings, PostgreSQL, Nginx, Cloudflare Tunnel and updates. Use when the owner asks how to move or update the app, or when a setting, port or service for the server changes.
+description: Explain or change how Family Vault runs on the owner's server, including the Ansible playbook, compose.yaml, db.env, the shared PostgreSQL, Nginx, Cloudflare Tunnel and updates. Use when the owner asks how to move or update the app, or when a setting or service for the server changes.
 ---
 
 # Server setup
 
-Claude Code never connects to the server, deploys, or changes its Nginx or PostgreSQL. Only prepare files and explain; the owner does the steps. The server needs Docker with Compose, Git and Bash, not Node.js.
+Claude Code never connects to the server, deploys, or changes its Nginx or PostgreSQL. Only prepare files and explain; the owner does the steps.
+
+The server follows the owner's homelab: everything in `/opt/webstack`, one folder per project, with one shared PostgreSQL (`postgres-db`), Nginx (`nginx-proxy`) and Cloudflare Tunnel, made by the playbooks of the separate project `ansible-homelab`. Docker networks: `proxy_network` and `database_network`.
+
+`ansible/playbooks/playbook-family-vault-deploy.yaml` makes `/opt/webstack/projects/family-vault/` (list of files at its top) and `family-vault.conf` in the shared Nginx. It follows the form of the project expenses-trackers. An existing `db.env` or Nginx file is never changed; in an existing `compose.yaml` only the line `image` is. Sources: `ansible/playbooks/files/` and `templates/`.
 
 ## First installation
 
+1. Ansible server: `sudo install -d -o ubuntu -g ubuntu /opt/family-vault-deploy`
+2. GitHub: the secrets at the top of `cd.yml`, then the variable `DEPLOY_ENABLED=true`.
+3. Cloudflare: public hostname of the tunnel to `http://nginx-proxy:80`.
+4. Start the deployment. The first one ends with "the app is not ready", because the database is missing.
+5. Web server, once:
+
 ```bash
-sudo mkdir -p /opt/family-vault && sudo chown "$USER" /opt/family-vault
-git clone --branch <branch> https://github.com/fareezizzudinothman/family-vault.git /opt/family-vault/app
-mkdir -m 750 /opt/family-vault/storage; mkdir -m 700 /opt/family-vault/backups
-cd /opt/family-vault/app
-bash apps/scripts/setup.sh production      # makes databases/connection/database.conf with passwords
-nano databases/connection/database.conf    # APP_URL, APP_UID and APP_GID (id -u, id -g), STORAGE_ROOT, BACKUP_DIR
-export COMPOSE_ENV_FILES=databases/connection/database.conf   # in every new terminal
-docker compose up -d --wait postgres       # not with an existing PostgreSQL, see below
-bash apps/scripts/apply-sql.sh --new       # all tables
-docker compose build --pull --no-cache app
-docker compose up -d --wait app
-curl http://127.0.0.1:3100/api/health/ready
-docker compose run --rm app node dist/apps/backend/src/cli/user.js create
+cd /opt/webstack/projects/family-vault/deployment
+sudo bash database/scripts/create-database.sh   # login, and the database if it does not exist
+sudo bash database/scripts/apply-sql.sh --new   # all tables
+sudo docker exec -it family-vault-app node dist/apps/backend/src/cli/user.js create
 ```
 
-- The owner keeps a copy of `database.conf` in a password manager. It is not in the backups.
-- To take data along: leave out the line for the tables and the first login, copy a full backup privately, set `APP_ENCRYPTION_KEY` to the old value, build the app, then `bash apps/scripts/restore.sh <backup> pdb /opt/family-vault/storage`.
-- The app needs HTTPS. Without it nobody can log in, except on `localhost`.
+6. Run the failed job again on GitHub.
+
+- A private image needs `sudo docker login ghcr.io` on the web server.
+- The owner keeps a copy of `db.env` in a password manager. It is not in the backups.
+- The app needs HTTPS, which Cloudflare gives. Without it nobody can log in.
+- The app gets everything in `db.env`, so never put the administrator of PostgreSQL there. The scripts work as `postgres` inside the container `postgres-db`, without a password.
+- To take data along: skip the tables and the account, copy a full backup privately, set `APP_ENCRYPTION_KEY` in `db.env` to the old value, then restore to `pdb` and a new folder with `sudo bash database/scripts/restore.sh`.
 - Set up the nightly backup: skill `database-backup`.
 
-## Existing PostgreSQL 17
+## Shared database
 
-Set `COMPOSE_PROFILES=` empty, `DB_HOST` and `DB_PORT`. The owner runs once as administrator:
-
-```sql
-CREATE ROLE family_vault_owner LOGIN CREATEDB;
-\password family_vault_owner
-CREATE ROLE iprfamily_vault LOGIN;
-\password iprfamily_vault
-CREATE DATABASE pdb OWNER family_vault_owner;
-REVOKE ALL ON DATABASE pdb FROM PUBLIC;
-GRANT CONNECT ON DATABASE pdb TO iprfamily_vault;
-```
-
-The passwords are `POSTGRES_PASSWORD` (owner) and `DB_PASSWORD` (app) from the settings file. On another computer: `DB_SSL=true`, not rehearsed.
+`pdb` can also hold other projects, each in its own schema. Never change rights on the whole database or drop it. Backups contain only the schema `family_vault`.
 
 ## Nginx and Cloudflare Tunnel
 
-- `nginx.example` in this folder goes to `/etc/nginx/conf.d/family-vault.conf`. Change the lines marked `CHANGE`, run `sudo nginx -t`, then reload. It passes on exactly one address, so `TRUST_PROXY_HOPS=1`, with or without the tunnel. Do not add security headers or `proxy_cache`.
-- Tunnel: public hostname to `https://localhost:443` with the Origin Server Name set to the address. Bypass the cache for this hostname; turn off Rocket Loader and Email Obfuscation.
-- Cloudflare can technically read the traffic, and its free plan allows 100 MB per upload. A VPN such as WireGuard or Tailscale avoids both.
-- Check afterwards: Accounts, Activity shows the real address of the visitor, not `127.0.0.1`.
+- Nginx passes on exactly one address, so `TRUST_PROXY_HOPS=1`. The address of the visitor comes from Cloudflare. Check afterwards: Accounts, Activity shows the real address, not one starting with `172.`.
+- Bypass the cache of Cloudflare for this hostname; turn off Rocket Loader and Email Obfuscation, and turn on Always Use HTTPS. Do not add security headers or `proxy_cache`.
+- Cloudflare can technically read the traffic, and its free plan allows 100 MB per upload.
 
-## New version
+## New version: CI and CD
 
-```bash
-bash apps/scripts/backup.sh && git pull && bash apps/scripts/setup.sh production
-nano databases/connection/database.conf    # APP_VERSION as in package.json
-docker compose build --pull --no-cache app
-bash apps/scripts/apply-sql.sh <file>      # only if the version brings a database change
-docker compose up -d --wait app
-```
-
-To go back: the old `APP_VERSION`, then the last line again.
+- `.github/workflows/ci.yml` checks every pull request to `main`, and `main` again after merging. It starts the app with an empty database and uses it.
+- `.github/workflows/cd.yml` starts after a successful CI on `main`. It stores the image in GHCR as `latest` and `sha-<number of the commit>`. With the variable `DEPLOY_ENABLED=true` it connects through Tailscale to the Ansible server, downloads `ansible/` and `apps/scripts/` of the tested commit to `/opt/family-vault-deploy`, and runs the playbook. The needed secrets and the preparation are listed at the top of the file.
+- It uses the inventory and `ansible.cfg` in `/opt/ansible-homelab`, and the vault password because `group_vars` belongs to the inventory. Docker is installed by the homelab with `geerlingguy.docker`.
+- The repository is public: no server names, addresses or passwords in `ansible/`. They belong in the homelab or in the secrets.
+- The logs on GitHub are public. The output of Ansible stays in `~/family-vault-deploy.log` on the Ansible server.
+- Changes of tables are never part of CD. The owner runs `sudo bash database/scripts/apply-sql.sh <file>` on the server before merging a version that needs one.
+- The playbook copies the needed files of `apps/scripts/` to `deployment/database/scripts/` every time, but not the other files. After a change of those: change them by hand, or delete `compose.yaml` or the Nginx file so that the next deployment makes it again. Never delete `db.env`: a new password would not match the database.
+- The playbook makes no backup before an update. The nightly backup is the way back.
+- To go back: on the Ansible server, in `/opt/family-vault-deploy/ansible/playbooks`, run the playbook as in `cd.yml`, with `-e app_version=sha-<number of an older commit>`.
+- Actions are pinned to the number of a commit. When raising one, change the number and the version behind it.
 
 ## Changing the files
 
-- A new setting goes in `apps/scripts/settings.example`, `settings.server.example`, and `docker-compose.prod.yml`, where they are listed one by one. `docker-compose.yml` passes all of them on. The app must never receive `POSTGRES_PASSWORD`.
-- Raise `APP_VERSION` in `settings.server.example` with the version in `package.json`.
+- A new setting goes in `apps/scripts/settings.example` and `ansible/playbooks/templates/db.env.j2`. On the server the owner adds it by hand.
 - Rehearse in a copy in the scratch folder with another `COMPOSE_PROJECT_NAME`, ports and folders. Remove everything afterwards.

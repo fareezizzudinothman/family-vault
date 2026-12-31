@@ -3,10 +3,12 @@
 #   npm run backup                    database and files, for keeping
 #   npm run backup -- --keep 14       also deletes full backups older than the newest 14
 #   npm run db:backup                 database only, quick, before changing tables
-# On a server without Node.js: bash apps/scripts/backup.sh [--database-only] [--keep N]
+# On the server, in the folder deployment: sudo bash database/scripts/backup.sh [--database-only] [--keep N]
 set -euo pipefail
-cd "$(dirname "$0")/../.."
-source apps/scripts/lib.sh
+scripts="$(cd "$(dirname "$0")" && pwd)"
+cd "$scripts/../.."
+# shellcheck source=apps/scripts/lib.sh
+source "$scripts/lib.sh"
 umask 077
 
 keep=""
@@ -29,7 +31,8 @@ done
 
 # Reading the table of contents proves the dump is complete enough to open.
 dump() {
-  pg pg_dump -Fc -d "$DATABASE" > "$1"
+  # Only the schema of Family Vault: other projects can be in the same database.
+  pg pg_dump -Fc -n "$SCHEMA" -d "$DATABASE" > "$1"
   pg pg_restore --list < "$1" > /dev/null
 }
 
@@ -43,7 +46,7 @@ if [[ -n "$only_database" ]]; then
   exit 0
 fi
 
-files="$(setting STORAGE_ROOT ./storage)"
+files="$FILES"
 [[ -d "$files" ]] || fail "The folder with the files does not exist: $files"
 needed="$(du -sk "$files" | cut -f1)"
 free="$(df -Pk "$BACKUPS" | awk 'NR == 2 { print $4 }')"
@@ -59,7 +62,7 @@ dump "$partial/database.dump"
 # Status 1 means that something changed while reading, such as an upload. The rest is complete.
 tar -C "$files" --exclude=./temp/* -cf "$partial/files.tar" . || (($? == 1))
 {
-  echo "Family Vault $(sed -n 's/^  "version": "\(.*\)",$/\1/p' package.json)"
+  echo "Family Vault $(sed -n 's/^  "version": "\(.*\)",$/\1/p' package.json 2> /dev/null)"
   echo "Made: $(date '+%Y-%m-%d %H:%M:%S %Z')"
   echo "Database: $DATABASE"
   echo "Not included: $SETTINGS. APP_ENCRYPTION_KEY from it is needed for two-step login."

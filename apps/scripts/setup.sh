@@ -2,14 +2,12 @@
 # Creates the private settings file databases/connection/database.conf with random passwords.
 # If it already exists, only adds settings it does not have yet; values are never changed.
 #   npm run setup
-# On the server: bash apps/scripts/setup.sh production
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 umask 077
 
 settings="databases/connection/database.conf"
 example="apps/scripts/settings.example"
-[[ "${1:-}" == "production" ]] && example="apps/scripts/settings.server.example"
 [[ -e "$settings" ]] || touch "$settings"
 added=()
 while IFS= read -r line; do
