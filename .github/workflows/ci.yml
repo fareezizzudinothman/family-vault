@@ -96,8 +96,8 @@ jobs:
       - name: Make temporary settings
         run: |
           bash apps/scripts/setup.sh
-          # The app in the container is another user than the one of this computer.
-          chmod 777 storage
+          # The app in the container is user 1000. The folder must be theirs, like on the server.
+          sudo chown 1000:1000 storage
 
       # Checks that both Docker Compose files are valid, also the one for the server.
       - name: Check the Docker Compose files
@@ -164,10 +164,11 @@ jobs:
           expect 403 --header 'Origin: https://evil.example' --json '{}' "$APP/api/auth/login"
 
       # Makes a backup and restores it to a temporary place, so backups are known to work.
+      # With sudo, like on the server, because only the app may read its stored files.
       - name: Test backup and restore
         run: |
-          bash apps/scripts/backup.sh
-          bash apps/scripts/restore.sh --check
+          sudo bash apps/scripts/backup.sh
+          sudo bash apps/scripts/restore.sh --check
 
       # Only if something above failed: shows what the app and the database said.
       - name: Show the logs after a failure
