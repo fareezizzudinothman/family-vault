@@ -117,9 +117,14 @@ jobs:
       - name: Create the tables
         run: echo pdb | bash apps/scripts/apply-sql.sh --new
 
-      # Builds the Docker image like for the server, starts it and waits until it is healthy.
-      - name: Build and start the app
-        run: docker compose --profile app up -d --build --wait app
+      # Builds the Docker image like for the server. Not with Docker Compose: docker-compose.yml
+      # builds with the network of the computer, needed on WSL, but GitHub does not allow that.
+      - name: Build the app
+        run: docker build --tag family-vault-app .
+
+      # Starts the image that was just built and waits until it is healthy.
+      - name: Start the app
+        run: docker compose --profile app up -d --no-build --wait app
 
       # The app must say that the database, its tables and the storage folder are all in order.
       - name: Test that the app is ready
